@@ -1109,7 +1109,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-i<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-j<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2519,23 +2519,25 @@
         const hasW = rows.filter(r => r.price > 0).length, hasR = rows.filter(r => r.redPrice > 0).length;
         if (hasW + hasR < 2) { box.innerHTML = '<p class="alt-note">Chưa đủ số liệu có giá để vẽ.</p>'; stats.innerHTML = ''; return; }
         const cw0 = box.clientWidth, W = cw0 > 50 ? Math.round(cw0) : 960, narrow = W < 600, H = narrow ? 290 : 340, L = narrow ? 42 : 54, R = narrow ? 12 : 18, T = 18, B = 36, pw = W - L - R, ph = H - T - B, C_W = '#c99700', C_R = '#d04a25';
-        const day = iso => Math.round(new Date(iso + 'T00:00:00Z') / 864e5), d0 = day(rows[0].date), d1 = day(rows[rows.length - 1].date), span = Math.max(1, d1 - d0);
+        const day = iso => Math.round(new Date(iso + 'T00:00:00Z') / 864e5), EXT = priceRef.rows.some(p => p.w > 0) ? 31 : 0, dLast = day(rows[rows.length - 1].date), d0 = day(rows[0].date), d1 = dLast + EXT, span = Math.max(1, d1 - d0);   // kéo trục thêm 1 tháng tới: vẽ giá Liên Trường các năm trước để dự đoán
         const x = r => L + pw * (day(r.date) - d0) / span;
         // giá tham khảo (trại khác) trong cùng khoảng ngày: mỗi nguồn 2 đường nét đứt (trắng, đỏ)
         const REF_C = [['#257de0', '#6a4ce2'], ['#00b894', '#ee7fac'], ['#008a17', '#ec4647']], rd0 = rows[0].date, rd1 = rows[rows.length - 1].date;
-        const refSrcs = [...new Set(priceRef.rows.map(p => p.src))].slice(0, 3).map((src, i) => ({ src, cW: REF_C[i][0], cR: REF_C[i][1], pts: priceRef.rows.filter(p => p.src === src && p.date >= rd0 && p.date <= rd1) })).filter(o => o.pts.length);
+        const refSrcs = [...new Set(priceRef.rows.map(p => p.src))].slice(0, 3).map((src, i) => ({ src, cW: REF_C[i][0], cR: REF_C[i][1], pts: priceRef.rows.filter(p => p.src === src && p.date >= rd0 && p.date <= addDaysIso(rd1, EXT)) })).filter(o => o.pts.length);
         // cùng kỳ năm trước (để đối chiếu / dự đoán): giá trắng năm trước dời sang năm nay
         const yAgo = iso => addDaysIso(iso, 365);
-        const prevY = [...new Set(priceRef.rows.map(p => p.src))].slice(0, 1).map(src => ({ src, pts: priceRef.rows.filter(p => p.src === src && p.w > 0 && yAgo(p.date) >= addDaysIso(rd0, -20) && yAgo(p.date) <= addDaysIso(rd1, 20)).map(p => ({ ...p, orig: p.date, date: yAgo(p.date) })) })).filter(o => o.pts.length);
+        const prevY = [...new Set(priceRef.rows.map(p => p.src))].slice(0, 1).map(src => ({ src, pts: priceRef.rows.filter(p => p.src === src && p.w > 0 && yAgo(p.date) >= addDaysIso(rd0, -20) && yAgo(p.date) <= addDaysIso(rd1, EXT + 20)).map(p => ({ ...p, orig: p.date, date: yAgo(p.date) })) })).filter(o => o.pts.length);
         const near = (pts, date) => { let b = null, bd = 17; pts.forEach(p => { const dd = Math.abs(day(p.date) - day(date)); if (dd < bd) { bd = dd; b = p; } }); return b; }, refAt = (o, date) => near(o.pts, date);   // giá gần ngày đó nhất (trong ±16 ngày – giá bình quân tháng ghi ngày 15)
-        const vals = rows.flatMap(r => [r.price, r.redPrice]).concat(refSrcs.flatMap(o => o.pts.flatMap(p => [p.w, p.r])), prevY.flatMap(o => o.pts.filter(p => p.date >= rd0 && p.date <= rd1).map(p => p.w))).filter(v => v > 0), lo = Math.min(...vals), hi = Math.max(...vals);
+        const vals = rows.flatMap(r => [r.price, r.redPrice]).concat(refSrcs.flatMap(o => o.pts.flatMap(p => [p.w, p.r])), prevY.flatMap(o => o.pts.filter(p => p.date >= rd0 && p.date <= addDaysIso(rd1, EXT)).map(p => p.w))).filter(v => v > 0), lo = Math.min(...vals), hi = Math.max(...vals);
         const rough = Math.max(hi - lo, 100) * 1.3 / 4, step = [50, 100, 200, 250, 500, 1000].find(v => v >= rough) || 1000;
         const min = Math.max(0, Math.floor((lo - (hi - lo) * .15) / step) * step), max = Math.ceil((hi + (hi - lo) * .15) / step) * step || step;
         const y = v => T + ph - ph * (v - min) / (max - min);
         let g = '<defs><linearGradient id="pcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eab308" stop-opacity=".28"/><stop offset="1" stop-color="#eab308" stop-opacity="0"/></linearGradient></defs>';
         for (let v = min; v <= max + 1e-6; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#eaddc8"/><text x="${L - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${numberFormat.format(v)}</text>`;
         const ticks = Math.min(narrow ? 5 : 8, rows.length); const seen = new Set();
-        for (let k = 0; k < ticks; k++) { const r = rows[Math.round(k * (rows.length - 1) / Math.max(1, ticks - 1))]; if (seen.has(r.date)) continue; seen.add(r.date); const xx = x(r); g += `<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${T}" y2="${T + ph}" stroke="#f3e8d6" stroke-dasharray="2 4"/><text x="${xx.toFixed(1)}" y="${H - 12}" text-anchor="${k === 0 ? 'start' : k === ticks - 1 ? 'end' : 'middle'}">${dm(r.date)}</text>`; }
+        for (let k = 0; k < ticks; k++) { const r = rows[Math.round(k * (rows.length - 1) / Math.max(1, ticks - 1))]; if (seen.has(r.date)) continue; seen.add(r.date); const xx = x(r); g += `<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${T}" y2="${T + ph}" stroke="#f3e8d6" stroke-dasharray="2 4"/><text x="${xx.toFixed(1)}" y="${H - 12}" text-anchor="${k === 0 ? 'start' : k === ticks - 1 && !EXT ? 'end' : 'middle'}">${dm(r.date)}</text>`; }
+        const rdE = addDaysIso(rd1, EXT), xLast = L + pw * (dLast - d0) / span;
+        if (EXT) g += `<rect x="${xLast.toFixed(1)}" y="${T}" width="${(W - R - xLast).toFixed(1)}" height="${ph}" fill="#8a8f98" fill-opacity=".07"/><text x="${(W - R - 4).toFixed(1)}" y="${T + 14}" text-anchor="end" style="fill:#6b7079;font-weight:700">Tháng tới</text><text x="${(W - R).toFixed(1)}" y="${H - 12}" text-anchor="end">${dm(rdE)}</text>`;
         const line = key => { let d = '', pen = false; rows.forEach(r => { if (r[key] > 0) { d += `${pen ? 'L' : 'M'}${x(r).toFixed(1)},${y(r[key]).toFixed(1)} `; pen = true; } else pen = false; }); return d; };
         const wRows = rows.filter(r => r.price > 0);
         if (wRows.length > 1) g += `<path d="M${x(wRows[0]).toFixed(1)},${(T + ph).toFixed(1)} ${wRows.map(r => `L${x(r).toFixed(1)},${y(r.price).toFixed(1)}`).join(' ')} L${x(wRows[wRows.length - 1]).toFixed(1)},${(T + ph).toFixed(1)} Z" fill="url(#pcg)"/>`;
@@ -2566,7 +2568,8 @@
           const xx = x(best); cross.setAttribute('x1', xx); cross.setAttribute('x2', xx); cross.setAttribute('visibility', 'visible');
           [[cw, 'price'], [cr, 'redPrice']].forEach(([c, k]) => { if (best[k] > 0) { c.setAttribute('cx', xx); c.setAttribute('cy', y(best[k])); c.setAttribute('visibility', 'visible'); } else c.setAttribute('visibility', 'hidden'); });
           const isLast = best === rows[rows.length - 1];
-          let h = cell(C_W, '', 'Trắng', best.price > 0 ? nf(best.price) + ' đ' : '—', best.qty > 0 ? nf(best.qty) + ' quả' : '') + cell(C_R, '', 'Đỏ', best.redPrice > 0 ? nf(best.redPrice) + ' đ' : '—', best.red > 0 ? nf(best.red) + ' quả' : '');
+          let h = best.fut ? '' : cell(C_W, '', 'Trắng', best.price > 0 ? nf(best.price) + ' đ' : '—', best.qty > 0 ? nf(best.qty) + ' quả' : '') + cell(C_R, '', 'Đỏ', best.redPrice > 0 ? nf(best.redPrice) + ' đ' : '—', best.red > 0 ? nf(best.red) + ' quả' : '');
+          if (best.fut) prevY.forEach(o => { const b = near(o.pts, best.date); if (b) h += cell(C_LT, 'dot', escapeHtml(o.src) + ' năm trước', nf(b.w) + ' đ', mon({ ...b, date: b.orig })); });
           refSrcs.forEach(o => { const p = refAt(o, best.date); if (p && p.w) h += cell(o.cW, 'dash', escapeHtml(o.src), nf(p.w) + ' đ', mon(p) + (/ước lượng/.test(p.note || '') ? ' · ước lượng' : ''), diff(best.price, p.w)); });
           // Giá lịch sử theo tháng (nguồn tham khảo đầu tiên, vd Liên Trường): cùng tháng các năm trước + tháng tới các năm trước (tối đa 3 năm có số liệu)
           prevY.forEach(o => {
@@ -2579,9 +2582,9 @@
             if (same.length) h += `<div class="pr-c pr-hist"><span class="pr-n"><i class="dot" style="color:${C_LT}"></i>Tháng ${M0} các năm trước · ${escapeHtml(o.src)}</span>${list(same, (q, i) => i ? '' : diff(best.price, q.v))}</div>`;
             if (next.length) h += `<div class="pr-c pr-hist"><span class="pr-n"><i class="dot" style="color:${C_LT}"></i>Tháng tới (tháng ${nM}) các năm trước · ${escapeHtml(o.src)}<small class="pr-hn">↑↓ là tăng/giảm so với tháng ${nM === 1 ? 12 : nM - 1} cùng năm</small></span>${list(next, q => { const pv = mAvg(ym(+q.k.slice(0, 4), nM - 1)); return pv ? `<em class="${q.v >= pv ? 'up' : 'down'}">${q.v >= pv ? '↑' : '↓'} ${nf(Math.abs(q.v - pv))} đ</em>` : ''; })}</div>`;
           });
-          read.innerHTML = `<div class="pr-d">${dmy(best.date)}${isLast ? ' <span>mới nhất</span>' : ''}${best.total ? `<small>Doanh thu ${nf(best.total)} đ</small>` : ''}</div><div class="pr-g">${h}</div>`;
+          read.innerHTML = `<div class="pr-d">${dmy(best.date)}${isLast ? ' <span>mới nhất</span>' : ''}${best.fut ? ' <span>tháng tới – tham khảo giá các năm trước</span>' : ''}${best.total ? `<small>Doanh thu ${nf(best.total)} đ</small>` : ''}</div><div class="pr-g">${h}</div>`;
         };
-        const pick = ev => { const rc = svg.getBoundingClientRect(), vx = (ev.clientX - rc.left) * W / rc.width; let best = rows[0], bd = 1e9; rows.forEach(r => { const dd = Math.abs(x(r) - vx); if (dd < bd) { bd = dd; best = r; } }); paint(best); };
+        const pick = ev => { const rc = svg.getBoundingClientRect(), vx = (ev.clientX - rc.left) * W / rc.width; if (EXT && vx > xLast + 6) { const dd = Math.min(d1, Math.round(d0 + (vx - L) / pw * span)); paint({ date: new Date(dd * 864e5).toISOString().slice(0, 10), fut: true }); return; } let best = rows[0], bd = 1e9; rows.forEach(r => { const dd = Math.abs(x(r) - vx); if (dd < bd) { bd = dd; best = r; } }); paint(best); };
         const reset = () => paint(rows[rows.length - 1]);
         const hit = svg.querySelector('.pc-hit'); hit.addEventListener('pointermove', pick); hit.addEventListener('pointerdown', pick); hit.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') reset(); });
         reset();
