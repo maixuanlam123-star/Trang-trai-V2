@@ -347,36 +347,47 @@
        dòng này cuộn đi cùng trang (kéo xuống là ẩn, lên trên cùng là hiện lại) */
     .menu-row { display: flex; align-items: center; gap: 8px; }
     body.hdr-min .topbar { display: none; }
-    /* Bản s (Liam 15/12): MỌI trang khi đã đăng nhập (body.nav-row) có đúng MỘT hàng thật (flex, không chồng lớp):
-       [☰] [thanh mục con của trang đang xem – được chuyển vào #navSlot] [QN1 · Lứa 1 / Tải lại].
-       Logo + tên ẩn (hdr-min). Tiêu đề Tài chính / Tổng hợp hiện như thanh mục con (#navTitle); tiêu đề gốc chỉ dùng khi in. */
-    .nav-slot, .nav-title[hidden] { display: none !important; }
+    /* Bản t – MẪU A (Liam duyệt 15/12): khi đã đăng nhập (body.nav-row)
+       – Dưới đáy: thanh điều hướng #bnav (Trang trại · Xuất hàng · Thu chi · Tài chính · Thêm). "Thêm" mở menu cũ (Tổng hợp, tài khoản, màu…).
+       – Trên cùng (#menuWrap): dòng "QN1 · Lứa 1 ▾  tên mục" (bấm để đổi trại, mở tờ #farmSheet) + thanh mục con của trang (#navSlot, rộng hết).
+       – Nút nổi "＋ Nhập số liệu" (#fabInput) ở trang chính cho người được nhập. Logo + tên ẩn (hdr-min). */
+    .nav-slot, .nav-head, .bnav, .fab-input, .nav-title { display: none !important; }
     #allReload.nav-reload { display: none; }
-    body.hdr-min .app { padding-top: 12px; }
-    body.nav-row .menu-wrap { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; }
-    body.nav-row .menu-row { flex: none; }
-    body.nav-row .menu-toggle { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 14px; }
-    body.nav-row .menu-toggle .menu-cur { display: none; }
-    body.nav-row .menu-toggle .menu-ico { font-size: 1.25rem; }
-    body.nav-row .nav-slot { display: flex !important; flex: 1 1 auto; min-width: 0; }
-    body.nav-row .nav-slot .farm-tabs { display: flex; margin: 0; height: 48px; width: fit-content; max-width: 100%; flex-wrap: nowrap; align-items: center; gap: 4px; padding: 4px; box-sizing: border-box; border-radius: 14px; }
-    body.nav-row .nav-slot .farm-tabs > button, body.nav-row .nav-slot .farm-tabs > span { display: flex; align-items: center; justify-content: center; height: 38px; padding: 0 16px; box-sizing: border-box; border-radius: 10px; font-size: .9rem; font-weight: 750; line-height: 1.1; white-space: nowrap; }
-    body.nav-row .nav-slot .nav-title > span { background: var(--green-800); color: #fff; box-shadow: 0 4px 10px rgba(var(--acc-rgb),.22); }
-    .hdr-farm { display: none !important; }
-    body.nav-row:not(.view-all) .hdr-farm:not(:empty) { display: flex !important; flex: none; align-items: center; gap: 4px; color: var(--green-800); opacity: .8; font-size: .85rem; font-weight: 600; white-space: nowrap; margin-left: auto; }
-    body.nav-row .hdr-farm b { font-weight: 800; }
-    body.nav-row .hdr-farm span::before { content: '· '; }
-    body.nav-row.view-all #allReload.nav-reload { display: inline-flex; align-items: center; flex: none; height: 48px; margin-left: auto; }
+    body.hdr-min .app { padding-top: 10px; }
+    body.nav-row .app { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    body.nav-row .menu-wrap { display: block; margin: 0 0 14px; }
+    body.nav-row .menu-row { display: none; }
+    body.nav-row .nav-head { display: flex !important; align-items: center; gap: 8px; min-height: 40px; }
+    .farm-btn-top { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; font-weight: 800; font-size: 1.1rem; color: var(--ink); letter-spacing: -.01em; white-space: nowrap; }
+    #hdrFarm span::before { content: ' · '; font-weight: 700; }
+    .farm-btn-top .cv { color: var(--green-800); font-size: .8rem; }
+    .nav-page { color: var(--muted); font-weight: 600; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    body.view-all .farm-btn-top { display: none; }
+    body.view-all .nav-page { color: var(--ink); font-weight: 800; font-size: 1.1rem; }
+    body.nav-row.view-all #allReload.nav-reload { display: inline-flex; align-items: center; margin-left: auto; height: 38px; padding: 0 14px; }
+    body.nav-row .nav-slot:not(:empty) { display: flex !important; margin-top: 6px; }
+    body.nav-row .nav-slot .farm-tabs { display: flex; margin: 0; width: 100%; max-width: 100%; height: 46px; flex-wrap: nowrap; align-items: center; gap: 3px; padding: 4px; box-sizing: border-box; border-radius: 13px; }
+    body.nav-row .nav-slot .farm-tabs > button { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; height: 38px; padding: 0 8px; box-sizing: border-box; border-radius: 10px; font-size: .9rem; font-weight: 750; line-height: 1.1; white-space: nowrap; }
     @media screen { body.nav-row .tc-head { display: none; } }
+    .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -4px 18px rgba(74,36,20,.08); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+    body.nav-row .bnav { display: flex !important; justify-content: center; }
+    .bnav button { flex: 1 1 0; max-width: 120px; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: none; padding: 4px 2px; border-radius: 12px; color: var(--muted); font-size: .72rem; font-weight: 700; line-height: 1.15; white-space: nowrap; }
+    .bnav button svg { width: 24px; height: 24px; }
+    .bnav button.on { color: var(--green-800); }
+    .bnav button.on svg { background: var(--green-100); border-radius: 10px; box-shadow: 0 0 0 5px var(--green-100); }
+    body.nav-row .fab-input:not([hidden]) { display: inline-flex !important; }
+    .fab-input { position: fixed; z-index: 14; right: max(14px, calc(50% - 575px)); bottom: calc(78px + env(safe-area-inset-bottom)); align-items: center; gap: 6px; border: 0; border-radius: 16px; padding: 13px 18px; background: var(--green-800); color: #fff; font-weight: 800; font-size: .95rem; box-shadow: 0 8px 20px rgba(var(--acc-rgb),.35); }
+    body.nav-row .toast { bottom: calc(86px + env(safe-area-inset-bottom)); }
+    body.nav-row.fab-on .toast { bottom: calc(140px + env(safe-area-inset-bottom)); }
+    .farm-sheet-bg { position: fixed; inset: 0; z-index: 70; background: rgba(43,31,23,.45); }
+    .farm-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-width: 560px; margin: 0 auto; max-height: 80vh; overflow: auto; background: var(--cream); border-radius: 20px 20px 0 0; padding: 8px 14px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0,0,0,.2); }
+    .farm-sheet[hidden], .farm-sheet-bg[hidden] { display: none; }
+    .farm-sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 2px auto 10px; }
+    .farm-sheet .menu-sec { margin: 0; }
+    @media (min-width: 621px) { body.nav-row .nav-slot .farm-tabs { width: fit-content; } body.nav-row .nav-slot .farm-tabs > button { flex: 0 0 auto; padding: 0 18px; } }
     @media (max-width: 620px) {
-      body.nav-row .menu-wrap { gap: 6px; margin-bottom: 12px; }
-      body.nav-row .menu-toggle { width: 44px; height: 44px; border-radius: 12px; }
-      body.nav-row .nav-slot .farm-tabs { width: 100%; height: 44px; padding: 3px; gap: 2px; border-radius: 12px; }
-      body.nav-row .nav-slot .farm-tabs > button, body.nav-row .nav-slot .farm-tabs > span { flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 8px; font-size: .82rem; }
-      body.nav-row .nav-slot .nav-title { width: fit-content; }
-      body.nav-row:not(.view-all) .hdr-farm:not(:empty) { flex-direction: column; align-items: flex-end; gap: 0; font-size: .72rem; line-height: 1.2; }
-      body.nav-row .hdr-farm span::before { content: none; }
-      body.nav-row.view-all #allReload.nav-reload { height: 44px; padding: 0 12px; }
+      body.nav-row .menu-wrap { margin-bottom: 10px; }
+      body.nav-row .nav-slot .farm-tabs > button { padding: 0 4px; font-size: .84rem; }
     }
     .menu-toggle { display: inline-flex; align-items: center; gap: 10px; border: 0; background: #e8f1ea; color: var(--green-800); font-weight: 800; font-size: .95rem; padding: 10px 16px; border-radius: 14px; max-width: 100%; }
     .menu-toggle .menu-ico { font-size: 1.15rem; line-height: 1; }
@@ -1036,7 +1047,7 @@
       .range-btns button { flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 4px; font-size: .82rem; white-space: nowrap; border-radius: 9px; }
       .card-head { flex-wrap: wrap; row-gap: 2px; }
       .card-head > h2 { flex: 1 1 auto; min-width: 0; }
-      .card-head > span { white-space: nowrap; }
+      .card-head > span:not(.alt-note) { white-space: nowrap; }
     }
     .rate-wrap { position: relative; height: 320px; margin-top: 6px; touch-action: pan-y; }
     .week-wrap { position: relative; height: 260px; margin-top: 6px; }
@@ -1116,9 +1127,8 @@
     <div class="menu-row">
     <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="viewTabs" aria-label="Mở menu chuyển mục"><span class="menu-ico" aria-hidden="true">☰</span><span class="menu-cur" id="menuCurrent">Trang trại</span></button>
     </div>
-    <div class="nav-slot" id="navSlot"><div class="farm-tabs nav-title" id="navTitle" hidden><span id="navTitleTxt"></span></div></div>
-    <div class="hdr-farm" id="hdrFarm" aria-label="Trại và lứa đang xem"></div>
-    <button type="button" class="button button-secondary nav-reload" id="allReload">Tải lại</button>
+    <div class="nav-head" id="navHead"><button type="button" class="farm-btn-top" id="farmBtn" aria-haspopup="dialog" aria-label="Đổi trại"><span id="hdrFarm"></span><span class="cv" aria-hidden="true">▼</span></button><span class="nav-page" id="navPage"></span><button type="button" class="button button-secondary nav-reload" id="allReload">Tải lại</button></div>
+    <div class="nav-slot" id="navSlot"></div>
     <nav class="view-tabs" id="viewTabs" aria-label="Menu">
       <div class="menu-head"><span class="menu-brand"><span class="menu-logo" aria-hidden="true"><img alt="" data-logo></span><span class="menu-name">Trang trại V2<small>Menu</small></span></span><button type="button" class="menu-close" id="menuClose" aria-label="Đóng menu">✕</button></div>
       <div class="menu-sec farm-pick logged-only" id="farmPick"><div class="menu-sec-h">Trại đang xem</div><div class="farm-list" id="farmList" role="group" aria-label="Chọn trại"></div><select id="farmSel" aria-label="Chọn trại" hidden></select><button type="button" class="view-tab menu-sub" id="catOpen"><span class="ms-ico" aria-hidden="true">⚙</span>Trại &amp; Lứa</button></div>
@@ -1157,7 +1167,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-s<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-t<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1749,6 +1759,9 @@
     <div class="rpt-bar"><span class="rpt-t" id="rptTitle">Báo cáo thu chi</span><button type="button" class="button button-primary" id="rptPrint">In / Lưu PDF</button><button type="button" class="button button-secondary" id="rptXlsx">Tải Excel</button><button type="button" class="button button-secondary" id="rptClose">Đóng</button></div>
     <div id="rptOut"></div>
   </div>
+  <nav class="bnav" id="bnav" aria-label="Điều hướng"><button type="button" data-bnav="farm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Trang trại</button><button type="button" data-bnav="sales"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Xuất hàng</button><button type="button" data-bnav="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/></svg>Thu chi</button><button type="button" class="admin-only" data-bnav="tc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Tài chính</button><button type="button" data-bnav="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>Thêm</button></nav>
+  <button type="button" class="fab-input" id="fabInput" hidden>＋ Nhập số liệu</button>
+  <div class="farm-sheet-bg" id="farmSheetBg" hidden></div><div class="farm-sheet" id="farmSheet" role="dialog" aria-label="Chọn trại" hidden><div class="grab"></div></div>
   <div class="toast" id="toast" role="status" aria-live="polite"><svg class="toast-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m5 12 4 4L19 6"/></svg><span id="toastText"></span></div>
 
   <script>
@@ -4783,7 +4796,7 @@
       $('menuToggle').addEventListener('click', () => setMenu($('menuToggle').getAttribute('aria-expanded') !== 'true'));
       $('menuClose').addEventListener('click', () => setMenu(false));
       $('menuBackdrop').addEventListener('click', () => setMenu(false));
-      document.addEventListener('click', event => { if (event.target && event.target.closest && !event.target.closest('#menuWrap')) setMenu(false); });
+      document.addEventListener('click', event => { if (event.target && event.target.closest && !event.target.closest('#menuWrap') && !event.target.closest('#bnav')) setMenu(false); });
       document.addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false); });
       let lastFarm = 'main', finSub = 'book', salesSub = 'book';
       function paintSalesSub() {
@@ -4795,15 +4808,32 @@
         document.body.classList.toggle('fin-sub-book', finSub === 'book'); document.body.classList.toggle('fin-sub-report', finSub === 'report');
         document.querySelectorAll('.fin-sub').forEach(btn => { const on = btn.dataset.fsub === finSub; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
       }
-      // Bản s: chuyển thanh mục con của trang đang xem vào hàng ☰ (để lại dấu chỗ cũ, đổi trang thì trả về)
-      const NAV_TABS = { main: 'farmTabs', report: 'farmTabs', lab: 'farmTabs', sales: 'salesTabs', fin: 'finTabs' }, NAV_TITLE = { tc: 'Báo cáo tài chính', all: 'Tổng hợp các trại' };
+      // Bản t (mẫu A): thanh mục con của trang đang xem chuyển lên đầu (#navSlot), để lại dấu chỗ cũ; thanh dưới đáy + nút nổi Nhập số liệu
+      const NAV_TABS = { main: 'farmTabs', report: 'farmTabs', lab: 'farmTabs', sales: 'salesTabs', fin: 'finTabs' }, NAV_NAME = { main: 'Trang trại', report: 'Tỷ lệ đẻ', lab: 'Xét nghiệm', sales: 'Xuất hàng', fin: 'Thu chi', tc: 'Tài chính', all: 'Tổng hợp các trại' };
       let navMoved = null, navPh = null;
       function navSync() {
         const on = document.body.classList.contains('nav-row'), want = on ? NAV_TABS[curView] || null : null;
         if (navMoved && navMoved.id !== want) { navPh.parentNode.insertBefore(navMoved, navPh); navPh.remove(); navMoved = null; navPh = null; }
         if (want && !navMoved) { const el = $(want); if (el) { navPh = document.createComment('nav'); el.parentNode.insertBefore(navPh, el); $('navSlot').appendChild(el); navMoved = el; } }
-        const t = on ? NAV_TITLE[curView] || '' : ''; $('navTitle').hidden = !t; $('navTitleTxt').textContent = t;
+        $('navPage').textContent = NAV_NAME[curView] || '';
+        const bv = (curView === 'main' || curView === 'report' || curView === 'lab') ? 'farm' : curView === 'all' ? 'more' : curView;
+        document.querySelectorAll('#bnav [data-bnav]').forEach(b => { const a = b.dataset.bnav === bv; b.classList.toggle('on', a); if (a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+        const fab = on && curView === 'main' && canWrite(); $('fabInput').hidden = !fab; document.body.classList.toggle('fab-on', fab);
       }
+      function farmSheet(open) {
+        const sh = $('farmSheet');
+        if (open && $('farmPick').parentNode !== sh) sh.appendChild($('farmPick'));
+        sh.hidden = !open; $('farmSheetBg').hidden = !open;
+      }
+      $('farmBtn').addEventListener('click', () => { setMenu(false); farmSheet(true); });
+      $('farmSheetBg').addEventListener('click', () => farmSheet(false));
+      $('farmSheet').addEventListener('click', e => { if (e.target.closest('[data-farm]') || e.target.closest('#catOpen')) setTimeout(() => farmSheet(false), 0); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') farmSheet(false); });
+      $('bnav').addEventListener('click', e => { const b = e.target.closest('[data-bnav]'); if (!b) return; const v = b.dataset.bnav;
+        if (v === 'more') { setMenu($('menuToggle').getAttribute('aria-expanded') !== 'true'); return; }
+        if (v === 'farm') { setView(curView === 'main' || curView === 'report' || curView === 'lab' ? 'main' : lastFarm); window.scrollTo({ top: 0 }); return; }
+        setView(v); });
+      $('fabInput').addEventListener('click', () => { const t = $('formToggle'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); setTimeout(() => { const c = t && t.closest('section, article, .card') || t; if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); });
       function paintNav() {
         paintFinSub(); paintSalesSub();
         const nav = (curView === 'main' || curView === 'report' || curView === 'lab') ? 'farm' : curView;   // Xét nghiệm là tab con của Trang trại
