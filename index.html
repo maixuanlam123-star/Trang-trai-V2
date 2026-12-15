@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#b5391c">
-  <script>try{var t=localStorage.getItem('trai-v2-theme');if(t&&t!=="cam"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}</script>
+  <meta name="theme-color" content="#1f7a4a">
+  <script>try{var t=localStorage.getItem('trai-v2-theme')||'xanh';if(t!=="cam"){document.documentElement.setAttribute("data-theme",t);}}catch(e){document.documentElement.setAttribute("data-theme","xanh");}</script>
   <meta name="author" content="Mai Xuân Lâm">
   <meta name="copyright" content="Toàn bộ bản quyền thuộc Mai Xuân Lâm">
   <title>Trang trại V2</title>
@@ -35,6 +35,7 @@
   </script>
   <style>
     :root {
+      --z1: linear-gradient(rgba(var(--acc-rgb), .045), rgba(var(--acc-rgb), .045)), #fff; --z2: linear-gradient(rgba(var(--acc-rgb), .14), rgba(var(--acc-rgb), .14)), #fff; --zbar: inset 4px 0 0 var(--green-800);
       --green-950: #4a2414;
       --green-800: #b5391c;
       --green-700: #d04a25;
@@ -58,6 +59,15 @@
     html[data-theme="tim"] { --green-950: #2f1d4f; --green-800: #6a3fb5; --green-700: #8257d0; --green-100: #efe8fb; --cream: #faf8fd; --line: #e2d9f0; --acc-rgb: 106, 63, 181; --bg-top: #ece4fa; --tint: #f6f2fc; --shadow: 0 12px 28px rgba(47, 29, 79, .09); }
     html[data-theme="hong"] { --green-950: #4f1530; --green-800: #c2185b; --green-700: #d9437c; --green-100: #fbe4ee; --cream: #fdf7f9; --line: #f0d6e1; --acc-rgb: 194, 24, 91; --bg-top: #fbe3ec; --tint: #fcf1f5; --shadow: 0 12px 28px rgba(79, 21, 48, .09); }
     html[data-theme="than"] { --green-950: #1f2328; --green-800: #3d4650; --green-700: #59636e; --green-100: #e9ecef; --cream: #f7f8f9; --line: #dde1e5; --acc-rgb: 61, 70, 80; --bg-top: #e6e9ec; --tint: #f2f4f6; --shadow: 0 12px 28px rgba(31, 35, 40, .09); }
+    html[data-theme="kem"] { --green-950: #193a2b; --green-800: #2d6a4f; --green-700: #53856f; --green-100: #e6edea; --cream: #f8faf9; --line: #dde7e3; --acc-rgb: 45, 106, 79; --bg-top: #eaf0ed; --tint: #f4f8f6; --shadow: 0 12px 28px rgba(25, 58, 43, .09); --cream: #f8f4ec; --bg-top: #f3ead9; --tint: #fbf7ef; --line: #e6dccb; --z1: #fffdf8; --z2: #f3e7d3;}
+    html[data-theme="xamxanh"] { --green-950: #1c2e3d; --green-800: #33546e; --green-700: #587388; --green-100: #e7eaee; --cream: #f8f9fa; --line: #dee4e8; --acc-rgb: 51, 84, 110; --bg-top: #ebeef0; --tint: #f5f6f8; --shadow: 0 12px 28px rgba(28, 46, 61, .09) }
+    html[data-theme="ngoc"] { --green-950: #08413d; --green-800: #0f766e; --green-700: #3a8f88; --green-100: #e2efee; --cream: #f7fafa; --line: #d9e9e8; --acc-rgb: 15, 118, 110; --bg-top: #e7f1f0; --tint: #f3f8f8; --shadow: 0 12px 28px rgba(8, 65, 61, .09) }
+    html[data-theme="reu"] { --green-950: #2f3b1a; --green-800: #556b2f; --green-700: #748654; --green-100: #ebede6; --cream: #f9faf8; --line: #e4e7de; --acc-rgb: 85, 107, 47; --bg-top: #eef0ea; --tint: #f6f8f5; --shadow: 0 12px 28px rgba(47, 59, 26, .09) }
+    html[data-theme="dem"] { --green-950: #102034; --green-800: #1e3a5f; --green-700: #465d7c; --green-100: #e4e7ec; --cream: #f7f8f9; --line: #dbdfe5; --acc-rgb: 30, 58, 95; --bg-top: #e8ebef; --tint: #f4f5f7; --shadow: 0 12px 28px rgba(16, 32, 52, .09) }
+    html[data-theme="dat"] { --green-950: #632e17; --green-800: #b4532a; --green-700: #c27250; --green-100: #f6eae5; --cream: #fcf9f8; --line: #f3e3dd; --acc-rgb: 180, 83, 42; --bg-top: #f8eeea; --tint: #fbf6f4; --shadow: 0 12px 28px rgba(99, 46, 23, .09) }
+    html[data-theme="do"] { --green-950: #570a1f; --green-800: #9f1239; --green-700: #b03d5d; --green-100: #f3e3e7; --cream: #fcf7f8; --line: #f0d9df; --acc-rgb: 159, 18, 57; --bg-top: #f5e7eb; --tint: #faf3f5; --shadow: 0 12px 28px rgba(87, 10, 31, .09) }
+    html[data-theme="cafe"] { --green-950: #3d2b1e; --green-800: #6f4e37; --green-700: #896e5b; --green-100: #eeeae7; --cream: #faf9f8; --line: #e8e3df; --acc-rgb: 111, 78, 55; --bg-top: #f1edeb; --tint: #f8f6f5; --shadow: 0 12px 28px rgba(61, 43, 30, .09) }
+    html[data-theme="vang"] { --green-950: #593604; --green-800: #a16207; --green-700: #b27e34; --green-100: #f4ece1; --cream: #fcfaf6; --line: #f0e6d7; --acc-rgb: 161, 98, 7; --bg-top: #f6efe6; --tint: #faf7f3; --shadow: 0 12px 28px rgba(89, 54, 4, .09) }
 
     * { box-sizing: border-box; }
     body {
@@ -113,7 +123,7 @@
     @media (min-width: 700px) { .pop-sheet.wide { width: min(1180px, calc(100vw - 48px)); } }
     .pop-sheet.wide #periodCard .table-wrap { overflow: visible; } .pop-sheet.wide #periodCard td:first-child, .pop-sheet.wide #periodCard td.per-range { white-space: nowrap; }
     /* bản z: nhật ký ngày xen kẽ 2 màu (như Sổ thu chi); popup nhập gọn chữ; Thu chi nút ＋ mở popup */
-    @media (min-width: 961px) { .history-card tbody tr:nth-child(odd) td { background: #fffdf9; } .history-card tbody tr:nth-child(even) td { background: #fbefdc; } .history-card tbody tr:hover td { background: #f6e4c8; } }
+    @media (min-width: 961px) { .history-card tbody tr:nth-child(odd) td { background: var(--z1); } .history-card tbody tr:nth-child(even) td { background: var(--z2); } .history-card tbody tr td:first-child { box-shadow: var(--zbar); } .history-card tbody tr:hover td { filter: brightness(.97); } }
     .pop-sheet #formDesc, .pop-sheet #quickFill .quick-body > .help:first-child, .pop-sheet #finFormDesc { display: none !important; }
     body.nav-row #finForm, body.nav-row #tcChkCard { display: none !important; }
     body.nav-row .pop-sheet #tcChkCard { display: block !important; margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
@@ -450,9 +460,8 @@
     /* bản x: gọn, ít màu – điện thoại: thẻ trắng 2 dòng; máy tính: bảng 1 dòng mỗi ngày */
     .sl-grid { display: grid; gap: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
     .sl-hd { display: none; }
-    .sl-day { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 12px; font: inherit; color: inherit; cursor: pointer; background: #fffdf9; }
-    .sl-grid .sl-day:nth-of-type(odd) { background: #fbefdc; }
-    @media (max-width: 699px) { .sl-grid .sl-day:nth-of-type(odd) { background: rgba(var(--acc-rgb), .13); } .sl-grid .sl-day:nth-of-type(even) { background: #f5e6c8; } }
+    .sl-day { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 12px; font: inherit; color: inherit; cursor: pointer; background: var(--z1); box-shadow: var(--zbar); }
+    .sl-grid .sl-day:nth-of-type(even) { background: var(--z2); }
     .sl-grid .sl-day:last-child { border-bottom: 0; }
     .sl-day:hover, .sl-day:active { filter: brightness(.97); }
     .sl-l1 { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
@@ -687,18 +696,15 @@
     @media (max-width: 620px) { .per-dates { flex-direction: column; align-items: stretch; gap: 4px; } .per-dates span { display: none; } .per-dates input { min-width: 0; flex: none; width: 106px; padding: 5px 2px; font-size: .72rem; } #periodBody td, #periodFoot td, #periodCard th { padding-left: 3px; padding-right: 3px; } #periodBody td.number, #periodFoot td.number { font-size: .74rem; } #periodCard .row-act button { padding: 5px 6px; font-size: .74rem; } #periodCard .card-head span { display: none; } .show-s-only .pn { width: 106px; min-width: 0; font-size: .74rem; padding: 4px 6px !important; margin-bottom: 4px !important; } }
     @media (max-width: 620px) { #periodBody td, #periodFoot td, #periodCard th { padding-left: 4px; padding-right: 4px; font-size: .76rem; } #periodBody .row-act button { padding: 4px 7px; margin: 0; } #periodBody .per-arrow { display: block; line-height: .8; margin: 0; } #periodBody .per-range { white-space: normal; line-height: 1.25; } #periodBody .pn { min-width: 0; width: 100%; } #periodCard .table-wrap { overflow-x: auto; } #periodCard th, #periodBody td:first-child { white-space: normal; } }
     /* tô màu xen kẽ từng dòng cho dễ nhìn */
-    .alt-table tbody tr:nth-child(odd) td { background: #fffdf9; }
-    .alt-table tbody tr:nth-child(even) td { background: #fbefdc; }
+    .alt-table tbody tr:nth-child(odd) td { background: var(--z1); }
+    .alt-table tbody tr:nth-child(even) td { background: var(--z2); }
     .alt-table tbody tr:hover td { background: #f7e0bd; }
     .alt-table tbody tr.bad td { background: #fff1c9; }
     .alt-table tbody tr.nop td { background: #fde8e4; }
     .alt-table tbody tr.nop:hover td { background: #f9d5ce; }
     .alt-table tbody tr.per-edit td { background: #e9f6ee; }
-    .alt-table tbody tr.k-chi td:first-child { box-shadow: inset 4px 0 0 var(--green-700); }
+    .alt-table tbody tr.k-chi td:first-child { box-shadow: inset 4px 0 0 #c0392b; }
     .alt-table tbody tr.k-thu td:first-child { box-shadow: inset 4px 0 0 #1f9d55; }
-    .alt-table tbody tr.k-thu:nth-child(odd) td { background: #f6fcf8; }
-    .alt-table tbody tr.k-thu:nth-child(even) td { background: #e6f5ec; }
-    .alt-table tbody tr.k-thu:hover td { background: #d3eddd; }
     .alt-table tfoot tr.per-total td { background: #f3d9b0; }
     .alt-table .row-act button { background: #fff; border: 1px solid #ecd2b6; }
     .alt-table .row-act button.danger { background: #fff; border-color: #f0b8b0; }
@@ -902,18 +908,19 @@
       #periodCard table, #periodCard tbody, #periodCard tfoot { display: block; width: 100%; min-width: 0 !important; }
       #periodCard thead { display: none; }
       #periodCard tbody tr:not(.per-edit), #periodCard tfoot tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "n m" "g g" "wq rq" "wp rp" "v a"; gap: 0 8px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #eadfd2; border-radius: 14px; background: #fffdf9; }
-      #periodCard tbody tr:not(.per-edit):nth-child(odd) { background: rgba(var(--acc-rgb), .13); border-color: rgba(var(--acc-rgb), .38); } #periodCard tbody tr:not(.per-edit):nth-child(even) { background: #f5e6c8; border-color: #dcc08a; }
-      #periodCard tfoot tr { background: #f8ead2; border-color: #ead3ad; grid-template-areas: "n m" "wq rq" "wp rp"; }
+      #periodCard tbody { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; } #periodCard tbody tr:not(.per-edit) { margin: 0 !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important; background: var(--z1) !important; box-shadow: var(--zbar); } #periodCard tbody tr:not(.per-edit):nth-child(even) { background: var(--z2) !important; } #periodCard tbody tr:last-child { border-bottom: 0 !important; } #periodCard tfoot tr { margin-top: 8px; }
+      #periodCard tfoot tr { background: var(--z2); border-color: var(--line); grid-template-areas: "n m" "wq rq" "wp rp"; }
       #periodCard tbody tr:not(.per-edit) td, #periodCard tfoot td { display: block !important; border: 0 !important; padding: 0 !important; background: none !important; text-align: left !important; white-space: nowrap; font-size: .92rem !important; }
-      #periodCard tr:not(.per-edit) td:nth-child(1) { grid-area: n; font-size: 1rem !important; align-self: center; }
+      #periodCard tr:not(.per-edit) td:nth-child(1) { grid-area: 1 / 1 / 2 / 2; font-size: 1rem !important; align-self: center; }
       #periodCard tr:not(.per-edit) td.per-range { grid-area: g; color: var(--muted); font-size: .82rem !important; margin: 1px 0 6px; } #periodCard tr:not(.per-edit) td.per-range .hide-s { display: inline !important; } #periodCard tr:not(.per-edit) td.per-range .per-arrow { display: inline !important; margin: 0 4px !important; line-height: 1 !important; }
       #periodCard tfoot td:nth-child(2) { display: none !important; }
-      #periodCard tr:not(.per-edit) td.pm { grid-area: m; text-align: right !important; font-weight: 800; font-size: 1rem !important; align-self: center; } #periodCard tr:not(.per-edit) td.pm::after { content: " đ"; }
+      #periodCard tr:not(.per-edit) td.pm { grid-area: 1 / 1 / 2 / 3; justify-self: end; text-align: right !important; font-weight: 800; font-size: 1rem !important; align-self: center; } #periodCard tr:not(.per-edit) td.pm::after { content: " đ"; }
       #periodCard tr:not(.per-edit) td.pw, #periodCard tr:not(.per-edit) td.pwv, #periodCard tr:not(.per-edit) td.pr, #periodCard tr:not(.per-edit) td.prv { display: flex !important; justify-content: space-between; gap: 6px; padding: 3px 8px !important; font-variant-numeric: tabular-nums; }
-      #periodCard tr:not(.per-edit) td.pw { grid-area: wq; background: #fff7d6 !important; border-radius: 10px 10px 0 0; font-weight: 800; padding-top: 6px !important; } #periodCard tr:not(.per-edit) td.pwv { grid-area: wp; background: #fff7d6 !important; border-radius: 0 0 10px 10px; padding-bottom: 6px !important; }
-      #periodCard tr:not(.per-edit) td.pr { grid-area: rq; background: #fdeceb !important; border-radius: 10px 10px 0 0; font-weight: 800; padding-top: 6px !important; } #periodCard tr:not(.per-edit) td.prv { grid-area: rp; background: #fdeceb !important; border-radius: 0 0 10px 10px; padding-bottom: 6px !important; }
+      #periodCard tr:not(.per-edit) td.pw { grid-area: wq; background: transparent !important; border-radius: 10px 10px 0 0; font-weight: 800; padding-top: 6px !important; } #periodCard tr:not(.per-edit) td.pwv { grid-area: wp; background: transparent !important; border-radius: 0 0 10px 10px; padding-bottom: 6px !important; }
+      #periodCard tr:not(.per-edit) td.pr { grid-area: rq; background: transparent !important; border-radius: 10px 10px 0 0; font-weight: 800; padding-top: 6px !important; } #periodCard tr:not(.per-edit) td.prv { grid-area: rp; background: transparent !important; border-radius: 0 0 10px 10px; padding-bottom: 6px !important; }
       #periodCard tr:not(.per-edit) td.pw::before { content: "Trắng (quả)"; } #periodCard tr:not(.per-edit) td.pr::before { content: "Đỏ (quả)"; } #periodCard tr:not(.per-edit) td.pwv::before, #periodCard tr:not(.per-edit) td.prv::before { content: "Giá TB (đ)"; }
       #periodCard tr:not(.per-edit) td.pw::before, #periodCard tr:not(.per-edit) td.pr::before, #periodCard tr:not(.per-edit) td.pwv::before, #periodCard tr:not(.per-edit) td.prv::before { font-size: .72rem; font-weight: 600; color: var(--muted); align-self: center; }
+      @media (max-width: 479px) { #periodCard tr:not(.per-edit) td.pw::before { content: "Trắng"; } #periodCard tr:not(.per-edit) td.pr::before { content: "Đỏ"; } #periodCard tr:not(.per-edit) td.pwv::before, #periodCard tr:not(.per-edit) td.prv::before { content: "Giá TB"; } #periodCard tr:not(.per-edit) td.pw, #periodCard tr:not(.per-edit) td.pwv, #periodCard tr:not(.per-edit) td.pr, #periodCard tr:not(.per-edit) td.prv { padding-left: 2px !important; padding-right: 2px !important; } }
       #periodCard tr:not(.per-edit) td.viewer-only { grid-area: v; align-self: center; margin-top: 8px; } #periodCard tr:not(.per-edit) td.viewer-only:empty { display: none !important; }
       #periodCard tr:not(.per-edit) td.row-act { grid-area: a; justify-self: end; margin-top: 8px; display: flex !important; gap: 6px; } #periodCard tr:not(.per-edit) td.row-act button { display: inline-block !important; width: auto !important; margin: 0 !important; padding: 6px 12px !important; font-size: .86rem !important; }
       /* giữ đúng quyền: người xem không thấy nút quản trị, quản trị không thấy nhãn của người xem */
@@ -922,6 +929,21 @@
       #periodCard tr.per-edit td { display: block; border: 0; padding: 3px 0 !important; text-align: left; } #periodCard tr.per-edit td.hide-s { display: none; }
     }
     @media (min-width: 641px) and (max-width: 960px) { #tcView .table-wrap table { font-size: .76rem; } #tcView .table-wrap th, #tcView .table-wrap td { padding-left: 4px; padding-right: 4px; } #tcView .table-wrap td small { white-space: normal; } }
+    /* bản z6: Sổ thu chi trên điện thoại – cùng kiểu danh sách: dòng 1 nội dung + số tiền, dòng 2 ngày · mục + Sửa/Xóa */
+    @media (max-width: 640px) {
+      .fin-wrap { overflow: visible; border: 1px solid var(--line); border-radius: 14px; }
+      .fin-wrap table, .fin-wrap tbody { display: block; width: 100%; min-width: 0 !important; } .fin-wrap thead { display: none; }
+      #finBody tr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "t t m" "d c x"; gap: 2px 10px; padding: 9px 12px 9px 16px; border-bottom: 1px solid var(--line); background: var(--z1); box-shadow: var(--zbar); align-items: center; }
+      #finBody tr.k-chi { box-shadow: inset 4px 0 0 #c0392b; } #finBody tr:nth-child(even) { background: var(--z2); } #finBody tr:last-child { border-bottom: 0; }
+      #finBody tr.bad { background: #fff6df; }
+      #finBody td { display: block; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+      #finBody td:nth-child(1) { grid-area: d; color: var(--muted); font-size: .82rem; }
+      #finBody td:nth-child(2) { grid-area: t; font-weight: 700; min-width: 0; } #finBody td:nth-child(2) .alt-note { display: none; }
+      #finBody td.hide-s { display: block !important; grid-area: c; color: var(--muted); font-size: .82rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #finBody td.hide-s::before { content: "· "; }
+      #finBody td.number { grid-area: m; font-weight: 800; text-align: right; }
+      #finBody td.row-act { grid-area: x; justify-self: end; white-space: nowrap; } #finBody td.row-act button { display: inline-block; margin: 0 0 0 4px; min-width: 0; padding: 3px 10px; font-size: .78rem; }
+      #finBody td[colspan] { grid-column: 1 / -1; }
+    }
     /* Lịch sử nhập liệu trên ĐIỆN THOẠI: mỗi ngày một thẻ gọn, đủ số liệu, không phải vuốt ngang
        ┌ 09/12/2026 · 42 tuần ─────────── 95,1% ┐
        │ Trắng 36.800 (122,7 dây)  Đỏ 405 (1,4 dây) │
@@ -930,21 +952,19 @@
     @media (max-width: 960px) {
       .history-card .table-wrap { overflow: visible; border: 0; background: none; }
       .history-card table, .history-card tbody { display: block; width: 100%; min-width: 0 !important; }
+      .history-card tbody { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
       .history-card thead { display: none; }
-      .history-card tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "d d a p" "w w r r" "s1 s2 s3 s4" "n n n x"; column-gap: 8px; row-gap: 4px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid #eadfd2; border-radius: 14px; background: #fffdf9; }
-      .history-card tbody tr:nth-child(even) { background: #f5e6c8; border-color: #dcc08a; }
-      .history-card tbody tr:nth-child(odd) { background: rgba(var(--acc-rgb), .13); border-color: rgba(var(--acc-rgb), .38); }
-      .history-card tbody tr:nth-child(odd) td.h-w { background: #fff3c4 !important; } .history-card tbody tr:nth-child(odd) td.h-r { background: #ffe1dc !important; }
+      .history-card tbody tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "d d a p" "w w r r" "s1 s2 s3 s4" "n n n x"; column-gap: 8px; row-gap: 4px; padding: 10px 12px 10px 16px; margin: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--z1); box-shadow: var(--zbar); }
+      .history-card tbody tr:nth-child(even) { background: var(--z2); } .history-card tbody tr:last-child { border-bottom: 0; }
       .history-card tbody td { display: block; border: 0 !important; padding: 0 !important; text-align: left; white-space: nowrap; background: none !important; }
       .history-card td.h-date { grid-area: d; font-weight: 800; font-size: .98rem; }
       .history-card td.h-age { grid-area: a; color: var(--muted); font-size: .82rem; align-self: center; }
       .history-card td.h-rate { grid-area: p; text-align: right; font-weight: 800; color: #1f7a45; }
       .history-card td.h-rate.h-low { color: #c0392b; }
       .history-card td.h-w { grid-area: w; } .history-card td.h-r { grid-area: r; }
-      .history-card td.h-w, .history-card td.h-r { text-align: left; font-size: 1.02rem; font-weight: 800; padding: 6px 8px !important; border-radius: 10px; }
-      .history-card td.h-w { background: #fff7d6 !important; } .history-card td.h-r { background: #fdeceb !important; }
+      .history-card td.h-w, .history-card td.h-r { text-align: left; font-size: 1.02rem; font-weight: 800; padding: 2px 0 !important; }
       .history-card td.h-w::before, .history-card td.h-r::before, .history-card td.h-s::before { content: attr(data-l); display: block; font-size: .72rem; font-weight: 600; color: var(--muted); }
-      .history-card td.h-w .day-odd, .history-card td.h-r .day-odd { display: inline; margin-left: 6px; text-align: left; font-size: .76rem; }
+      .history-card td.h-w .day-odd, .history-card td.h-r .day-odd { display: inline; margin-left: 6px; text-align: left; font-size: .76rem; } @media (max-width: 479px) { .history-card td.h-w .day-odd, .history-card td.h-r .day-odd { display: block; margin-left: 0; } }
       .history-card td.h-s { font-variant-numeric: tabular-nums; font-weight: 700; font-size: .9rem; text-align: left; }
       .history-card td.h-s:nth-of-type(5) { grid-area: s1; } .history-card td.h-s:nth-of-type(6) { grid-area: s2; } .history-card td.h-s:nth-of-type(7) { grid-area: s3; } .history-card td.h-s:nth-of-type(8) { grid-area: s4; }
       .history-card td.h-bad { color: #c0392b; }
@@ -1266,7 +1286,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z5<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z6<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1440,7 +1460,7 @@
         <div class="card-head"><h2>Sổ thu chi</h2><div class="range-btns" id="finKind" role="group"><button type="button" data-k="chi" class="on">Chi</button><button type="button" data-k="thu">Thu</button></div></div>
         <div class="alt-tools"><label>Tìm nội dung, số tiền<input id="finQ" placeholder="gõ chữ hoặc số tiền" autocomplete="off"></label><label id="finCatSel">Mục<select id="finCat"></select></label></div>
         <p class="alt-note" id="finSum" style="margin-bottom:8px"></p>
-        <div class="table-wrap"><table class="alt-table"><thead><tr><th>Ngày</th><th>Nội dung</th><th class="hide-s" id="thCat">Mục</th><th class="number">Số tiền</th><th class="admin-only"></th></tr></thead><tbody id="finBody"></tbody></table></div>
+        <div class="table-wrap fin-wrap"><table class="alt-table"><thead><tr><th>Ngày</th><th>Nội dung</th><th class="hide-s" id="thCat">Mục</th><th class="number">Số tiền</th><th class="admin-only"></th></tr></thead><tbody id="finBody"></tbody></table></div>
         <div class="pager" id="finPager"></div>
       </article>
     </section>
@@ -5667,13 +5687,13 @@
       }
       $('farmList').addEventListener('click', e => { const b = e.target.closest('[data-farm]'); if (!b || b.dataset.farm === FK) return; const sel = $('farmSel'); sel.value = b.dataset.farm; sel.dispatchEvent(new Event('change')); });
       // ----- Màu giao diện (lưu trên máy này) -----
-      const THEMES = [['cam', 'Nâu cam', '#b5391c'], ['xanh', 'Xanh lá', '#1f7a4a'], ['duong', 'Xanh dương', '#1f5fa8'], ['tim', 'Tím', '#6a3fb5'], ['hong', 'Hồng', '#c2185b'], ['than', 'Xám than', '#3d4650']];
-      function themeCur() { try { return localStorage.getItem('trai-v2-theme') || 'cam'; } catch (_) { return 'cam'; } }
+      const THEMES = [['xanh', 'Xanh lá dịu', '#1f7a4a'], ['kem', 'Kem ấm', '#2d6a4f', 'linear-gradient(135deg, #2d6a4f 50%, #f3e7d3 50%)'], ['xamxanh', 'Xám xanh', '#33546e'], ['duong', 'Xanh dương', '#1f5fa8'], ['ngoc', 'Xanh ngọc', '#0f766e'], ['reu', 'Xanh rêu', '#556b2f'], ['dem', 'Xanh đêm', '#1e3a5f'], ['dat', 'Đất nung', '#b4532a'], ['do', 'Đỏ đô', '#9f1239'], ['cafe', 'Cà phê', '#6f4e37'], ['vang', 'Vàng nghệ', '#a16207'], ['tim', 'Tím', '#6a3fb5'], ['hong', 'Hồng', '#c2185b'], ['than', 'Xám than', '#3d4650'], ['cam', 'Nâu cam', '#b5391c']];
+      function themeCur() { try { return localStorage.getItem('trai-v2-theme') || 'xanh'; } catch (_) { return 'xanh'; } }
       function themeApply(t) {
-        const th = THEMES.find(x => x[0] === t) || THEMES[0];
+        const th = THEMES.find(x => x[0] === t) || THEMES.find(x => x[0] === 'cam');
         if (th[0] === 'cam') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th[0]);
         const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', th[2]);
-        $('themeList').innerHTML = THEMES.map(x => `<button type="button" class="theme-btn${x[0] === th[0] ? ' on' : ''}" data-theme="${x[0]}" role="radio" aria-checked="${x[0] === th[0]}"><i style="background:${x[2]}"></i>${x[1]}</button>`).join('');
+        $('themeList').innerHTML = THEMES.map(x => `<button type="button" class="theme-btn${x[0] === th[0] ? ' on' : ''}" data-theme="${x[0]}" role="radio" aria-checked="${x[0] === th[0]}"><i style="background:${x[3] || x[2]}"></i>${x[1]}</button>`).join('');
       }
       $('themeList').addEventListener('click', e => { const b = e.target.closest('[data-theme]'); if (!b) return; try { localStorage.setItem('trai-v2-theme', b.dataset.theme); } catch (_) { /* bỏ qua */ } themeApply(b.dataset.theme); if (curView !== 'main') renderAlt(); });
       themeApply(themeCur());
