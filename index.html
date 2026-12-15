@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#b5391c">
   <script>try{var t=localStorage.getItem('trai-v2-theme');if(t&&t!=="cam"){document.documentElement.setAttribute("data-theme",t);}}catch(e){}</script>
   <meta name="author" content="Mai Xuân Lâm">
@@ -355,6 +355,7 @@
     #allReload.nav-reload { display: none; }
     body.hdr-min .app { padding-top: 10px; }
     body.nav-row .app { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+    body:not(.nav-row) { padding-bottom: env(safe-area-inset-bottom); }   /* bản w: viewport-fit=cover – thanh dưới đáy (nền trắng) phủ xuống vùng thanh hệ thống Android, không còn dải màu cũ */
     body.nav-row .menu-wrap { display: block; margin: 0 0 14px; }
     body.nav-row .menu-row { display: none; }
     body.nav-row .nav-head { display: flex !important; align-items: center; gap: 8px; min-height: 40px; }
@@ -398,6 +399,41 @@
     .farm-sheet-bg { position: fixed; inset: 0; z-index: 70; background: rgba(43,31,23,.45); }
     .farm-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 71; max-width: 560px; margin: 0 auto; max-height: 80vh; overflow: auto; background: var(--cream); border-radius: 20px 20px 0 0; padding: 8px 14px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 30px rgba(0,0,0,.2); }
     .farm-sheet[hidden], .farm-sheet-bg[hidden] { display: none; }
+    /* Bản v – Xuất hàng "cách 2": nút ₫/＋ đầu trang mở popup, dải tóm tắt, thẻ ngày 2 dòng gom theo tháng */
+    .hd-btn.money { font-size: 1.3rem; font-weight: 800; }
+    body.nav-row .modal { z-index: 80; }
+    .sales-sum, .sales-list, .sales-more { display: none; }
+    body.nav-row.sales-sub-book .sales-sum { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+    .sales-sum > div { flex: 1 1 auto; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+    .sales-sum s { display: block; text-decoration: none; font-size: .74rem; line-height: 1.25; color: var(--muted); font-weight: 600; }
+    .sales-sum b { display: block; white-space: nowrap; font-size: 1rem; font-variant-numeric: tabular-nums; }
+    .sales-sum .bad b { color: #c8372d; }
+    body.nav-row #periodCard, body.nav-row #priceCard { display: none !important; }
+    body.nav-row .pop-sheet #periodCard, body.nav-row .pop-sheet #priceCard { display: block !important; margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
+    .pop-sheet #periodToggle, .pop-sheet #priceToggle { display: none !important; }
+    .pop-sheet #periodFold[hidden], .pop-sheet #priceFold[hidden] { display: block !important; }
+    body.nav-row .sales-day .table-wrap, body.nav-row #salesPager { display: none !important; }
+    body.nav-row .sales-day { background: transparent; border: 0; box-shadow: none; padding: 0; }
+    body.nav-row .sales-day .card-head { padding: 0 2px; margin-bottom: 0; }
+    body.nav-row .sales-list { display: block; }
+    body.nav-row .sales-more:not([hidden]) { display: block; margin: 14px auto 0; }
+    .sl-month { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding: 14px 2px 6px; font-weight: 800; font-size: 1rem; }
+    .sl-month span { font-weight: 700; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .sl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
+    .sl-day { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font: inherit; color: inherit; cursor: pointer; }
+    .sl-day:active { background: #fbf6ee; }
+    .sl-day.nop { border-color: #efc2bd; }
+    .sl-l1 { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
+    .sl-l1 b { font-size: 1rem; } .sl-l1 small { color: var(--muted); font-weight: 600; margin-left: 5px; font-size: .82rem; }
+    .sl-t { font-weight: 800; font-variant-numeric: tabular-nums; } .sl-t.no { color: #c8372d; font-size: .88rem; }
+    .sl-l2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+    .sl-l2 span { flex: 1 1 auto; white-space: nowrap; border-radius: 8px; padding: 4px 8px; font-size: .86rem; font-variant-numeric: tabular-nums; }
+    .sl-w { background: #fff7d6; } .sl-r { background: #fdeceb; }
+    .sd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+    .sd-grid > div { border-radius: 12px; padding: 10px 12px; background: #f6f1ea; }
+    .sd-grid s { display: block; text-decoration: none; font-size: .78rem; color: var(--muted); font-weight: 700; }
+    .sd-grid b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; } .sd-grid small { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .sd-tot { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f8ead2; font-weight: 700; } .sd-tot b { font-size: 1.15rem; }
     @media (min-width: 700px) { .farm-sheet { top: 50%; bottom: auto; left: 50%; right: auto; transform: translate(-50%, -50%); width: min(600px, calc(100vw - 48px)); max-height: calc(100vh - 64px); margin: 0; border-radius: 18px; padding: 10px 20px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.3); } .farm-sheet .grab { display: none; } #farmSheet { width: min(460px, calc(100vw - 48px)); } }
     .farm-sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 2px auto 10px; }
     .farm-sheet .menu-sec { margin: 0; }
@@ -1144,7 +1180,7 @@
     <div class="menu-row">
     <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="viewTabs" aria-label="Mở menu chuyển mục"><span class="menu-ico" aria-hidden="true">☰</span><span class="menu-cur" id="menuCurrent">Trang trại</span></button>
     </div>
-    <div class="nav-head" id="navHead"><button type="button" class="farm-btn-top" id="farmBtn" aria-haspopup="dialog" aria-label="Đổi trại"><span id="hdrFarm"></span><span class="cv" aria-hidden="true">▼</span></button><span class="nav-page" id="navPage"></span><button type="button" class="button button-secondary nav-reload" id="allReload">Tải lại</button><button type="button" class="hd-btn bell hd-first" id="bellBtn" aria-label="Cảnh báo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bdg" id="bellCount" hidden></span></button><button type="button" class="hd-btn add" id="addBtn" aria-label="Nhập số liệu" hidden>＋</button></div>
+    <div class="nav-head" id="navHead"><button type="button" class="farm-btn-top" id="farmBtn" aria-haspopup="dialog" aria-label="Đổi trại"><span id="hdrFarm"></span><span class="cv" aria-hidden="true">▼</span></button><span class="nav-page" id="navPage"></span><button type="button" class="button button-secondary nav-reload" id="allReload">Tải lại</button><button type="button" class="hd-btn bell hd-first" id="bellBtn" aria-label="Cảnh báo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bdg" id="bellCount" hidden></span></button><button type="button" class="hd-btn add" id="addBtn" aria-label="Nhập số liệu" hidden>＋</button><button type="button" class="hd-btn money" id="priceBtn" aria-label="Đặt đơn giá cho nhiều ngày" title="Đặt đơn giá cho nhiều ngày" hidden>₫</button><button type="button" class="hd-btn add" id="batchBtn" aria-label="Xuất hàng theo đợt" title="Xuất hàng theo đợt" hidden>＋</button></div>
     <div class="nav-slot" id="navSlot"></div>
     <nav class="view-tabs" id="viewTabs" aria-label="Menu">
       <div class="menu-head"><span class="menu-brand"><span class="menu-logo" aria-hidden="true"><img alt="" data-logo></span><span class="menu-name">Trang trại V2<small>Menu</small></span></span><button type="button" class="menu-close" id="menuClose" aria-label="Đóng menu">✕</button></div>
@@ -1184,7 +1220,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-v<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-w<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1264,6 +1300,7 @@
       </div>
       <div class="report-kpis sales-rep" id="salesKpis"></div>
       <article class="card rep-card tint-yellow sales-rep"><div class="card-head"><h2>Giá trứng theo ngày</h2><span id="priceChartNote"></span></div><div id="salesPriceChart"></div><div class="pc-stats" id="priceStats"></div></article>
+      <div class="sales-sum sales-book" id="salesSum"></div>
       <article class="card rep-card form-card sales-book" id="periodCard" hidden>
         <button type="button" class="care-toggle" id="periodToggle" aria-expanded="false" aria-controls="periodFold"><h2 class="section-title care-heading" style="margin:0">Xuất hàng theo đợt</h2><span class="care-age">Bấm để mở</span><span class="care-chevron" aria-hidden="true">›</span></button>
         <div id="periodFold" class="fold-body" hidden>
@@ -1290,6 +1327,8 @@
       <article class="card rep-card sales-book sales-day">
         <div class="card-head"><h2>Sổ xuất hàng theo ngày</h2><span id="salesCount"></span></div>
         <div class="table-wrap"><table class="alt-table"><thead><tr><th>Ngày</th><th class="number">Trứng trắng</th><th class="number">Giá</th><th class="number hide-s">Trứng đỏ</th><th class="number hide-s">Giá đỏ</th><th class="number hide-s">Trứng vỡ</th><th class="number">Thành tiền</th><th class="admin-only"></th></tr></thead><tbody id="salesBody"></tbody></table></div>
+        <div class="sales-list" id="salesList"></div>
+        <button type="button" class="button button-secondary sales-more" id="salesMore" hidden>Xem thêm tháng trước</button>
         <div class="pager" id="salesPager"></div>
       </article>
     </section>
@@ -2388,7 +2427,7 @@
       const FIN_KEY = 'trai-v2-fin-' + FK;
       let curView = 'main', fin = { sales: [], chi: [], thu: [], holders: [], loaded: false, error: '' }, finBusy = false, finAgain = false;
       const PASS_CAT = 'Chuyển nhầm - hoàn lại';   // mục chi dành cho khoản chuyển nhầm / được hoàn lại
-      let finAgainFresh = false; const PAGE = 10; let salesPage = 1, finPage = 1, finKind = 'chi', finEditRow = 0, salesEditDate = '', finLoadedAt = 0;
+      let finAgainFresh = false; const PAGE = 10; let salesPage = 1, salesMonths = 2, finPage = 1, finKind = 'chi', finEditRow = 0, salesEditDate = '', finLoadedAt = 0;
       const $ = id => document.querySelector('#' + id);
       const vnd = n => numberFormat.format(Math.round(n)) + ' đ';
       const moneyShort = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; const f = (v, d) => v.toFixed(d).replace('.', ',').replace(/,0+$/, '').replace(/(,\d)0$/, '$1'); return a >= 1e9 ? s + f(a / 1e9, 2) + ' tỷ' : a >= 1e6 ? s + f(a / 1e6, 1) + ' triệu' : s + numberFormat.format(a) + ' đ'; };
@@ -2768,6 +2807,27 @@
           return `<tr class="${r.noPrice ? 'nop' : ''}"><td class="s-date">${dmyS(r.date)}<small class="m-only m-wd">${wd}</small></td><td class="number s-w" data-l="Trắng">${nf(r.qty)}<span class="m-only m-q"> quả</span><small class="m-only m-sub">${sub(r.qty, r.price, r.wMoney)}</small></td><td class="number s-hp">${r.price ? nf(r.price) : '—'}</td><td class="number hide-s s-r" data-l="Đỏ">${r.red ? nf(r.red) : '<span class="m-dash">—</span><span class="m-only">0</span>'}<span class="m-only m-q"> quả</span><small class="m-only m-sub">${sub(r.red, r.redPrice, r.rMoney)}</small></td><td class="number hide-s s-hp">${r.redPrice ? nf(r.redPrice) : '—'}</td><td class="number hide-s s-b${r.broken ? '' : ' m-zero'}" data-l="Vỡ">${r.broken ? nf(r.broken) : '—'}</td><td class="number tot s-t${!r.qty && !r.red ? ' s-noqty' : ''}">${r.noPrice ? 'Chưa có giá' : nf(r.total)}${r.noPrice ? '' : '<span class="m-only"> đ</span>'}${!r.qty && !r.red ? '<small class="m-only m-part">chưa có số lượng</small>' : ''}${r.noPrice && r.total ? `<small class="m-only m-part">đã tính ${nf(r.total)} đ</small>` : ''}</td><td class="row-act admin-only s-act"><button type="button" data-sa="edit" data-d="${r.date}">Sửa</button></td></tr>`;
         }).join('') || '<tr><td colspan="8" class="alt-note">Chưa có số liệu xuất hàng.</td></tr>';
         $('salesPager').innerHTML = pagerHtml(salesPage, pages, list.length);
+        salesCards(rows, list);
+      }
+      // Bản v (cách 2): dải tóm tắt + thẻ ngày 2 dòng gom theo tháng (chỉ hiện ở giao diện mới – nav-row)
+      const WD7 = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+      function salesCards(rows, list) {
+        const nf = n => numberFormat.format(Math.round(n || 0)), tm = serverToday().slice(0, 7), mr = rows.filter(r => r.date.slice(0, 7) === tm), nop = rows.filter(r => r.noPrice).length, mN = +tm.slice(5);
+        $('salesSum').innerHTML = `<div><s>Tiền tháng ${mN}</s><b>${nf(sumBy(mr, r => r.total))} đ</b></div><div class="${nop ? 'bad' : ''}"><s>Chưa có giá</s><b>${nop} ngày</b></div><div><s>Đã xuất tháng ${mN}</s><b>${mr.filter(r => r.qty > 0 || r.red > 0).length} ngày</b></div>`;
+        const groups = []; list.forEach(r => { const m = r.date.slice(0, 7); if (!groups.length || groups[groups.length - 1].m !== m) groups.push({ m, items: [] }); groups[groups.length - 1].items.push(r); });
+        const shownG = groups.slice(0, Math.max(1, salesMonths));
+        const card = r => { const has = r.qty > 0 || r.red > 0, wd = WD7[new Date(r.date + 'T00:00:00Z').getUTCDay()];
+          const t = !has ? '<span class="sl-t no">Chưa có số lượng</span>' : r.noPrice ? '<span class="sl-t no">Chưa có giá</span>' : `<span class="sl-t">${nf(r.total)} đ</span>`;
+          const l2 = has || r.price || r.redPrice ? `<div class="sl-l2"><span class="sl-w">Trắng <b>${nf(r.qty)}</b> × ${r.price ? nf(r.price) : '—'}</span><span class="sl-r">Đỏ <b>${nf(r.red)}</b> × ${r.redPrice ? nf(r.redPrice) : '—'}</span></div>` : '';
+          return `<button type="button" class="sl-day${r.noPrice || !has ? ' nop' : ''}" data-sd="${r.date}"><div class="sl-l1"><span><b>${r.date.slice(8)}/${r.date.slice(5, 7)}</b><small>${wd}</small></span>${t}</div>${l2}</button>`; };
+        $('salesList').innerHTML = shownG.map(g => `<div class="sl-month">Tháng ${+g.m.slice(5)}/${g.m.slice(0, 4)}<span>${nf(sumBy(g.items, r => r.total))} đ · ${g.items.length} ngày</span></div><div class="sl-grid">${g.items.map(card).join('')}</div>`).join('') || '<p class="alt-note">Chưa có số liệu xuất hàng.</p>';
+        $('salesMore').hidden = groups.length <= shownG.length;
+        try { hdSync(); } catch (e) { /* chưa khởi tạo xong */ }
+      }
+      function salesDayHtml(d) {
+        const r = salesRows().find(x => x.date === d); if (!r) return '<p class="alt-note">Không có số liệu ngày này.</p>';
+        const nf = n => numberFormat.format(Math.round(n || 0)), box = (cls, lb, q, pr, m) => `<div class="${cls}"><s>${lb}</s><b>${nf(q)} quả</b><small>${pr ? '× ' + nf(pr) + ' đ = ' + nf(m) + ' đ' : 'chưa có giá'}</small></div>`;
+        return `<div class="sd-grid">${box('sl-w', 'Trứng trắng', r.qty, r.price, r.wMoney)}${box('sl-r', 'Trứng đỏ', r.red, r.redPrice, r.rMoney)}<div><s>Trứng vỡ</s><b>${nf(r.broken)} quả</b></div></div><div class="sd-tot">Thành tiền<b>${r.noPrice ? 'Chưa có giá' + (r.total ? ' (đã tính ' + nf(r.total) + ' đ)' : '') : nf(r.total) + ' đ'}</b></div>`;
       }
 
       // ---------- trang Thu chi ----------
@@ -4743,6 +4803,8 @@
           if (np !== null) x.price = np; if (nr !== null) x.redPrice = nr; if (row.broken !== undefined && nb !== null) x.broken = nb;
           if (row.qty !== undefined && nq !== null && !x.qtyLinked) x.qty = nq; if (row.red !== undefined && nrd !== null && !x.redLinked) x.red = nrd; }), 'Đã lưu ngày ' + dmy(sd) + '.', [{ date: sd, price: np, redPrice: nr }]);
       };
+      $('salesList').addEventListener('click', e => { const b = e.target.closest('[data-sd]'); if (!b) return; if (isAdmin()) openSe(b.dataset.sd); else popOpen('day', b.dataset.sd); });
+      $('salesMore').addEventListener('click', () => { salesMonths += 3; renderSales(); });
       $('salesBody').addEventListener('click', onSalesAct); $('seModal').addEventListener('click', onSalesAct);
       $('salesPager').addEventListener('click', event => { const b = event.target.closest('button[data-p]'); if (!b) return; const pages = Math.max(1, Math.ceil(salesRows().length / PAGE)); salesPage = pageMove(salesPage, pages, b.dataset.p); salesEditDate = ''; renderSales(); $('salesBody').closest('article').scrollIntoView({ block: 'start' }); });
       $('finPager').addEventListener('click', event => { const b = event.target.closest('button[data-p]'); if (!b) return; const pages = Math.max(1, Math.ceil(finFiltered().length / PAGE)); finPage = pageMove(finPage, pages, b.dataset.p); renderFinTable(); $('finBody').closest('article').scrollIntoView({ block: 'start' }); });
@@ -4818,7 +4880,7 @@
       document.addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false); });
       let lastFarm = 'main', finSub = 'book', salesSub = 'book';
       function paintSalesSub() {
-        document.body.classList.toggle('sales-sub-book', salesSub === 'book'); document.body.classList.toggle('sales-sub-report', salesSub === 'report');
+        document.body.classList.toggle('sales-sub-book', salesSub === 'book'); document.body.classList.toggle('sales-sub-report', salesSub === 'report'); try { hdSync(); } catch (e) { /* chưa khởi tạo xong */ }
         document.querySelectorAll('.sales-sub').forEach(btn => { const on = btn.dataset.ssub === salesSub; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
       }
       function foldToggle(btnId, bodyId, hintOpen, hintClosed) { const b = $(btnId), f = $(bodyId); const open = f.hidden; f.hidden = !open; b.setAttribute('aria-expanded', String(open)); const a = b.querySelector('.care-age'); if (a) a.textContent = open ? '' : hintClosed; }
@@ -4836,9 +4898,15 @@
         $('navPage').textContent = NAV_NAME[curView] || '';
         const bv = (curView === 'main' || curView === 'report' || curView === 'lab') ? 'farm' : curView === 'all' ? 'more' : curView;
         document.querySelectorAll('#bnav [data-bnav]').forEach(b => { const a = b.dataset.bnav === bv; b.classList.toggle('on', a); if (a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-        const home = on && curView === 'main'; $('bellBtn').hidden = !home; $('addBtn').hidden = !(home && canWrite());
-        if (!home) popClose();
-        const add = $('addBtn'); $('bellBtn').classList.toggle('hd-first', true); add.classList.toggle('hd-first', $('bellBtn').hidden);
+        hdSync();
+      }
+      function hdSync() {
+        const on = document.body.classList.contains('nav-row'), home = on && curView === 'main', sb = on && curView === 'sales' && salesSub === 'book', adm = isAdmin();
+        $('bellBtn').hidden = !home; $('addBtn').hidden = !(home && canWrite());
+        $('priceBtn').hidden = !(sb && adm); $('batchBtn').hidden = !(sb && (adm || !$('periodCard').hidden));
+        const bb = $('batchBtn'); bb.textContent = adm ? '＋' : 'Đợt'; bb.classList.toggle('add', adm);
+        if (!home && !sb) popClose();
+        let first = true; ['bellBtn', 'addBtn', 'priceBtn', 'batchBtn'].forEach(id => { const b = $(id); b.classList.toggle('hd-first', first && !b.hidden); if (!b.hidden) first = false; });
       }
       function farmSheet(open) {
         const sh = $('farmSheet');
@@ -4855,20 +4923,28 @@
         setView(v); });
       // Popup (tờ trượt từ dưới): chuyển khối có sẵn (khung nhập / cảnh báo) vào, đóng thì trả về chỗ cũ – giữ nguyên mọi chức năng
       var popEl = null, popPh = null;
-      function popOpen(kind) {
+      function popOpen(kind, arg) {
         popClose();
-        const el = kind === 'input' ? $('entryForm').closest('.entry-layout') : $('alertZone'); if (!el) return;
-        popPh = document.createComment('pop'); el.parentNode.insertBefore(popPh, el); $('popBody').appendChild(el); popEl = el;
-        $('popTitle').textContent = kind === 'input' ? ($('formTitle').textContent || 'Nhập số liệu') : 'Cảnh báo';
+        const POP = { input: () => $('entryForm').closest('.entry-layout'), alert: () => $('alertZone'), price: () => $('priceCard'), batch: () => $('periodCard') };
+        const TITLE = { alert: 'Cảnh báo', price: 'Đặt đơn giá cho nhiều ngày', batch: 'Xuất hàng theo đợt' };
+        if (kind === 'day') { $('popBody').innerHTML = salesDayHtml(arg); $('popTitle').textContent = 'Ngày ' + dmy(arg) + ' (' + WD7[new Date(arg + 'T00:00:00Z').getUTCDay()] + ')'; }
+        else {
+          const el = POP[kind] && POP[kind](); if (!el) return;
+          popPh = document.createComment('pop'); el.parentNode.insertBefore(popPh, el); $('popBody').appendChild(el); popEl = el;
+          $('popTitle').textContent = kind === 'input' ? ($('formTitle').textContent || 'Nhập số liệu') : TITLE[kind];
+        }
         if (kind === 'input') { $('formBody').hidden = false; $('formToggle').setAttribute('aria-expanded', 'true'); }
         $('popSheet').hidden = false; $('farmSheetBg').hidden = false; $('popSheet').scrollTop = 0;
       }
       function popClose() {
         if (popEl) { popPh.parentNode.insertBefore(popEl, popPh); popPh.remove(); popEl = null; popPh = null; }
+        if ($('popBody')) $('popBody').innerHTML = '';
         if ($('popSheet') && !$('popSheet').hidden) { $('popSheet').hidden = true; if ($('farmSheet').hidden) $('farmSheetBg').hidden = true; }
       }
       $('bellBtn').addEventListener('click', () => popOpen('alert'));
       $('addBtn').addEventListener('click', () => popOpen('input'));
+      $('priceBtn').addEventListener('click', () => popOpen('price'));
+      $('batchBtn').addEventListener('click', () => popOpen('batch'));
       $('popClose').addEventListener('click', popClose);
       $('farmSheetBg').addEventListener('click', popClose);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') popClose(); });
