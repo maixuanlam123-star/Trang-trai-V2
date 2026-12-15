@@ -347,50 +347,36 @@
        dòng này cuộn đi cùng trang (kéo xuống là ẩn, lên trên cùng là hiện lại) */
     .menu-row { display: flex; align-items: center; gap: 8px; }
     body.hdr-min .topbar { display: none; }
-    /* Bản o–q (Liam 15/12): MỘT hàng "☰ | thanh mục con … Trại · Lứa" ở mọi trang khi đã đăng nhập (body.nav-row).
-       Trang chính giữ logo + tên ở trên; các mục khác (body.hdr-min) ẩn logo + tên, Trại · Lứa ở cuối hàng.
-       .menu-wrap cao 0 nằm ngay trước thanh mục con, nút ☰ đặt tuyệt đối ở mép trái → luôn cùng mép trên với thanh mục con. */
-    .app { position: relative; }
-    body.nav-row .menu-wrap { position: relative; height: 0; margin: 0; z-index: 5; }
-    body.nav-row .menu-row { position: absolute; left: 0; top: 0; }
-    body.nav-row .menu-toggle { width: 52px; height: 52px; padding: 0; justify-content: center; box-sizing: border-box; }
-    body.nav-row .menu-toggle .menu-cur { display: none; }
-    body.nav-row .menu-toggle .menu-ico { font-size: 1.3rem; }
+    /* Bản s (Liam 15/12): MỌI trang khi đã đăng nhập (body.nav-row) có đúng MỘT hàng thật (flex, không chồng lớp):
+       [☰] [thanh mục con của trang đang xem – được chuyển vào #navSlot] [QN1 · Lứa 1 / Tải lại].
+       Logo + tên ẩn (hdr-min). Tiêu đề Tài chính / Tổng hợp hiện như thanh mục con (#navTitle); tiêu đề gốc chỉ dùng khi in. */
+    .nav-slot, .nav-title[hidden] { display: none !important; }
+    #allReload.nav-reload { display: none; }
     body.hdr-min .app { padding-top: 12px; }
-    /* Căn thẳng: ☰, thanh mục con và Trại·Lứa cùng cao 52px, cùng mép trên; ☰ → thanh mục con 10px */
-    body.nav-row .farm-tabs, body.nav-row .tc-head { margin-left: 62px; margin-top: 0; min-height: 52px; box-sizing: border-box; }
-    body.nav-row .farm-tabs { height: 52px; align-items: center; flex-wrap: nowrap; width: fit-content; max-width: calc(100% - 62px); }
-    body.nav-row .farm-tabs .sub-tab { padding-top: 8px; padding-bottom: 8px; }
-    body.nav-row .tc-head { align-items: center; }
-    /* Tài chính / Tổng hợp: tiêu đề hiển thị như thanh mục con (đồng bộ với Xuất hàng, Thu chi) */
-    @media screen {
-      body.nav-row .tc-head > div:first-child { display: flex; align-items: center; height: 52px; box-sizing: border-box; padding: 5px; background: var(--green-100); border: 1px solid var(--line); border-radius: 14px; }
-      body.nav-row .tc-head .tc-title { display: flex; align-items: center; height: 100%; box-sizing: border-box; padding: 0 18px; border-radius: 10px; background: var(--green-800); color: #fff; font-size: .95rem; font-weight: 750; box-shadow: 0 5px 12px rgba(var(--acc-rgb),.25); white-space: nowrap; }
-      body.nav-row .tc-head { flex-wrap: nowrap; }
-      body.nav-row .tc-head > .button { height: 52px; box-sizing: border-box; }
-      @media (max-width: 620px) { body.nav-row .tc-head .tc-title { font-size: clamp(.74rem, 3.4vw, .95rem); padding: 0 12px; } }
-    }
-    body.hdr-min .farm-tabs { max-width: calc(100% - 182px); }
-    body.hdr-min .tc-head { margin-right: 120px; }
-    /* Trại · Lứa nằm cuối hàng (chỉ trong các mục; trang chính đã có ở dưới tên app) */
-    .hdr-farm, body.view-all .hdr-farm { display: none !important; }
-    body.view-all .tc-head { margin-right: 0 !important; }
-    body.hdr-min:not(.view-all) .hdr-farm:not(:empty) { display: flex !important; align-items: center; justify-content: flex-end; gap: 5px; position: absolute; right: 0; top: 12px; height: 52px; max-width: 112px; color: var(--green-800); opacity: .75; font-size: .9rem; font-weight: 600; white-space: nowrap; }
-    body.hdr-min .hdr-farm b { font-weight: 800; }
-    body.hdr-min .hdr-farm span { overflow: hidden; text-overflow: ellipsis; }
-    body.hdr-min .hdr-farm span::before { content: '· '; }
+    body.nav-row .menu-wrap { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; }
+    body.nav-row .menu-row { flex: none; }
+    body.nav-row .menu-toggle { width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 14px; }
+    body.nav-row .menu-toggle .menu-cur { display: none; }
+    body.nav-row .menu-toggle .menu-ico { font-size: 1.25rem; }
+    body.nav-row .nav-slot { display: flex !important; flex: 1 1 auto; min-width: 0; }
+    body.nav-row .nav-slot .farm-tabs { display: flex; margin: 0; height: 48px; width: fit-content; max-width: 100%; flex-wrap: nowrap; align-items: center; gap: 4px; padding: 4px; box-sizing: border-box; border-radius: 14px; }
+    body.nav-row .nav-slot .farm-tabs > button, body.nav-row .nav-slot .farm-tabs > span { display: flex; align-items: center; justify-content: center; height: 38px; padding: 0 16px; box-sizing: border-box; border-radius: 10px; font-size: .9rem; font-weight: 750; line-height: 1.1; white-space: nowrap; }
+    body.nav-row .nav-slot .nav-title > span { background: var(--green-800); color: #fff; box-shadow: 0 4px 10px rgba(var(--acc-rgb),.22); }
+    .hdr-farm { display: none !important; }
+    body.nav-row:not(.view-all) .hdr-farm:not(:empty) { display: flex !important; flex: none; align-items: center; gap: 4px; color: var(--green-800); opacity: .8; font-size: .85rem; font-weight: 600; white-space: nowrap; margin-left: auto; }
+    body.nav-row .hdr-farm b { font-weight: 800; }
+    body.nav-row .hdr-farm span::before { content: '· '; }
+    body.nav-row.view-all #allReload.nav-reload { display: inline-flex; align-items: center; flex: none; height: 48px; margin-left: auto; }
+    @media screen { body.nav-row .tc-head { display: none; } }
     @media (max-width: 620px) {
-      body.nav-row .farm-tabs { width: auto; max-width: none; padding: 4px 3px; gap: 2px; }
-      body.nav-row .farm-tabs > button.sub-tab { padding-left: 5px; padding-right: 5px; flex: 1 1 auto; min-width: 0; white-space: nowrap; font-size: clamp(.74rem, 3.4vw, .95rem); letter-spacing: -.01em; }
-      body.hdr-min .farm-tabs { margin-right: 56px; }
-      body.hdr-min .tc-head { margin-right: 56px; }
-      body.hdr-min .hdr-farm:not(:empty) { flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; max-width: 50px; font-size: .78rem; line-height: 1.25; }
-      body.hdr-min .hdr-farm span { max-width: 50px; }
-      body.hdr-min .hdr-farm span::before { content: none; }
-    }
-    @media (max-width: 350px) {
-      body.hdr-min .hdr-farm:not(:empty) { display: none !important; }
-      body.hdr-min .farm-tabs, body.hdr-min .tc-head { margin-right: 0; }
+      body.nav-row .menu-wrap { gap: 6px; margin-bottom: 12px; }
+      body.nav-row .menu-toggle { width: 44px; height: 44px; border-radius: 12px; }
+      body.nav-row .nav-slot .farm-tabs { width: 100%; height: 44px; padding: 3px; gap: 2px; border-radius: 12px; }
+      body.nav-row .nav-slot .farm-tabs > button, body.nav-row .nav-slot .farm-tabs > span { flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 8px; font-size: .82rem; }
+      body.nav-row .nav-slot .nav-title { width: fit-content; }
+      body.nav-row:not(.view-all) .hdr-farm:not(:empty) { flex-direction: column; align-items: flex-end; gap: 0; font-size: .72rem; line-height: 1.2; }
+      body.nav-row .hdr-farm span::before { content: none; }
+      body.nav-row.view-all #allReload.nav-reload { height: 44px; padding: 0 12px; }
     }
     .menu-toggle { display: inline-flex; align-items: center; gap: 10px; border: 0; background: #e8f1ea; color: var(--green-800); font-weight: 800; font-size: .95rem; padding: 10px 16px; border-radius: 14px; max-width: 100%; }
     .menu-toggle .menu-ico { font-size: 1.15rem; line-height: 1; }
@@ -1044,6 +1030,14 @@
     .range-btns { display: inline-flex; gap: 4px; background: #eef3ef; padding: 4px; border-radius: 10px; flex-wrap: wrap; }
     .range-btns button { border: 0; background: transparent; padding: 6px 11px; border-radius: 7px; font-weight: 700; font-size: .82rem; color: var(--green-800); }
     .range-btns button.on { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+    /* Bản s – điện thoại: nút chọn kỳ một hàng, cùng cỡ với thanh mục con; tiêu đề thẻ không ngắt giữa ngày tháng */
+    @media (max-width: 620px) {
+      .range-btns { flex-wrap: nowrap; width: 100%; gap: 2px; padding: 3px; border-radius: 12px; }
+      .range-btns button { flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 4px; font-size: .82rem; white-space: nowrap; border-radius: 9px; }
+      .card-head { flex-wrap: wrap; row-gap: 2px; }
+      .card-head > h2 { flex: 1 1 auto; min-width: 0; }
+      .card-head > span { white-space: nowrap; }
+    }
     .rate-wrap { position: relative; height: 320px; margin-top: 6px; touch-action: pan-y; }
     .week-wrap { position: relative; height: 260px; margin-top: 6px; }
     .rate-wrap canvas, .week-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -1118,11 +1112,13 @@
       <div class="storage-note" id="storageNote">Chưa đăng nhập</div>
     </header>
 
-    <div class="hdr-farm" id="hdrFarm" aria-label="Trại và lứa đang xem"></div>
-    <div class="menu-wrap" id="menuWrap">
+        <div class="menu-wrap" id="menuWrap">
     <div class="menu-row">
     <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="viewTabs" aria-label="Mở menu chuyển mục"><span class="menu-ico" aria-hidden="true">☰</span><span class="menu-cur" id="menuCurrent">Trang trại</span></button>
     </div>
+    <div class="nav-slot" id="navSlot"><div class="farm-tabs nav-title" id="navTitle" hidden><span id="navTitleTxt"></span></div></div>
+    <div class="hdr-farm" id="hdrFarm" aria-label="Trại và lứa đang xem"></div>
+    <button type="button" class="button button-secondary nav-reload" id="allReload">Tải lại</button>
     <nav class="view-tabs" id="viewTabs" aria-label="Menu">
       <div class="menu-head"><span class="menu-brand"><span class="menu-logo" aria-hidden="true"><img alt="" data-logo></span><span class="menu-name">Trang trại V2<small>Menu</small></span></span><button type="button" class="menu-close" id="menuClose" aria-label="Đóng menu">✕</button></div>
       <div class="menu-sec farm-pick logged-only" id="farmPick"><div class="menu-sec-h">Trại đang xem</div><div class="farm-list" id="farmList" role="group" aria-label="Chọn trại"></div><select id="farmSel" aria-label="Chọn trại" hidden></select><button type="button" class="view-tab menu-sub" id="catOpen"><span class="ms-ico" aria-hidden="true">⚙</span>Trại &amp; Lứa</button></div>
@@ -1161,7 +1157,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-r<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-s<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1388,7 +1384,7 @@
     </section>
 
     <section class="all-view data-only no-entry admin-only" id="allView" aria-label="Tổng hợp các trại">
-      <div class="tc-head"><div><h2 class="tc-title">Tổng hợp các trại</h2></div><button type="button" class="button button-secondary" id="allReload">Tải lại</button></div>
+      <div class="tc-head"><div><h2 class="tc-title">Tổng hợp các trại</h2></div></div>
       <p class="alt-note" id="allMsg" role="status"></p>
       <article class="card rep-card"><div class="card-head"><h2>1. Theo trại</h2><span class="alt-note">Luỹ kế đến hôm nay</span></div><div class="table-wrap"><table class="alt-table tc-table" id="allFarms"></table></div></article>
       <article class="card rep-card"><div class="card-head"><h2>2. Theo lứa</h2><span class="alt-note">Doanh thu, chi phí, khấu hao chia theo thời gian lứa</span></div><div class="table-wrap"><table class="alt-table tc-table" id="allLuas"></table></div></article>
@@ -4799,12 +4795,23 @@
         document.body.classList.toggle('fin-sub-book', finSub === 'book'); document.body.classList.toggle('fin-sub-report', finSub === 'report');
         document.querySelectorAll('.fin-sub').forEach(btn => { const on = btn.dataset.fsub === finSub; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
       }
+      // Bản s: chuyển thanh mục con của trang đang xem vào hàng ☰ (để lại dấu chỗ cũ, đổi trang thì trả về)
+      const NAV_TABS = { main: 'farmTabs', report: 'farmTabs', lab: 'farmTabs', sales: 'salesTabs', fin: 'finTabs' }, NAV_TITLE = { tc: 'Báo cáo tài chính', all: 'Tổng hợp các trại' };
+      let navMoved = null, navPh = null;
+      function navSync() {
+        const on = document.body.classList.contains('nav-row'), want = on ? NAV_TABS[curView] || null : null;
+        if (navMoved && navMoved.id !== want) { navPh.parentNode.insertBefore(navMoved, navPh); navPh.remove(); navMoved = null; navPh = null; }
+        if (want && !navMoved) { const el = $(want); if (el) { navPh = document.createComment('nav'); el.parentNode.insertBefore(navPh, el); $('navSlot').appendChild(el); navMoved = el; } }
+        const t = on ? NAV_TITLE[curView] || '' : ''; $('navTitle').hidden = !t; $('navTitleTxt').textContent = t;
+      }
       function paintNav() {
         paintFinSub(); paintSalesSub();
         const nav = (curView === 'main' || curView === 'report' || curView === 'lab') ? 'farm' : curView;   // Xét nghiệm là tab con của Trang trại
         document.querySelectorAll('.view-tab').forEach(btn => { const on = btn.dataset.view === nav; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); if (on) $('menuCurrent').textContent = btn.textContent; });
         if (!sync.role) $('menuCurrent').textContent = 'Đăng nhập'; else if (isEntry()) $('menuCurrent').textContent = 'Tài khoản';
         document.querySelectorAll('.sub-tab').forEach(btn => { const on = btn.dataset.sub === curView; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
+
+        navSync();
       }
       // ---- nhớ trang đang mở: điện thoại hay xoá trang khỏi bộ nhớ khi ra màn hình chờ, mở lại sẽ về đúng chỗ ----
       const NAV_KEY = 'trai-v2-nav';
@@ -5551,6 +5558,7 @@
         const cls = document.body.classList;
         cls.toggle('locked', !sync.role || !!sync.def); cls.toggle('is-def', !!sync.def); cls.toggle('is-admin', sync.role === 'admin'); cls.toggle('is-mgr', !!sync.mgr); cls.toggle('is-viewer', sync.role === 'viewer'); cls.toggle('is-entry', sync.role === 'entry'); cls.toggle('has-menu', !!sync.role && sync.role !== 'entry');
         { const nr = !!sync.role && !sync.def && !isEntry(); cls.toggle('nav-row', nr); cls.toggle('hdr-min', nr); }
+        navSync();
         els.storageNote.textContent = roleLabel();
         if (curView !== 'main' && (!sync.role || isEntry() || sync.def)) { curView = 'main'; reportOn = false; ['view-report', 'view-sales', 'view-fin', 'view-lab', 'view-tc', 'view-all', 'hdr-min', 'nav-row'].forEach(c => document.body.classList.remove(c)); paintNav(); setMenu(false); }
         if (isAdmin() && $('fDate') && !$('fDate').value) $('fDate').value = serverToday();
