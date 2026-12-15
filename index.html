@@ -353,6 +353,13 @@
     .pc-wrap { position: relative; }
     .pc-wrap svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
     .pc-wrap text { font-family: inherit; fill: #7a6858; font-size: 11px; }
+    .pc-read { background: #fbf6ee; border: 1px solid #f0e2cd; border-radius: 14px; padding: 10px 12px; margin: 4px 0 10px; min-height: 86px; }
+    .pc-read .pr-d { font-weight: 800; font-size: .95rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; } .pc-read .pr-d span { font-size: .7rem; font-weight: 700; color: #fff; background: var(--green-800); border-radius: 6px; padding: 1px 6px; } .pc-read .pr-d small { color: var(--muted); font-weight: 600; font-size: .8rem; }
+    .pc-read .pr-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+    .pc-read .pr-c { background: #fff; border-radius: 10px; padding: 7px 9px; display: grid; gap: 1px; min-width: 0; } .pc-read .pr-n { font-size: .74rem; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pc-read .pr-n i { display: inline-block; width: 12px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; } .pc-read .pr-n i.dash { height: 0; border-top: 3px dashed; } .pc-read .pr-n i.dot { height: 0; border-top: 3px dotted; }
+    .pc-read .pr-c b { font-size: 1.15rem; font-weight: 850; font-variant-numeric: tabular-nums; } .pc-read .pr-c small { color: var(--muted); font-size: .72rem; } .pc-read .pr-c em { font-style: normal; font-size: .72rem; font-weight: 700; } .pc-read em.up { color: #1f9d55; } .pc-read em.down { color: #c0392b; }
+    .pc-hint { margin: 2px 0 0 2px; font-size: .76rem; color: var(--muted); } .pc-legend i.dot { height: 0; border-top: 3px dotted; background: none !important; border-radius: 0; }
+    @media (max-width: 620px) { .pc-read .pr-g { grid-template-columns: 1fr 1fr; } .pc-legend { gap: 6px 12px; font-size: .8rem; } }
     .pc-tip { position: absolute; z-index: 5; pointer-events: none; background: #2b1f17; color: #fff; padding: 8px 11px; border-radius: 10px; font-size: .8rem; line-height: 1.5; white-space: nowrap; box-shadow: 0 8px 20px rgba(43,31,23,.3); }
     .pc-tip b { font-weight: 800; } .pc-tip i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; }
     .pc-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 0 0 4px 2px; }
@@ -364,7 +371,7 @@
     .pc-stats .n i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
     .pc-stats small { color: var(--muted); font-weight: 500; display: block; }
     .pc-wrap text { font-size: 11px; }
-    @media (max-width: 620px) { .pc-legend span:last-child { display: none; } .pc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pc-stats .h:nth-child(n+4), .pc-stats .c4, .pc-stats .c5 { display: none; } }
+    @media (max-width: 620px) { .pc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pc-stats .h:nth-child(n+4), .pc-stats .c4, .pc-stats .c5 { display: none; } }
     body.sales-sub-book .sales-rep, body.sales-sub-report .sales-book { display: none !important; }
     .sales-sub { border: 0; background: transparent; color: var(--green-800); font-weight: 750; padding: 10px 18px; border-radius: 10px; font-size: .95rem; }
     .sales-sub.active { background: var(--green-800); color: #fff; box-shadow: 0 5px 12px rgba(181,57,28,.25); }
@@ -1076,7 +1083,7 @@
       </div>
     </section>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-e<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-f<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2508,37 +2515,40 @@
         if (wRows.length > 1) g += `<path d="M${x(wRows[0]).toFixed(1)},${(T + ph).toFixed(1)} ${wRows.map(r => `L${x(r).toFixed(1)},${y(r.price).toFixed(1)}`).join(' ')} L${x(wRows[wRows.length - 1]).toFixed(1)},${(T + ph).toFixed(1)} Z" fill="url(#pcg)"/>`;
         if (hasW) g += `<path d="${line('price')}" fill="none" stroke="${C_W}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
         if (hasR) g += `<path d="${line('redPrice')}" fill="none" stroke="${C_R}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
-        const dots = (key, col) => rows.filter(r => r[key] > 0).map(r => `<circle cx="${x(r).toFixed(1)}" cy="${y(r[key]).toFixed(1)}" r="${rows.length > 70 ? 1.6 : 2.6}" fill="#fff" stroke="${col}" stroke-width="1.6"/>`).join('');
+        const dots = (key, col) => rows.length > 45 ? '' : rows.filter(r => r[key] > 0).map(r => `<circle cx="${x(r).toFixed(1)}" cy="${y(r[key]).toFixed(1)}" r="2.6" fill="#fff" stroke="${col}" stroke-width="1.6"/>`).join('');
         g += dots('price', C_W) + dots('redPrice', C_R);
         const xd = d => L + pw * (day(d) - d0) / span;
         refSrcs.forEach(o => [['w', o.cW], ['r', o.cR]].forEach(([k, col]) => { const l = o.pts.filter(p => p[k] > 0); if (!l.length) return;
           if (l.length > 1) g += `<path d="${l.map((p, i) => `${i ? 'L' : 'M'}${xd(p.date).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
-          g += l.map(p => `<circle cx="${xd(p.date).toFixed(1)}" cy="${y(p[k]).toFixed(1)}" r="2.4" fill="${col}"/>`).join(''); }));
+          g += l.map(p => `<circle cx="${xd(p.date).toFixed(1)}" cy="${y(p[k]).toFixed(1)}" r="3.2" fill="${col}" stroke="#fff" stroke-width="1.5"/>`).join(''); }));
         const C_PY = '#8a8f98', clipX = v => Math.max(L, Math.min(W - R, v));
         prevY.forEach(o => { const l = o.pts; if (l.length > 1) g += `<path d="${l.map((p, i) => `${i ? 'L' : 'M'}${clipX(xd(p.date)).toFixed(1)},${y(p.w).toFixed(1)}`).join(' ')}" fill="none" stroke="${C_PY}" stroke-width="1.8" stroke-dasharray="2 4" stroke-linecap="round"/>`; });
         // nhãn giá mới nhất, cao nhất, thấp nhất (trứng trắng)
-        const lab = (r, key, col, dy, text) => `<text x="${Math.min(W - R - 2, Math.max(L + 2, x(r))).toFixed(1)}" y="${(y(r[key]) + dy).toFixed(1)}" text-anchor="middle" style="fill:${col};font-weight:800">${text}</text>`;
+        const lab = (r, key, col, dy, text) => { const xx = x(r), anc = xx < L + 24 ? 'start' : xx > W - R - 24 ? 'end' : 'middle'; return `<text x="${(anc === 'start' ? Math.max(L + 3, xx) : anc === 'end' ? Math.min(W - R - 2, xx) : xx).toFixed(1)}" y="${(y(r[key]) + dy).toFixed(1)}" text-anchor="${anc}" style="fill:${col};font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:3px">${text}</text>`; };
         const ext = (key, col) => { const l = rows.filter(r => r[key] > 0); if (l.length < 3) return ''; const mx = l.reduce((a, r) => r[key] > a[key] ? r : a), mn = l.reduce((a, r) => r[key] < a[key] ? r : a); const last = l[l.length - 1]; let o = ''; if (mx[key] !== mn[key]) { o += lab(mx, key, col, -9, numberFormat.format(mx[key])); o += lab(mn, key, col, 17, numberFormat.format(mn[key])); } if (last !== mx && last !== mn) o += lab(last, key, col, key === 'price' ? -9 : 17, numberFormat.format(last[key])); return o; };
         g += ext('price', C_W) + ext('redPrice', C_R);
-        g += `<line class="pc-cross" x1="0" x2="0" y1="${T}" y2="${T + ph}" stroke="#7a6858" stroke-dasharray="3 3" visibility="hidden"/><circle class="pc-cw" r="5" fill="${C_W}" stroke="#fff" stroke-width="2" visibility="hidden"/><circle class="pc-cr" r="5" fill="${C_R}" stroke="#fff" stroke-width="2" visibility="hidden"/><rect class="pc-hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/>`;
-        box.innerHTML = `<div class="pc-legend"><span><i style="background:${C_W}"></i>Trứng trắng</span><span><i style="background:${C_R}"></i>Trứng đỏ</span>${refSrcs.map(o => (o.pts.some(p => p.w) ? `<span><i class="dash" style="color:${o.cW}"></i>${escapeHtml(o.src)} – trắng</span>` : '') + (o.pts.some(p => p.r) ? `<span><i class="dash" style="color:${o.cR}"></i>${escapeHtml(o.src)} – đỏ</span>` : '')).join('')}${prevY.map(o => `<span><i class="dash" style="color:${'#8a8f98'}"></i>${escapeHtml(o.src)} – cùng kỳ năm trước</span>`).join('')}<span>Di chuột hoặc chạm vào biểu đồ để xem từng ngày</span></div><div class="pc-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Giá trứng trắng và trứng đỏ theo ngày">${g}</svg><div class="pc-tip" hidden></div></div>`;
-        // di chuột / chạm: hiện chi tiết ngày gần nhất
-        const svg = box.querySelector('svg'), tip = box.querySelector('.pc-tip'), cross = svg.querySelector('.pc-cross'), cw = svg.querySelector('.pc-cw'), cr = svg.querySelector('.pc-cr');
-        const show = ev => {
-          const rc = svg.getBoundingClientRect(), vx = (ev.clientX - rc.left) * W / rc.width;
-          let best = rows[0], bd = 1e9; rows.forEach(r => { const dd = Math.abs(x(r) - vx); if (dd < bd) { bd = dd; best = r; } });
+        g += `<line class="pc-cross" x1="0" x2="0" y1="${T}" y2="${T + ph}" stroke="#7a6858" stroke-dasharray="3 3" visibility="hidden"/><circle class="pc-cw" r="5" fill="${C_W}" stroke="#fff" stroke-width="2" visibility="hidden"/><circle class="pc-cr" r="5" fill="${C_R}" stroke="#fff" stroke-width="2" visibility="hidden"/><rect class="pc-hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+        const C_LT = '#8a8f98';
+        const legend = `<span><i style="background:${C_W}"></i>Trắng</span><span><i style="background:${C_R}"></i>Đỏ</span>${refSrcs.map(o => (o.pts.some(p => p.w) ? `<span><i class="dash" style="color:${o.cW}"></i>${escapeHtml(o.src)}</span>` : '') + (o.pts.some(p => p.r) ? `<span><i class="dash" style="color:${o.cR}"></i>${escapeHtml(o.src)} – đỏ</span>` : '')).join('')}${prevY.map(o => `<span><i class="dot" style="color:${C_LT}"></i>${escapeHtml(o.src)} năm trước</span>`).join('')}`;
+        // Ô xem số liệu nằm PHÍA TRÊN biểu đồ (không che biểu đồ khi chạm bằng ngón tay); mặc định là ngày mới nhất
+        box.innerHTML = `<div class="pc-read" aria-live="polite"></div><div class="pc-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Giá trứng trắng và trứng đỏ theo ngày">${g}</svg></div><div class="pc-legend">${legend}</div><p class="pc-hint">${narrow ? 'Chạm hoặc kéo ngang trên biểu đồ để xem từng ngày' : 'Di chuột trên biểu đồ để xem từng ngày'}</p>`;
+        const svg = box.querySelector('svg'), read = box.querySelector('.pc-read'), cross = svg.querySelector('.pc-cross'), cw = svg.querySelector('.pc-cw'), cr = svg.querySelector('.pc-cr');
+        const nf = v => numberFormat.format(v), mon = p => /^Bình quân tháng/.test(p.note || '') ? 'TB tháng ' + p.date.slice(5, 7) + '/' + p.date.slice(0, 4) : dm(p.date);
+        const diff = (a, b) => a > 0 && b > 0 && a !== b ? `<em class="${a > b ? 'up' : 'down'}">trại mình ${a > b ? 'cao hơn' : 'thấp hơn'} ${nf(Math.abs(a - b))} đ</em>` : a > 0 && b > 0 ? '<em>bằng giá trại mình</em>' : '';
+        const cell = (col, cls, name, val, sub, extra) => `<div class="pr-c"><span class="pr-n"><i class="${cls}" style="${cls ? 'color' : 'background'}:${col}"></i>${name}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}${extra || ''}</div>`;
+        const paint = best => {
           const xx = x(best); cross.setAttribute('x1', xx); cross.setAttribute('x2', xx); cross.setAttribute('visibility', 'visible');
           [[cw, 'price'], [cr, 'redPrice']].forEach(([c, k]) => { if (best[k] > 0) { c.setAttribute('cx', xx); c.setAttribute('cy', y(best[k])); c.setAttribute('visibility', 'visible'); } else c.setAttribute('visibility', 'hidden'); });
-          tip.hidden = false;
-          tip.innerHTML = `<b>${dmy(best.date)}</b><br><i style="background:${C_W}"></i>Trắng: <b>${best.price > 0 ? numberFormat.format(best.price) + ' đ' : 'chưa có giá'}</b> · ${numberFormat.format(best.qty)} quả<br><i style="background:${C_R}"></i>Đỏ: <b>${best.redPrice > 0 ? numberFormat.format(best.redPrice) + ' đ' : 'chưa có giá'}</b> · ${numberFormat.format(best.red)} quả${best.total ? `<br>Doanh thu: <b>${numberFormat.format(best.total)} đ</b>` : ''}` +
-            refSrcs.map(o => { const p = refAt(o, best.date); if (!p) return ''; const df = (a, b) => a > 0 && b > 0 ? ` <small>(${a - b >= 0 ? 'trại mình +' : 'trại mình −'}${numberFormat.format(Math.abs(a - b))})</small>` : '';
-              return `<br><i class="dash" style="background:${o.cW}"></i>${escapeHtml(o.src)}${p.date !== best.date ? ' ' + (/^Bình quân tháng/.test(p.note || '') ? 'tháng ' + p.date.slice(5, 7) + '/' + p.date.slice(0, 4) : dm(p.date)) : ''}: ${p.w ? `trắng <b>${numberFormat.format(p.w)} đ</b>${df(best.price, p.w)}` : ''}${p.w && p.r ? ' · ' : ''}${p.r ? `đỏ <b>${numberFormat.format(p.r)} đ</b>${df(best.redPrice, p.r)}` : ''}${p.note && !/^Bình quân tháng \d/.test(p.note) || /ước lượng/.test(p.note || '') ? `<br><small>${escapeHtml(p.note)}</small>` : ''}`; }).join('') +
-            prevY.map(o => { const b = near(o.pts, best.date); return b ? `<br><i class="dash" style="background:#8a8f98"></i>${escapeHtml(o.src)} cùng kỳ ${/^Bình quân tháng/.test(b.note || '') ? 'tháng ' + b.orig.slice(5, 7) + '/' + b.orig.slice(0, 4) : dmy(b.orig)}: trắng <b>${numberFormat.format(b.w)} đ</b>` : ''; }).join('');
-          const wrap = box.querySelector('.pc-wrap').getBoundingClientRect(), px = xx * rc.width / W + (rc.left - wrap.left);
-          tip.style.left = Math.max(0, Math.min(wrap.width - tip.offsetWidth, px - tip.offsetWidth / 2)) + 'px'; tip.style.top = '4px';
+          const isLast = best === rows[rows.length - 1];
+          let h = cell(C_W, '', 'Trắng', best.price > 0 ? nf(best.price) + ' đ' : '—', best.qty > 0 ? nf(best.qty) + ' quả' : '') + cell(C_R, '', 'Đỏ', best.redPrice > 0 ? nf(best.redPrice) + ' đ' : '—', best.red > 0 ? nf(best.red) + ' quả' : '');
+          refSrcs.forEach(o => { const p = refAt(o, best.date); if (p && p.w) h += cell(o.cW, 'dash', escapeHtml(o.src), nf(p.w) + ' đ', mon(p) + (/ước lượng/.test(p.note || '') ? ' · ước lượng' : ''), diff(best.price, p.w)); });
+          prevY.forEach(o => { const b = near(o.pts, best.date); if (b) h += cell(C_LT, 'dot', escapeHtml(o.src) + ' năm trước', nf(b.w) + ' đ', mon({ ...b, date: b.orig }), diff(best.price, b.w)); });
+          read.innerHTML = `<div class="pr-d">${dmy(best.date)}${isLast ? ' <span>mới nhất</span>' : ''}${best.total ? `<small>Doanh thu ${nf(best.total)} đ</small>` : ''}</div><div class="pr-g">${h}</div>`;
         };
-        const hide = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); cw.setAttribute('visibility', 'hidden'); cr.setAttribute('visibility', 'hidden'); };
-        const hit = svg.querySelector('.pc-hit'); hit.addEventListener('pointermove', show); hit.addEventListener('pointerdown', show); hit.addEventListener('pointerleave', hide);
+        const pick = ev => { const rc = svg.getBoundingClientRect(), vx = (ev.clientX - rc.left) * W / rc.width; let best = rows[0], bd = 1e9; rows.forEach(r => { const dd = Math.abs(x(r) - vx); if (dd < bd) { bd = dd; best = r; } }); paint(best); };
+        const reset = () => paint(rows[rows.length - 1]);
+        const hit = svg.querySelector('.pc-hit'); hit.addEventListener('pointermove', pick); hit.addEventListener('pointerdown', pick); hit.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') reset(); });
+        reset();
         // bảng tóm tắt
         const avgOf = (key, qty) => { const l = rows.filter(r => r[key] > 0 && r[qty] > 0), q = sumBy(l, r => r[qty]); return q ? sumBy(l, r => r[qty] * r[key]) / q : 0; };
         const sum = (key, qty, name, col) => { const l = rows.filter(r => r[key] > 0); if (!l.length) return ''; const mx = l.reduce((a, r) => r[key] > a[key] ? r : a), mn = l.reduce((a, r) => r[key] < a[key] ? r : a), last = l[l.length - 1], first = l[0], ch = last[key] - first[key];
