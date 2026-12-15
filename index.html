@@ -261,7 +261,7 @@
     body:not(.is-admin) .admin-only { display: none !important; }
     body.is-admin .viewer-only { display: none !important; }
     body.is-mgr #accessOpen, body.is-mgr #usersOpen { display: none !important; }
-    .us-row { display: grid; grid-template-columns: 1.3fr 1fr 1.2fr auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1e7dd; } .us-row input, .us-row select { width: 100%; min-width: 0; } .us-row .us-act { display: flex; gap: 6px; } .us-row .us-act button { white-space: nowrap; } .us-head { font-size: .76rem; color: var(--muted); font-weight: 600; padding-bottom: 4px; } .us-tag { display: inline-block; font-size: .7rem; background: #fde7d9; color: #b5391c; border-radius: 6px; padding: 1px 6px; margin-left: 4px; font-weight: 700; } .us-new { background: #fbf6f0; border-radius: 12px; padding: 4px 10px; margin-top: 10px; border-bottom: 0; }
+    .us-row { display: grid; grid-template-columns: 1.2fr 1fr .8fr 1.1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1e7dd; } .us-row input, .us-row select { width: 100%; min-width: 0; } .us-row .us-act { display: flex; gap: 6px; } .us-row .us-act button { white-space: nowrap; } .us-head { font-size: .76rem; color: var(--muted); font-weight: 600; padding-bottom: 4px; } .us-tag { display: inline-block; font-size: .7rem; background: #fde7d9; color: #b5391c; border-radius: 6px; padding: 1px 6px; margin-left: 4px; font-weight: 700; } .us-new { background: #fbf6f0; border-radius: 12px; padding: 4px 10px; margin-top: 10px; border-bottom: 0; }
     @media (max-width: 640px) { .us-row { grid-template-columns: 1fr 1fr; } .us-head { display: none; } }
     .pw-def { background: #fff4e5; border: 1px solid #f3c68b; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: .9rem; }
     .rec-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .74rem; font-weight: 800; white-space: nowrap; line-height: 1.3; }
@@ -348,7 +348,7 @@
     .farm-tabs { display: flex; gap: 8px; margin: 4px 0 16px; padding: 5px; background: #e8f1ea; border-radius: 14px; width: fit-content; max-width: 100%; flex-wrap: wrap; }
     .sub-tab { border: 0; background: transparent; color: var(--green-800); font-weight: 750; padding: 10px 18px; border-radius: 10px; font-size: .95rem; }
     .sub-tab.active { background: var(--green-800); color: #fff; box-shadow: 0 5px 12px rgba(181,57,28,.25); }
-    body.locked .farm-tabs, body.view-sales #farmTabs, body.view-fin #farmTabs, body.view-tc #farmTabs { display: none !important; }
+    body.locked .farm-tabs, body.view-sales #farmTabs, body.view-fin #farmTabs, body.view-tc #farmTabs, body.view-all #farmTabs { display: none !important; }
     .fold-body { margin-top: 12px; }
     .pc-wrap { position: relative; }
     .pc-wrap svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
@@ -369,7 +369,7 @@
     .sales-sub.active { background: var(--green-800); color: #fff; box-shadow: 0 5px 12px rgba(181,57,28,.25); }
     .fin-sub { border: 0; background: transparent; color: var(--green-800); font-weight: 750; padding: 10px 18px; border-radius: 10px; font-size: .95rem; }
     .fin-sub.active { background: var(--green-800); color: #fff; box-shadow: 0 5px 12px rgba(181,57,28,.25); }
-    body.view-sales .footer, body.view-fin .footer, body.view-lab .footer, body.view-tc .footer, body.view-report .footer { display: none !important; }
+    body.view-sales .footer, body.view-fin .footer, body.view-lab .footer, body.view-tc .footer, body.view-all .footer, body.view-report .footer { display: none !important; }
     body.fin-sub-book .fin-rep, body.fin-sub-report .fin-book { display: none !important; }
     #viewTabs { background: #fff; border: 1px solid var(--line); border-radius: 0 18px 18px 0; box-shadow: 0 10px 30px rgba(74,36,20,.22); padding: 14px 12px 18px; width: min(300px, 84vw); position: fixed; left: 0; top: var(--topgap, 0px); bottom: 0; margin: 0; z-index: 60; overflow-y: auto; display: flex; flex-direction: column; align-items: stretch; gap: 2px; flex-wrap: nowrap; transform: translateX(-104%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; }
     body.menu-open #viewTabs { transform: none; visibility: visible; transition: transform .22s ease; }
@@ -411,9 +411,12 @@
     .menu-close { border: 0; background: var(--green-100); color: var(--green-800); width: 34px; height: 34px; border-radius: 10px; font-size: 1.05rem; font-weight: 800; }
     #viewTabs .view-tab { text-align: left; width: 100%; padding: 12px 14px; border-radius: 12px; font-size: 1rem; }
     #viewTabs .menu-group .view-tab.sub { width: calc(100% - 14px); border-radius: 0 12px 12px 0; padding-left: 14px; }
-    body.view-sales .main-view, body.view-sales .settings-card, body.view-sales .alert-settings, body.view-fin .main-view, body.view-fin .settings-card, body.view-fin .alert-settings, body.view-lab .main-view, body.view-lab .settings-card, body.view-lab .alert-settings, body.view-tc .main-view, body.view-tc .settings-card, body.view-tc .alert-settings { display: none !important; }
-    body.view-sales .bottom-layout, body.view-fin .bottom-layout, body.view-lab .bottom-layout, body.view-tc .bottom-layout { grid-template-columns: minmax(0, 1fr); }
-    body:not(.view-sales) .sales-view, body:not(.view-fin) .fin-view, body:not(.view-lab) .lab-view, body:not(.view-tc) .tc-view { display: none !important; }
+    body.view-sales .main-view, body.view-sales .settings-card, body.view-sales .alert-settings, body.view-fin .main-view, body.view-fin .settings-card, body.view-fin .alert-settings, body.view-lab .main-view, body.view-lab .settings-card, body.view-lab .alert-settings, body.view-tc .main-view, body.view-tc .settings-card, body.view-tc .alert-settings, body.view-all .main-view, body.view-all .settings-card, body.view-all .alert-settings { display: none !important; }
+    body.view-sales .bottom-layout, body.view-fin .bottom-layout, body.view-lab .bottom-layout, body.view-tc .bottom-layout, body.view-all .bottom-layout { grid-template-columns: minmax(0, 1fr); }
+    body:not(.view-sales) .sales-view, body:not(.view-fin) .fin-view, body:not(.view-lab) .lab-view, body:not(.view-tc) .tc-view, body:not(.view-all) .all-view { display: none !important; }
+    .all-view { display: grid; gap: 14px; } .all-view .card { margin: 0; min-width: 0; } .all-view td.number, .all-view th.number { white-space: nowrap; font-variant-numeric: tabular-nums; } .all-view td:first-child { min-width: 118px; } .all-view .tc-pct { display: block; font-size: .72rem; color: var(--muted); font-weight: 500; }
+    .cmp-chart { position: relative; } .cmp-chart svg { width: 100%; height: auto; display: block; } .cmp-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 8px; font-size: .82rem; } .cmp-legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+    .cmp-tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid #e2cfb3; border-radius: 8px; padding: 6px 9px; font-size: .78rem; box-shadow: 0 4px 14px rgba(0,0,0,.12); white-space: nowrap; } .cmp-tip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
     .sales-view, .fin-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 18px; }
     .sales-view > *, .fin-view > * { min-width: 0; }
     .view-tabs { flex-wrap: wrap; }
@@ -1043,6 +1046,7 @@
       <button type="button" class="view-tab" data-view="sales" aria-pressed="false">Xuất hàng</button>
       <button type="button" class="view-tab" data-view="fin" aria-pressed="false">Thu chi</button>
       <button type="button" class="view-tab admin-only" data-view="tc" aria-pressed="false">Tài chính</button>
+      <button type="button" class="view-tab admin-only" data-view="all" aria-pressed="false">Tổng hợp các trại</button>
       </div>
       <section class="sync-card" aria-label="Đăng nhập">
       <div class="card-head sync-toggle" id="syncToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="syncBody"><h2>Đăng nhập</h2><span class="sync-head-right"><span id="syncStatus">Chưa đăng nhập</span><span class="sync-chevron" aria-hidden="true">›</span></span></div>
@@ -1071,7 +1075,7 @@
       </div>
     </section>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-c<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-d<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1297,6 +1301,14 @@
       <p class="copyright tc-print-only">© Toàn bộ bản quyền thuộc Mai Xuân Lâm</p>
     </section>
 
+    <section class="all-view data-only no-entry admin-only" id="allView" aria-label="Tổng hợp các trại">
+      <div class="tc-head"><div><h2 class="tc-title">Tổng hợp các trại</h2></div><button type="button" class="button button-secondary" id="allReload">Tải lại</button></div>
+      <p class="alt-note" id="allMsg" role="status"></p>
+      <article class="card rep-card"><div class="card-head"><h2>1. Theo trại</h2><span class="alt-note">Luỹ kế đến hôm nay</span></div><div class="table-wrap"><table class="alt-table tc-table" id="allFarms"></table></div></article>
+      <article class="card rep-card"><div class="card-head"><h2>2. Theo lứa</h2><span class="alt-note">Doanh thu, chi phí, khấu hao chia theo thời gian lứa</span></div><div class="table-wrap"><table class="alt-table tc-table" id="allLuas"></table></div></article>
+      <article class="card rep-card"><div class="card-head"><h2>3. So sánh lứa</h2><span class="alt-note">Từ số liệu ngày của từng trại</span></div><div class="table-wrap"><table class="alt-table tc-table" id="cmpT"></table></div></article>
+      <article class="card rep-card"><div class="card-head"><h2>4. Tỷ lệ đẻ theo tuần tuổi</h2><span class="alt-note">Mỗi đường là một lứa (trung bình của tuần)</span></div><div class="cmp-legend" id="cmpLegend"></div><div class="cmp-chart" id="cmpChart"></div></article>
+    </section>
     <section class="lab-view data-only no-entry" id="labView" aria-label="Xét nghiệm">
       <div id="labAdvice"></div>
       <article class="card form-card admin-only tint-yellow" id="labIntake">
@@ -1519,9 +1531,9 @@
         <button type="button" class="modal-close" id="usersClose" aria-label="Đóng">✕</button>
         <h2 id="usersTitle">Quản lý tài khoản</h2>
         <p class="modal-sub">Mỗi người một tên và một mật khẩu riêng. Mật khẩu được mã hoá nên không xem lại được: muốn đổi thì gõ mật khẩu mới rồi bấm Lưu. Danh sách lưu trên máy chủ, dán lại Code.gs không bị mất.</p>
-        <div class="us-row us-head"><span>Tên</span><span>Vai trò</span><span>Mật khẩu mới</span><span></span></div>
+        <div class="us-row us-head"><span>Tên</span><span>Vai trò</span><span title="Để trống = xem mọi trại. Ghi mã trại, vd QN2 hoặc QN1,QN2">Trại</span><span>Mật khẩu mới</span><span></span></div>
         <div id="usersList"></div>
-        <div class="us-row us-new" id="usersNew"><input id="unName" placeholder="Tên người mới" maxlength="40"><select id="unRole"></select><input id="unPass" type="text" placeholder="Mật khẩu (≥ 6 ký tự)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><span class="us-act"><button type="button" class="button button-primary" id="unAdd">+ Thêm</button></span></div>
+        <div class="us-row us-new" id="usersNew"><input id="unName" placeholder="Tên người mới" maxlength="40"><select id="unRole"></select><input id="unFarms" placeholder="Tất cả" maxlength="60" title="Để trống = mọi trại; vd QN2"><input id="unPass" type="text" placeholder="Mật khẩu (≥ 6 ký tự)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><span class="us-act"><button type="button" class="button button-primary" id="unAdd">+ Thêm</button></span></div>
         <p class="alt-note" id="usersMsg" role="status"></p>
       </div>
     </div>
@@ -1664,6 +1676,8 @@
       const FARM_KEY = 'trai-v2-farm', CAT_KEY = 'trai-v2-cat';
       let FARM_CUR = ''; try { FARM_CUR = localStorage.getItem(FARM_KEY) || ''; } catch (_) { /* bỏ qua */ }
       const FK = FARM_CUR || 'QN1';
+      let FKX = '';   // trại đang tính tạm (trang Tổng hợp các trại)
+      let allData = { fins: {}, stats: null, busy: false, err: '', at: 0 };
       let CAT = { farms: [], luas: [] }; try { const c = JSON.parse(localStorage.getItem(CAT_KEY) || 'null'); if (c && Array.isArray(c.farms)) CAT = c; } catch (_) { /* bỏ qua */ }
       const STORAGE_KEY = 'trai-v2-data-' + FK;
       const OLD_STORAGE_KEYS = [];
@@ -3544,7 +3558,7 @@
       ['tcPFrom', 'tcPTo'].forEach(id => $(id).addEventListener('change', () => { tcP.from = $('tcPFrom').value; tcP.to = $('tcPTo').value; renderTc(); }));
       // (nút "In / Lưu PDF" cũ của trang Tài chính đã thay bằng "Xuất báo cáo" – dùng chung cửa sổ báo cáo với Thu chi / Xuất hàng)
       window.addEventListener('afterprint', () => document.body.classList.remove('printing-tc'));
-      function renderAlt() { if (curView === 'sales') renderSales(); else if (curView === 'fin') renderFin(); else if (curView === 'lab') renderLab(); else if (curView === 'tc') renderTc(); }
+      function renderAlt() { if (curView === 'sales') renderSales(); else if (curView === 'fin') renderFin(); else if (curView === 'lab') renderLab(); else if (curView === 'tc') renderTc(); else if (curView === 'all') renderAll(); }
       function altMsg(el, text, bad) { el.hidden = !text; el.textContent = text || ''; el.classList.toggle('warn', !!bad); }
 
       // ---------- Xét nghiệm: bộ đọc phiếu và bộ phân tích ----------
@@ -4662,14 +4676,15 @@
       let navScrollT = 0; window.addEventListener('scroll', () => { clearTimeout(navScrollT); navScrollT = setTimeout(saveNav, 500); }, { passive: true });
       function setView(view) {
         const ok = !!sync.role && !isEntry();
-        curView = ok && ['report', 'sales', 'fin', 'lab'].includes(view) || (ok && view === 'tc' && isAdmin()) ? view : 'main';
+        curView = ok && ['report', 'sales', 'fin', 'lab'].includes(view) || (ok && (view === 'tc' || view === 'all') && isAdmin()) ? view : 'main';
         reportOn = curView === 'report';
-        const cl = document.body.classList; cl.toggle('view-report', reportOn); cl.toggle('view-sales', curView === 'sales'); cl.toggle('view-fin', curView === 'fin'); cl.toggle('view-lab', curView === 'lab'); cl.toggle('view-tc', curView === 'tc');
+        const cl = document.body.classList; cl.toggle('view-report', reportOn); cl.toggle('view-sales', curView === 'sales'); cl.toggle('view-fin', curView === 'fin'); cl.toggle('view-lab', curView === 'lab'); cl.toggle('view-tc', curView === 'tc'); cl.toggle('view-all', curView === 'all');
         if (curView === 'main' || curView === 'report' || curView === 'lab') lastFarm = curView;
         paintNav();
         setMenu(false);
         if (reportOn) { renderReport(computedRecords()); window.scrollTo({ top: 0 }); }
         if (curView === 'sales' || curView === 'fin' || curView === 'tc') { renderAlt(); if (!fin.loaded || !srvGen || finGen !== (srvFin || srvGen)) loadFin(); window.scrollTo({ top: 0 }); }
+        if (curView === 'all') { renderAll(); if (!allData.at || Date.now() - allData.at > 300000) loadAll(); window.scrollTo({ top: 0 }); }
         if (curView === 'lab') { renderLab(); if (!lab.loaded || !srvGen || labGen !== (srvLab || srvGen)) loadLab(); window.scrollTo({ top: 0 }); }
         saveNav();
       }
@@ -5123,7 +5138,7 @@
       syncEls.toggle.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setSyncOpen(syncEls.body.hidden); } });
       // ===== V2: danh mục Trại / Lứa =====
       function farmOf(code) { return CAT.farms.find(f => f.code === code) || null; }
-      function farmLuas(code) { const c = code || FK; return CAT.luas.filter(l => l.farm === c).sort((a, b) => a.start.localeCompare(b.start)); }
+      function farmLuas(code) { const c = code || FKX || FK; return CAT.luas.filter(l => l.farm === c).sort((a, b) => a.start.localeCompare(b.start)); }
       function curLua(code) { const t = serverToday(), ls = farmLuas(code); return ls.find(l => l.start <= t && (!l.end || l.end >= t)) || ls[ls.length - 1] || null; }
       function luaLabel(l) { return `${l.name} (${dmy(l.start)} – ${l.end ? dmy(l.end) : 'nay'})`; }
       // Lứa của một ngày: đang nuôi ngày đó; ngày trống chuồng / trước lứa đầu → lứa KẾ TIẾP (chi phí chuẩn bị lứa mới);
@@ -5162,9 +5177,92 @@
         $('tcQtNote').textContent = (sh.own ? 'Tỷ lệ vốn lứa lấy theo ô "Tỷ lệ vốn lứa" của lứa (Menu → Trại & Lứa).' : 'Tỷ lệ vốn lứa = % góp vốn hiện tại (bảng góp vốn trong sổ Thu chi). Muốn tỷ lệ khác cho lứa này: Menu → Trại & Lứa → Sửa lứa → ô "Tỷ lệ vốn lứa".') +
           (Math.abs(tot - 100) > 0.05 && tot > 0 ? ` Tổng tỷ lệ là ${String(Math.round(tot * 100) / 100).replace('.', ',')}%, phần chia được quy về 100%.` : '') + ' Không tính tiền thuê cơ sở; đầu tư dùng chung vào lứa qua khấu hao theo ngày.';
       }
+      // ===== Bước 4–5: Tổng hợp các trại + So sánh lứa =====
+      async function loadAll() {
+        if (allData.busy || !syncReady() || !isAdmin()) return;
+        allData.busy = true; allData.err = ''; renderAll();
+        try {
+          if (!fin.loaded) await loadFin();
+          const st = await callScript({ action: 'luaStats' }); allData.stats = st.luas || [];
+          for (const f of CAT.farms) {
+            if (f.code === FK) continue;
+            const d = await callScript({ action: 'finList', farm: f.code });
+            allData.fins[f.code] = { dupOk: [], tcCfg: d.tcCfg || null, sales: d.sales || [], periods: d.periods || [], chi: d.chi || [], thu: d.thu || [], holders: d.holders || [], loaded: true, error: '' };
+          }
+          allData.at = Date.now();
+        } catch (error) {
+          if (isAuthError(error)) { allData.busy = false; forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return; }
+          allData.err = String(error && error.message || error);
+        }
+        allData.busy = false; if (curView === 'all') renderAll();
+      }
+      // Tính sổ tài chính của một trại bằng đúng các hàm của trang Tài chính (đổi tạm số liệu đang dùng rồi trả lại)
+      function farmFinSum(code, F) {
+        const keepFin = fin, keepState = state;
+        fin = F; if (code !== FK) state = { ...state, records: [] }; FKX = code; finDataGen++;
+        try {
+          const M = tcModel(), cum = tcCalc(M, '0000-01-01', M.today, true);
+          const cin = X0 => X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn, cout = X0 => X0.opexCash + X0.invest + X0.loanPay + X0.refund + X0.passOut;
+          const ls = farmLuas(code), luas = ls.map((l, i) => {
+            const from0 = i ? addDaysIso(ls[i - 1].end || ls[i - 1].start, 1) : '0000-01-01', a = from0 < '1900' ? M.start : from0, b0 = l.end || M.today, b = b0 > M.today ? M.today : b0;
+            if (b < a) return { l, rev: 0, opex: 0, dep: 0, net: 0 };
+            const C = tcCalc(M, a, b, false, l.code); return { l, rev: C.rev, opex: C.opex, dep: C.dep, net: C.net };
+          });
+          return { rev: cum.rev, net: cum.net, cash: cin(cum) - cout(cum), ar: Math.max(0, cum.rev - cum.egg), luas };
+        } finally { fin = keepFin; state = keepState; FKX = ''; finDataGen++; }
+      }
+      const CMP_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];   // thứ tự cố định theo lứa (an toàn mù màu)
+      function renderAll() {
+        if (!$('allView')) return;
+        const mf = moneyFull, sign = v => v >= 0 ? 'tc-pos' : 'tc-neg', nf = n => numberFormat.format(Math.round(n)), pc = v => v === null || v === undefined ? '—' : v.toFixed(1).replace('.', ',') + '%';
+        $('allMsg').textContent = allData.busy ? 'Đang tải số liệu các trại…' : allData.err ? 'Lỗi: ' + allData.err : (!CAT.all ? 'Tài khoản này chỉ xem được: ' + CAT.farms.map(f => f.name).join(', ') + '.' : '');
+        // 1–2: tài chính
+        const sums = CAT.farms.map(f => { const F = f.code === FK ? (fin.loaded ? fin : null) : allData.fins[f.code]; if (!F) return { f, s: null }; try { return { f, s: farmFinSum(f.code, F) }; } catch (e) { return { f, s: null, err: String(e && e.message || e) }; } });
+        const ok = sums.filter(x => x.s), tot = k => sumBy(ok, x => x.s[k]);
+        $('allFarms').innerHTML = `<thead><tr><th>Trại</th><th class="number">Doanh thu bán trứng</th><th class="number">Lợi nhuận ròng</th><th class="number">Tồn quỹ</th><th class="number">Phải thu khách</th></tr></thead><tbody>` +
+          sums.map(x => x.s ? `<tr><td><b>${escapeHtml(x.f.code)}</b><span class="tc-pct">${escapeHtml(x.f.name)}</span></td><td class="number">${mf(x.s.rev)}</td><td class="number ${sign(x.s.net)}">${mf(x.s.net)}</td><td class="number">${mf(x.s.cash)}</td><td class="number">${mf(x.s.ar)}</td></tr>` : `<tr><td><b>${escapeHtml(x.f.name)}</b></td><td colspan="4" class="alt-note">${escapeHtml(x.err || (allData.busy ? 'Đang tải…' : 'Chưa có số liệu'))}</td></tr>`).join('') +
+          (ok.length > 1 ? `<tr class="tc-big"><td>Cộng các trại</td><td class="number">${mf(tot('rev'))}</td><td class="number ${sign(tot('net'))}">${mf(tot('net'))}</td><td class="number">${mf(tot('cash'))}</td><td class="number">${mf(tot('ar'))}</td></tr>` : '') + '</tbody>';
+        const lrows = ok.flatMap(x => x.s.luas.map(o => ({ f: x.f, ...o })));
+        $('allLuas').innerHTML = `<thead><tr><th>Trại · Lứa</th><th class="number">Doanh thu</th><th class="number hide-s">Chi phí vận hành</th><th class="number hide-s">Khấu hao</th><th class="number">Lợi nhuận ròng</th></tr></thead><tbody>` +
+          (lrows.map(o => `<tr><td><b>${escapeHtml(o.f.code)} · ${escapeHtml(o.l.name)}</b><span class="tc-pct">${dmy(o.l.start)} – ${o.l.end ? dmy(o.l.end) : 'nay'}</span></td><td class="number">${mf(o.rev)}</td><td class="number hide-s">${mf(o.opex)}</td><td class="number hide-s">${mf(o.dep)}</td><td class="number ${sign(o.net)}">${mf(o.net)}</td></tr>`).join('') || '<tr><td colspan="5" class="alt-note">Chưa có lứa nào.</td></tr>') + '</tbody>';
+        // 3: chỉ số lứa
+        const st = allData.stats || [], feedOn = st.some(x => x.feed > 0), colOf = x => CMP_COLORS[st.indexOf(x) % CMP_COLORS.length];
+        $('cmpT').innerHTML = `<thead><tr><th>Trại · Lứa</th><th class="number">Số ngày</th><th class="number">Gà nhập</th><th class="number">Hao hụt</th><th class="number hide-s">Tổng trứng</th><th class="number">Trứng / gà nhập</th><th class="number">Tỷ lệ đẻ TB</th><th class="number">Đỉnh</th>${feedOn ? '<th class="number hide-s">Cám / quả</th>' : ''}</tr></thead><tbody>` +
+          (st.map(x => `<tr><td><b><i class="hold-dot" style="background:${colOf(x)}"></i>${escapeHtml(x.farm)} · ${escapeHtml(x.name)}</b><span class="tc-pct">${dmy(x.start)} – ${x.end ? dmy(x.end) : 'nay'}${x.breed ? ' · ' + escapeHtml(x.breed) : ''}</span></td><td class="number">${nf(x.days)}</td><td class="number">${nf(x.birds)}</td><td class="number">${x.birds ? pc(x.deaths / x.birds * 100) : '—'}<span class="tc-pct">${nf(x.deaths)} con</span></td><td class="number hide-s">${nf(x.eggs)}</td><td class="number">${x.birds ? (x.eggs / x.birds).toFixed(1).replace('.', ',') : '—'}</td><td class="number">${pc(x.avgRate)}</td><td class="number">${pc(x.peakRate)}${x.peakWeek !== null ? `<span class="tc-pct">tuần ${x.peakWeek}</span>` : ''}</td>${feedOn ? `<td class="number hide-s">${x.feed && x.eggs ? nf(x.feed * 1000 / x.eggs) + ' g' : '—'}</td>` : ''}</tr>`).join('') || `<tr><td colspan="9" class="alt-note">${allData.busy ? 'Đang tải…' : 'Chưa có số liệu.'}</td></tr>`) + '</tbody>';
+        // 4: biểu đồ tỷ lệ đẻ theo tuần tuổi
+        const ser = st.filter(x => x.weeks.length).map(x => ({ x, c: colOf(x), label: x.farm + ' · ' + x.name }));
+        $('cmpLegend').innerHTML = ser.length > 1 ? ser.map(o => `<span><i style="background:${o.c}"></i>${escapeHtml(o.label)}</span>`).join('') : '';
+        const box = $('cmpChart');
+        if (!ser.length) { box.innerHTML = `<p class="alt-note">${allData.busy ? 'Đang tải…' : 'Chưa có tuần nào có trứng.'}</p>`; return; }
+        const ws = ser.flatMap(o => o.x.weeks.map(w => w[0])), w0 = Math.min(...ws), w1 = Math.max(...ws, w0 + 1);
+        const W = Math.max(340, Math.min(1000, box.clientWidth || 760)), H = W < 600 ? 260 : 300, L = 40, R = W < 600 ? 62 : 90, T = 12, B = 30, X = w => L + (w - w0) / (w1 - w0) * (W - L - R), Y = v => T + (1 - Math.min(100, Math.max(0, v)) / 100) * (H - T - B);
+        const grid = [0, 20, 40, 60, 80, 100].map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee3d6" stroke-width="1"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#7a6858">${v}%</text>`).join('');
+        const step = Math.max(1, Math.ceil((w1 - w0) / 12)), xt = []; for (let w = w0; w <= w1; w += step) xt.push(`<text x="${X(w)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#7a6858">${w}</text>`);
+        const ends = ser.map(o => { const lw = o.x.weeks[o.x.weeks.length - 1]; return { o, y: Y(lw[1]), x: X(lw[0]) }; }).sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 13) ends[i].y = ends[i - 1].y + 13;
+        const lines = ser.map(o => `<path d="${o.x.weeks.map((w, i) => (i ? 'L' : 'M') + X(w[0]).toFixed(1) + ' ' + Y(w[1]).toFixed(1)).join(' ')}" fill="none" stroke="${o.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+        const lab = ser.length <= 4 ? ends.map(e => `<text x="${e.x + 6}" y="${e.y + 4}" font-size="11" fill="#2b1f17">${escapeHtml(e.o.x.name)}${ser.some(o => o.x.farm !== e.o.x.farm) ? ' ' + escapeHtml(e.o.x.farm) : ''}</text>`).join('') : '';
+        box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tỷ lệ đẻ theo tuần tuổi của các lứa">${grid}${xt.join('')}<text x="${W - R}" y="${H - 10}" text-anchor="start" font-size="11" fill="#7a6858"> tuần tuổi</text>${lines}${lab}<line id="cmpX" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="#b9a58e" stroke-width="1" visibility="hidden"/><rect x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent" id="cmpHit"/></svg><div class="cmp-tip" id="cmpTip" hidden></div>`;
+        const svg = box.querySelector('svg'), tip = $('cmpTip'), cx = $('cmpX');
+        const move = ev => {
+          const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * W, w = Math.round(w0 + (px - L) / (W - L - R) * (w1 - w0));
+          if (w < w0 || w > w1) return;
+          const rows = ser.map(o => { const p = o.x.weeks.find(q => q[0] === w); return p ? `<div><i style="background:${o.c}"></i>${escapeHtml(o.label)}: <b>${pc(p[1])}</b></div>` : ''; }).join('');
+          cx.setAttribute('x1', X(w)); cx.setAttribute('x2', X(w)); cx.setAttribute('visibility', 'visible');
+          tip.innerHTML = `<div><b>Tuần tuổi ${w}</b></div>${rows || '<div>Không có số liệu</div>'}`; tip.hidden = false;
+          const tx = X(w) / W * r.width; tip.style.left = Math.min(r.width - tip.offsetWidth - 4, Math.max(0, tx + 12)) + 'px'; tip.style.top = '8px';
+        };
+        $('cmpHit').addEventListener('pointermove', move); $('cmpHit').addEventListener('pointerdown', move);
+        $('cmpHit').addEventListener('pointerleave', () => { tip.hidden = true; cx.setAttribute('visibility', 'hidden'); });
+      }
+      let allRzT = 0; window.addEventListener('resize', () => { clearTimeout(allRzT); allRzT = setTimeout(() => { if (curView === 'all') renderAll(); }, 300); });
+      $('allReload').addEventListener('click', () => { allData.at = 0; allData.fins = {}; loadAll(); });
       function catSet(c) {
-        CAT = { farms: c.farms || [], luas: c.luas || [] };
+        CAT = { farms: c.farms || [], luas: c.luas || [], all: c.all !== false };
         try { localStorage.setItem(CAT_KEY, JSON.stringify(CAT)); } catch (_) { /* bỏ qua */ }
+        if (CAT.farms.length && !CAT.farms.some(f => f.code === FK)) {   // tài khoản chỉ được xem một số trại: chuyển sang trại được phép
+          try { localStorage.setItem(FARM_KEY, CAT.farms[0].code); } catch (_) { /* bỏ qua */ }
+          if (!catSet.moved) { catSet.moved = true; setTimeout(() => location.reload(), 50); }
+        }
         renderFarmUi();
       }
       function renderFarmUi() {
@@ -5250,7 +5348,7 @@
         const cls = document.body.classList;
         cls.toggle('locked', !sync.role || !!sync.def); cls.toggle('is-def', !!sync.def); cls.toggle('is-admin', sync.role === 'admin'); cls.toggle('is-mgr', !!sync.mgr); cls.toggle('is-viewer', sync.role === 'viewer'); cls.toggle('is-entry', sync.role === 'entry'); cls.toggle('has-menu', !!sync.role && sync.role !== 'entry');
         els.storageNote.textContent = roleLabel();
-        if (curView !== 'main' && (!sync.role || isEntry() || sync.def)) { curView = 'main'; reportOn = false; ['view-report', 'view-sales', 'view-fin', 'view-lab', 'view-tc'].forEach(c => document.body.classList.remove(c)); paintNav(); setMenu(false); }
+        if (curView !== 'main' && (!sync.role || isEntry() || sync.def)) { curView = 'main'; reportOn = false; ['view-report', 'view-sales', 'view-fin', 'view-lab', 'view-tc', 'view-all'].forEach(c => document.body.classList.remove(c)); paintNav(); setMenu(false); }
         if (isAdmin() && $('fDate') && !$('fDate').value) $('fDate').value = serverToday();
         if (!sync.role) setMenu(true); else if (formRoleSeen !== sync.role) setMenu(false);
         setSyncOpen(!sync.role);   // chưa đăng nhập thì mở sẵn khung đăng nhập; đã đăng nhập thì thu gọn
@@ -5297,7 +5395,7 @@
       // Thao tác chỉ ĐỌC (gửi lại không sợ ghi trùng). Máy chủ chạy xong trong 1–5 giây, nhưng đôi khi Google giữ kết quả trả về rất lâu:
       // chờ tối đa 15 giây rồi GỬI LẠI một lần (lần gửi lại thường về ngay), thay vì đứng chờ 60 giây rồi báo lỗi.
       try { const lg = document.querySelector('.brand-mark img'); if (lg) { document.querySelectorAll('img[data-logo]').forEach(i => { i.src = lg.src; }); const f = document.getElementById('favIcon'); if (f) f.href = lg.src; } } catch (_) { /* bỏ qua */ }
-      const READ_ACTIONS = { list: 1, finList: 1, labList: 1, subs: 1, usersList: 1, accessLog: 1, labFile: 1, ping: 1, login: 1, diag: 1 };
+      const READ_ACTIONS = { list: 1, luaStats: 1, finList: 1, labList: 1, subs: 1, usersList: 1, accessLog: 1, labFile: 1, ping: 1, login: 1, diag: 1 };
  
       // A15–A17: (1) đọc giống hệt đang chờ → dùng chung một yêu cầu (single-flight); (2) đo thời gian từng loại yêu cầu (p50/p95, xem ở Kiểm tra máy chủ)
       const inflight = new Map(), perfLog = {};
@@ -5470,7 +5568,7 @@
       });
       let usersData = [];
       function usersRender() {
-        $('usersList').innerHTML = usersData.map(u => `<div class="us-row" data-uid="${escapeHtml(u.id)}"><input data-uf="name" value="${escapeHtml(u.name)}" maxlength="40" aria-label="Tên">${''}<select data-uf="role" aria-label="Vai trò"${u.me ? ' disabled title="Không tự đổi vai trò của chính mình"' : ''}>${roleSel(u.role)}</select><input data-uf="pass" type="text" placeholder="${u.def ? 'đang là admin – nên đổi' : 'để trống = giữ nguyên'}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Mật khẩu mới"><span class="us-act"><button type="button" class="button button-secondary" data-us="save">Lưu</button>${u.me ? '<span class="us-tag">Bạn</span>' : `<button type="button" class="button button-plain" data-us="del">Xoá</button>`}</span></div>`).join('') || '<p class="alt-note">Chưa có tài khoản.</p>';
+        $('usersList').innerHTML = usersData.map(u => `<div class="us-row" data-uid="${escapeHtml(u.id)}"><input data-uf="name" value="${escapeHtml(u.name)}" maxlength="40" aria-label="Tên">${''}<select data-uf="role" aria-label="Vai trò"${u.me ? ' disabled title="Không tự đổi vai trò của chính mình"' : ''}>${roleSel(u.role)}</select><input data-uf="farms" value="${escapeHtml(u.farms || '')}" placeholder="Tất cả" maxlength="60" aria-label="Trại được xem"${u.me ? ' disabled title="Không tự giới hạn trại của chính mình"' : ''}><input data-uf="pass" type="text" placeholder="${u.def ? 'đang là admin – nên đổi' : 'để trống = giữ nguyên'}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Mật khẩu mới"><span class="us-act"><button type="button" class="button button-secondary" data-us="save">Lưu</button>${u.me ? '<span class="us-tag">Bạn</span>' : `<button type="button" class="button button-plain" data-us="del">Xoá</button>`}</span></div>`).join('') || '<p class="alt-note">Chưa có tài khoản.</p>';
       }
       async function usersCall(payload, okText) {
         altMsg($('usersMsg'), 'Đang lưu…');
@@ -5486,15 +5584,15 @@
         if (b.dataset.us === 'del') { if (!window.confirm('Xoá tài khoản "' + u.name + '"? Người này sẽ không đăng nhập được nữa.')) return; await usersCall({ action: 'userDel', id }, 'Đã xoá tài khoản ' + u.name + '.'); return; }
         const v = f => row.querySelector(`[data-uf="${f}"]`).value.trim(), pass = v('pass');
         if (pass && pass.length < 6) { altMsg($('usersMsg'), 'Mật khẩu phải có ít nhất 6 ký tự.', true); return; }
-        const r = await usersCall({ action: 'userSave', user: { id, name: v('name'), role: u.me ? u.role : v('role'), pass } }, 'Đã lưu ' + v('name') + (pass ? ' – mật khẩu mới: «' + pass + '» (phân biệt chữ HOA / thường)' : '') + '.');
+        const r = await usersCall({ action: 'userSave', user: { id, name: v('name'), role: u.me ? u.role : v('role'), farms: u.me ? '' : v('farms'), pass } }, 'Đã lưu ' + v('name') + (pass ? ' – mật khẩu mới: «' + pass + '» (phân biệt chữ HOA / thường)' : '') + '.');
         if (r && u.me) { sync.name = v('name'); if (pass) { sync.token = r.sess ? String(r.sess) : pass; sync.def = false; syncEls.token.value = ''; } saveSync(); refreshSyncStatus(); }
       });
       $('unAdd').addEventListener('click', async () => {
         const name = $('unName').value.trim(), pass = $('unPass').value.trim();
         if (!name || !pass) { altMsg($('usersMsg'), 'Nhập tên và mật khẩu cho người mới.', true); return; }
         if (pass.length < 6) { altMsg($('usersMsg'), 'Mật khẩu phải có ít nhất 6 ký tự.', true); return; }
-        const r = await usersCall({ action: 'userSave', user: { name, role: $('unRole').value, pass } }, 'Đã thêm ' + name + ' – mật khẩu: «' + pass + '» (phân biệt chữ HOA / thường). Gửi mật khẩu này cho người đó.');
-        if (r) { $('unName').value = ''; $('unPass').value = ''; }
+        const r = await usersCall({ action: 'userSave', user: { name, role: $('unRole').value, farms: $('unFarms').value.trim(), pass } }, 'Đã thêm ' + name + ' – mật khẩu: «' + pass + '» (phân biệt chữ HOA / thường). Gửi mật khẩu này cho người đó.');
+        if (r) { $('unName').value = ''; $('unPass').value = ''; $('unFarms').value = ''; }
       });
       document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!$('pwModal').hidden) pwClose(); if (!$('usersModal').hidden) $('usersModal').hidden = true; });
       // ----- Kiểm tra máy chủ (quản trị): đo từng bước, đo cả thời gian mạng -----
