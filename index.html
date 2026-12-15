@@ -112,6 +112,16 @@
     .pop-sheet #priceForm { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pop-sheet #priceForm #pSave { grid-column: 1 / -1; justify-self: start; min-width: 160px; }
     @media (min-width: 700px) { .pop-sheet.wide { width: min(1180px, calc(100vw - 48px)); } }
     .pop-sheet.wide #periodCard .table-wrap { overflow: visible; } .pop-sheet.wide #periodCard td:first-child, .pop-sheet.wide #periodCard td.per-range { white-space: nowrap; }
+    /* bản y: popup đợt gọn trong 1 màn hình (dòng thấp, nút nhỏ, phân trang + Thêm đợt cùng hàng) */
+    @media (min-width: 700px) {
+      .pop-sheet.wide #periodCard td, .pop-sheet.wide #periodCard th { padding-top: 5px; padding-bottom: 5px; }
+      .pop-sheet.wide #periodCard .row-act button, .pop-sheet.wide #periodCard .rev { padding: 3px 10px; font-size: .8rem; line-height: 1.5; min-height: 0; }
+      .pop-sheet.wide #periodFold:not([hidden]), .pop-sheet.wide #periodFold { display: grid !important; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+      .pop-sheet.wide #periodFold > .table-wrap, .pop-sheet.wide #periodFold > #periodMsg { grid-column: 1 / -1; }
+      .pop-sheet.wide #periodPager { margin: 8px 0 0; } .pop-sheet.wide #periodAddWrap { margin: 8px 0 0 !important; }
+      .pop-sheet.wide #periodAddWrap .button { padding: 7px 14px; }
+      .pop-sheet.wide .pop-head { margin-bottom: 4px; }
+    }
     @media (min-width: 700px) { .pop-sheet.wide #periodCard thead th { position: sticky; top: -10px; z-index: 1; background: #f8ead2; } }
     @media (min-width: 621px) { .pop-sheet .fields { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pop-sheet .fields > label:first-child { grid-column: 1 / -1; } .pop-sheet .fields > label:first-child .date-wrap { max-width: calc(50% - 6px); } }
     textarea { min-height: 43px; resize: vertical; }
@@ -412,7 +422,7 @@
     .hd-btn.money { font-size: 1.3rem; font-weight: 800; }
     body.nav-row .modal { z-index: 80; }
     .sales-sum, .sales-list, .sales-more { display: none; }
-    body.nav-row.sales-sub-book .sales-sum { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+    /* bản y: Liam bỏ dải tóm tắt */
     .sales-sum > div { flex: 1 1 auto; min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
     .sales-sum s { display: block; text-decoration: none; font-size: .74rem; line-height: 1.25; color: var(--muted); font-weight: 600; }
     .sales-sum b { display: block; white-space: nowrap; font-size: 1rem; font-variant-numeric: tabular-nums; }
@@ -439,11 +449,11 @@
     .sl-l1 b { font-size: 1rem; } .sl-l1 small { color: var(--muted); font-weight: 600; margin-left: 5px; font-size: .82rem; }
     .sl-t { font-weight: 800; font-variant-numeric: tabular-nums; } .sl-t.no { color: #c8372d; font-size: .88rem; }
     .sl-l2 { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 4px; color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
-    .sl-l2 span { white-space: nowrap; } .sl-l2 b { color: var(--ink); font-weight: 700; }
+    .sl-l2 span { white-space: normal; } .sl-l2 b { color: var(--ink); font-weight: 700; } .sl-l2 u { text-decoration: none; white-space: nowrap; color: var(--ink); }
     .sl-l2 i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
     .sl-w i { background: #d9a800; } .sl-r i { background: #c8372d; }
     @media (min-width: 700px) {
-      .sl-hd, .sl-day { display: grid; grid-template-columns: minmax(100px, .8fr) 1.3fr 1.1fr minmax(150px, 1fr); align-items: baseline; column-gap: 16px; padding: 12px 16px; }
+      .sl-hd, .sl-day { display: grid; grid-template-columns: minmax(90px, .6fr) 1.6fr 1.3fr minmax(140px, .9fr); align-items: baseline; column-gap: 16px; padding: 12px 16px; }
       .sl-hd { font-size: .78rem; font-weight: 700; color: var(--muted); background: #fbf3e6; border-bottom: 1px solid var(--line); padding-top: 9px; padding-bottom: 9px; }
       .sl-hd span:last-child { text-align: right; }
       .sl-l1, .sl-l2 { display: contents; }
@@ -1242,7 +1252,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-x<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-y<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2840,9 +2850,9 @@
         const shownG = groups.slice(0, Math.max(1, salesMonths));
         const card = r => { const has = r.qty > 0 || r.red > 0, wd = WD7[new Date(r.date + 'T00:00:00Z').getUTCDay()];
           const t = !has ? '<span class="sl-t no">Chưa có số lượng</span>' : r.noPrice ? '<span class="sl-t no">Chưa có giá</span>' : `<span class="sl-t">${nf(r.total)} đ</span>`;
-          const l2 = has || r.price || r.redPrice ? `<div class="sl-l2"><span class="sl-w"><i></i>Trắng <b>${nf(r.qty)}</b> × ${r.price ? nf(r.price) : '—'}</span><span class="sl-r"><i></i>Đỏ <b>${nf(r.red)}</b> × ${r.redPrice ? nf(r.redPrice) : '—'}</span></div>` : '';
+          const l2 = has || r.price || r.redPrice ? `<div class="sl-l2"><span class="sl-w"><i></i>Trắng <b>${nf(r.qty)}</b> × ${r.price ? nf(r.price) : '—'}${r.price && r.qty ? ` <u>= ${nf(r.wMoney)}</u>` : ''}</span><span class="sl-r"><i></i>Đỏ <b>${nf(r.red)}</b> × ${r.redPrice ? nf(r.redPrice) : '—'}${r.redPrice && r.red ? ` <u>= ${nf(r.rMoney)}</u>` : ''}</span></div>` : '';
           return `<button type="button" class="sl-day${r.noPrice || !has ? ' nop' : ''}" data-sd="${r.date}"><div class="sl-l1"><span><b>${r.date.slice(8)}/${r.date.slice(5, 7)}</b><small>${wd}</small></span>${t}</div>${l2}</button>`; };
-        $('salesList').innerHTML = shownG.map(g => `<div class="sl-month">Tháng ${+g.m.slice(5)}/${g.m.slice(0, 4)}<span>${nf(sumBy(g.items, r => r.total))} đ · ${g.items.length} ngày</span></div><div class="sl-grid"><div class="sl-hd" aria-hidden="true"><span>Ngày</span><span>Trứng trắng × giá</span><span>Trứng đỏ × giá</span><span>Thành tiền</span></div>${g.items.map(card).join('')}</div>`).join('') || '<p class="alt-note">Chưa có số liệu xuất hàng.</p>';
+        $('salesList').innerHTML = shownG.map(g => `<div class="sl-month">Tháng ${+g.m.slice(5)}/${g.m.slice(0, 4)}<span>${nf(sumBy(g.items, r => r.total))} đ · ${g.items.length} ngày</span></div><div class="sl-grid"><div class="sl-hd" aria-hidden="true"><span>Ngày</span><span>Trứng trắng × giá = tiền</span><span>Trứng đỏ × giá = tiền</span><span>Thành tiền</span></div>${g.items.map(card).join('')}</div>`).join('') || '<p class="alt-note">Chưa có số liệu xuất hàng.</p>';
         $('salesMore').hidden = groups.length <= shownG.length;
         try { hdSync(); } catch (e) { /* chưa khởi tạo xong */ }
       }
