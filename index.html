@@ -1071,7 +1071,7 @@
       </div>
     </section>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-b<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-c<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1261,6 +1261,10 @@
       </div>
       <p class="alt-note" id="tcMsg" hidden></p>
       <div class="report-kpis tc-kpis" id="tcKpis"></div>
+      <article class="card rep-card" id="tcQtCard" hidden><div class="card-head"><h2 id="tcQtTitle">Quyết toán lứa</h2></div>
+        <div class="table-wrap"><table class="alt-table tc-table" id="tcQtSum"></table></div>
+        <div class="table-wrap" style="margin-top:10px"><table class="alt-table tc-table" id="tcQt"></table></div>
+        <p class="tc-note alt-note" id="tcQtNote"></p></article>
       <article class="card rep-card tc-chk-card tc-noprint" id="tcChkCard"><button type="button" class="care-toggle" id="tcChkToggle" aria-expanded="true" aria-controls="tcChk"><h2 class="section-title care-heading" style="margin:0">Kiểm tra số liệu</h2><span class="care-age" id="tcChkNote"></span></button><div class="tc-chk" id="tcChk"></div></article>
       <div class="tc-grid">
         <article class="card rep-card"><div class="card-head"><h2>1. Kết quả kinh doanh</h2><span id="tcPlNote"></span></div><div class="table-wrap"><table class="alt-table tc-table" id="tcPl"></table></div></article>
@@ -3128,6 +3132,7 @@
           tbox(C.net >= 0 ? '#1f9d55' : '#e5533d', C.net >= 0 ? '#e8f5ec' : '#fdecea', 'Lợi nhuận ròng', mf(C.net), `Sau khấu hao ${mf(C.dep)}`, 'net') +
           tbox('#2f6fb0', '#eaf2fb', 'Tồn quỹ cuối kỳ', mf(cashEnd), 'Tiền vào − tiền ra luỹ kế', 'cashEnd') +
           tbox('#b7791f', '#fdf5e6', 'Phải thu khách hàng', mf(ar), 'Trứng đã xuất chưa thu tiền', 'ar');
+        renderQt(M, R, C);
         // 1. P&L
         const catRows = [...C.cats.entries()].sort((x, y) => (/^chi ph[ií] kh[aá]c$/i.test(x[0]) - /^chi ph[ií] kh[aá]c$/i.test(y[0])) || y[1] - x[1]).map(([k, v]) => `<tr data-tx="cat:${escapeHtml(k)}"><td class="tc-ind">${escapeHtml(k)}</td><td class="number">${mf(v)}${pct(v, C.rev)}</td></tr>`).join('');
         $('tcPl').innerHTML = `<tbody>
@@ -5141,6 +5146,22 @@
         sel.innerHTML = '<option value="">Tự động theo ngày</option>' + farmLuas().map(l => `<option value="${escapeHtml(l.code)}">${escapeHtml(l.name)}</option>`).join('') + '<option value="CHUNG">Chung – không tính vào lứa nào</option>';
         sel.value = [...sel.options].some(o => o.value === v) ? v : '';
       }
+      // ===== Bước 3: vốn lứa & quyết toán lứa (Liam chốt 15/12: tỷ lệ vốn lứa = % góp vốn, không tính tiền thuê cơ sở) =====
+      function luaShares(l) {   // [{name, pct}] – ô "Tỷ lệ vốn lứa" của lứa, trống thì theo bảng góp vốn (THU CHI cột I–L)
+        const own = String(l && l.shares || '').split(/[;\n]+/).map(x => { const m = /^\s*(.+?)\s*[:=]\s*([\d.,]+)\s*%?\s*$/.exec(x); return m ? { name: m[1], pct: Number(m[2].replace(',', '.')) } : null; }).filter(x => x && x.pct > 0);
+        if (own.length) return { list: own, own: true };
+        return { list: (fin.holders || []).filter(h => h.pct > 0).map(h => ({ name: h.name, pct: h.pct })), own: false };
+      }
+      function renderQt(M, R, C) {
+        const card = $('tcQtCard'), l = R.lua ? CAT.luas.find(x => x.code === R.lua) : null;
+        card.hidden = !l; if (!l) return;
+        const mf = moneyFull, other = C.net - (C.rev - C.opex - C.dep), sh = luaShares(l), tot = sumBy(sh.list, x => x.pct);
+        $('tcQtTitle').textContent = `Quyết toán ${l.name}${l.end ? '' : ' (tạm tính – lứa đang nuôi)'}`;
+        $('tcQtSum').innerHTML = `<tbody>${[['Doanh thu bán trứng', C.rev], ['Chi phí vận hành của lứa', -C.opex], ['Khấu hao đầu tư dùng chung (theo số ngày của lứa)', -C.dep], ['Thu nhập khác, lãi/lỗ bán gà loại', other]].map(([k, v]) => `<tr><td>${k}</td><td class="number">${mf(v)}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Lãi ròng của lứa</b></td><td class="number"><b>${mf(C.net)}</b></td></tr></tfoot>`;
+        $('tcQt').innerHTML = `<thead><tr><th>Người góp vốn</th><th class="number">Tỷ lệ vốn lứa</th><th class="number">${C.net >= 0 ? 'Lãi được chia' : 'Lỗ phải chịu'}</th></tr></thead><tbody>${sh.list.map(x => `<tr><td>${escapeHtml(x.name)}</td><td class="number">${String(Math.round(x.pct * 100) / 100).replace('.', ',')}%</td><td class="number">${mf(tot > 0 ? C.net * x.pct / tot : 0)}</td></tr>`).join('') || '<tr><td colspan="3">Chưa có bảng góp vốn.</td></tr>'}</tbody><tfoot><tr><td><b>Cộng</b></td><td class="number"><b>${String(Math.round(tot * 100) / 100).replace('.', ',')}%</b></td><td class="number"><b>${mf(tot > 0 ? C.net : 0)}</b></td></tr></tfoot>`;
+        $('tcQtNote').textContent = (sh.own ? 'Tỷ lệ vốn lứa lấy theo ô "Tỷ lệ vốn lứa" của lứa (Menu → Trại & Lứa).' : 'Tỷ lệ vốn lứa = % góp vốn hiện tại (bảng góp vốn trong sổ Thu chi). Muốn tỷ lệ khác cho lứa này: Menu → Trại & Lứa → Sửa lứa → ô "Tỷ lệ vốn lứa".') +
+          (Math.abs(tot - 100) > 0.05 && tot > 0 ? ` Tổng tỷ lệ là ${String(Math.round(tot * 100) / 100).replace('.', ',')}%, phần chia được quy về 100%.` : '') + ' Không tính tiền thuê cơ sở; đầu tư dùng chung vào lứa qua khấu hao theo ngày.';
+      }
       function catSet(c) {
         CAT = { farms: c.farms || [], luas: c.luas || [] };
         try { localStorage.setItem(CAT_KEY, JSON.stringify(CAT)); } catch (_) { /* bỏ qua */ }
@@ -5169,7 +5190,7 @@
         $('catLuas').innerHTML = ls.map(l => `<tr><td><b>${escapeHtml(l.name)}</b><br><small>${escapeHtml(l.code)}</small></td><td>${dmy(l.start)}${l.startEnd ? '–' + dmy(l.startEnd).slice(0, 5) : ''}</td><td class="hide-s">${dmy(l.lay)}</td><td>${l.end ? dmy(l.end) : '<i>đang nuôi</i>'}</td><td class="number">${l.birds ? numberFormat.format(l.birds) : ''}</td><td class="hide-s">${escapeHtml(l.breed || '')}</td><td class="admin-only">${adm ? `<button type="button" class="link-btn" data-cl="${escapeHtml(l.code)}">Sửa</button>${l.end ? '' : ` <button type="button" class="link-btn" data-ce="${escapeHtml(l.code)}">Kết thúc lứa</button>`}` : ''}</td></tr>`).join('') || '<tr><td colspan="7">Chưa khai báo lứa nào.</td></tr>';
       }
       const CAT_FARM_F = [['code', 'Mã trại (vd QN2)', 'text'], ['name', 'Tên trại', 'text'], ['addr', 'Địa chỉ', 'text'], ['mgr', 'Người phụ trách', 'text'], ['note', 'Ghi chú', 'text', 1]];
-      const CAT_LUA_F = [['code', 'Mã lứa (vd QN1-L2)', 'text'], ['name', 'Tên lứa', 'text'], ['breed', 'Giống', 'text'], ['start', 'Ngày nhập gà (bắt đầu lứa)', 'date'], ['startEnd', 'Nhập xong', 'date'], ['age', 'Tuổi khi nhập (tuần)', 'number'], ['birds', 'Số gà nhập', 'number'], ['price', 'Giá mua/con (đ)', 'number'], ['lay', 'Ngày đẻ đầu', 'date'], ['end', 'Ngày kết thúc lứa', 'date'], ['cullN', 'Gà loại bán (con)', 'number'], ['cullKg', 'Gà loại (kg)', 'number'], ['cullMoney', 'Tiền bán gà loại (đ)', 'number'], ['note', 'Ghi chú', 'text', 1]];
+      const CAT_LUA_F = [['code', 'Mã lứa (vd QN1-L2)', 'text'], ['name', 'Tên lứa', 'text'], ['breed', 'Giống', 'text'], ['start', 'Ngày nhập gà (bắt đầu lứa)', 'date'], ['startEnd', 'Nhập xong', 'date'], ['age', 'Tuổi khi nhập (tuần)', 'number'], ['birds', 'Số gà nhập', 'number'], ['price', 'Giá mua/con (đ)', 'number'], ['lay', 'Ngày đẻ đầu', 'date'], ['end', 'Ngày kết thúc lứa', 'date'], ['cullN', 'Gà loại bán (con)', 'number'], ['cullKg', 'Gà loại (kg)', 'number'], ['cullMoney', 'Tiền bán gà loại (đ)', 'number'], ['note', 'Ghi chú', 'text', 1], ['shares', 'Tỷ lệ vốn lứa – để trống = theo % góp vốn (vd: Xuân Lâm: 10; An: 20)', 'text', 1]];
       function catFormOpen(kind, row, ending) {
         catEdit = { kind, row, ending }; const F = kind === 'farm' ? CAT_FARM_F : CAT_LUA_F, isNew = !row;
         if (isNew && kind === 'lua') { const ls = farmLuas(), n = ls.length + 1; row = { code: `${FK}-L${n}`, name: `Lứa ${n}`, breed: (ls[ls.length - 1] || {}).breed || '' }; }

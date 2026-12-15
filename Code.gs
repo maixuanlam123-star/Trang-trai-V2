@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '15/12/2026-b';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '15/12/2026-c';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -1334,7 +1334,7 @@ function handle_(token, body) {
  */
 const SHEET_FARMS = 'TRẠI', SHEET_LUA = 'LỨA';
 const FARM_HEAD = ['Mã trại', 'Tên trại', 'Địa chỉ', 'Người phụ trách', 'Tab số liệu ngày', 'Tab xuất hàng', 'Tab thu chi', 'Tab xét nghiệm', 'Ghi chú'];
-const LUA_HEAD = ['Mã lứa', 'Mã trại', 'Tên lứa', 'Giống', 'Ngày nhập gà', 'Nhập xong', 'Tuổi khi nhập (tuần)', 'Số gà nhập', 'Giá mua/con', 'Ngày đẻ đầu', 'Ngày kết thúc', 'Gà loại bán (con)', 'Gà loại (kg)', 'Tiền bán gà loại', 'Ghi chú'];
+const LUA_HEAD = ['Mã lứa', 'Mã trại', 'Tên lứa', 'Giống', 'Ngày nhập gà', 'Nhập xong', 'Tuổi khi nhập (tuần)', 'Số gà nhập', 'Giá mua/con', 'Ngày đẻ đầu', 'Ngày kết thúc', 'Gà loại bán (con)', 'Gà loại (kg)', 'Tiền bán gà loại', 'Ghi chú', 'Tỷ lệ vốn lứa'];   // P: 'Tên: %; Tên: %' – trống = theo % góp vốn
 const V1_SHEET_ID = '1Rt6H3p1-d0b1VjBZr0_NjOpj-cnffpfMxUU0b9QL4vc';   // Sheet "Gà Đẻ Trứng QB" của app V1 (chỉ ĐỌC khi khởi tạo)
 const V1_TABS = { d: 'TRANG TRẠI Q.NINH-QB', s: 'XUẤT HÀNG', f: 'THU CHI', l: 'XÉT NGHIỆM' };
 let FARM_ = '';
@@ -1352,7 +1352,7 @@ function catBuild_(ss) {
   if (ls && ls.getLastRow() >= 2) ls.getRange(2, 1, ls.getLastRow() - 1, LUA_HEAD.length).getValues().forEach(function (r) {
     const code = cleanText_(r[0], 20).toUpperCase(); if (!code) return;
     const n = function (v) { const x = Number(v); return isFinite(x) && v !== '' ? x : null; };
-    luas.push({ code: code, farm: cleanText_(r[1], 12).toUpperCase(), name: cleanText_(r[2], 60) || code, breed: cleanText_(r[3], 40), start: isoOf_(r[4], tz), startEnd: isoOf_(r[5], tz), age: n(r[6]), birds: n(r[7]), price: n(r[8]), lay: isoOf_(r[9], tz), end: isoOf_(r[10], tz), cullN: n(r[11]), cullKg: n(r[12]), cullMoney: n(r[13]), note: cleanText_(r[14], 240) });
+    luas.push({ code: code, farm: cleanText_(r[1], 12).toUpperCase(), name: cleanText_(r[2], 60) || code, breed: cleanText_(r[3], 40), start: isoOf_(r[4], tz), startEnd: isoOf_(r[5], tz), age: n(r[6]), birds: n(r[7]), price: n(r[8]), lay: isoOf_(r[9], tz), end: isoOf_(r[10], tz), cullN: n(r[11]), cullKg: n(r[12]), cullMoney: n(r[13]), note: cleanText_(r[14], 240), shares: cleanText_(r[15], 1000) });
   });
   luas.sort(function (a, b) { return (a.farm + a.start).localeCompare(b.farm + b.start); });
   return { farms: farms, luas: luas };
@@ -1406,7 +1406,7 @@ function catSave_(body) {
       const others = catRead_().luas.filter(function (x) { return x.farm === farm && x.code !== code; });
       const clash = others.filter(function (x) { return l.start <= (x.end || '9999-12-31') && (l.end || '9999-12-31') >= x.start; })[0];
       if (clash) return out_({ ok: false, error: 'Trùng thời gian với ' + clash.name + ' (' + clash.code + '): mỗi trại nuôi từng lứa một.' });
-      const vals = [code, farm, lit_(cleanText_(l.name, 60) || code), lit_(cleanText_(l.breed, 40)), catDate_(l.start, ss), catDate_(l.startEnd, ss), catNum_(l.age), catNum_(l.birds), catNum_(l.price), catDate_(l.lay, ss), catDate_(l.end, ss), catNum_(l.cullN), catNum_(l.cullKg), catNum_(l.cullMoney), lit_(cleanText_(l.note, 240))];
+      const vals = [code, farm, lit_(cleanText_(l.name, 60) || code), lit_(cleanText_(l.breed, 40)), catDate_(l.start, ss), catDate_(l.startEnd, ss), catNum_(l.age), catNum_(l.birds), catNum_(l.price), catDate_(l.lay, ss), catDate_(l.end, ss), catNum_(l.cullN), catNum_(l.cullKg), catNum_(l.cullMoney), lit_(cleanText_(l.note, 240)), lit_(cleanText_(l.shares, 1000))];
       if (row) sh.getRange(row, 1, 1, vals.length).setValues([vals]); else sh.appendRow(vals);
     }
   } else return out_({ ok: false, error: 'Thiếu dữ liệu.' });
