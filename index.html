@@ -1107,7 +1107,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-g<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-h<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -3174,17 +3174,17 @@
         const rev = sumBy(sl, r => r.total), revW = sumBy(sl, r => r.wMoney), revR = sumBy(sl, r => r.rMoney);
         const eggs = sumBy(sl, r => r.qty + r.red);
         const inRp = r => r._pd ? r._pd >= a && r._pd <= b : inR(r);   // ngày tính vào lợi nhuận: khoản mua trước ngày đẻ tính ở ngày bắt đầu xuất trứng
-        const th0 = M.thu.filter(inR), hoancp = sumBy(th0.filter(r => r.kind === 'hoancp'), r => r.amount);
+        const th0 = lua ? M.thu.filter(r => luaOfRow(r) === lua) : M.thu.filter(inR), hoancp = sumBy(th0.filter(r => r.kind === 'hoancp'), r => r.amount);
         const op = M.opex.filter(lua ? (r => luaOfChi(r) === lua) : inRp), opexGross = sumBy(op, r => r.amount), opex = opexGross - hoancp, opexCash = sumBy(M.opex.filter(inR), r => r.amount);
         const cats = new Map(); op.forEach(r => { const k = r.cat || '(chưa phân loại)'; cats.set(k, (cats.get(k) || 0) + r.amount); });
         const dep = b >= a ? M.depIn(a, b) : 0;
-        const th = M.thu.filter(inR), inv = M.chi.filter(r => TC_LIFE_R(r) > 0 && inR(r)), refund = sumBy(M.refunds.filter(inR), r => r.amount);
+        const th = M.thu.filter(inR), thP = lua ? th0 : th, inv = M.chi.filter(r => TC_LIFE_R(r) > 0 && inR(r)), refund = sumBy(M.refunds.filter(inR), r => r.amount);
         return { rev, revW, revR, eggs, opex, cats, dep, feed: sumBy(op.filter(r => isFeed(r.cat)), r => r.amount),
-          von: sumBy(th.filter(r => r.kind === 'von'), r => r.amount), egg: sumBy(th.filter(r => r.kind === 'egg'), r => r.amount), khac: sumBy(th.filter(r => r.kind === 'khac'), r => r.amount), khacSub: (() => { const m = { lai: 0, phan: 0, khac: 0 }; th.filter(r => r.kind === 'khac').forEach(r => { m[khacSubOf(r)] += r.amount; }); return m; })(),
+          von: sumBy(th.filter(r => r.kind === 'von'), r => r.amount), egg: sumBy(th.filter(r => r.kind === 'egg'), r => r.amount), khac: sumBy(th.filter(r => r.kind === 'khac'), r => r.amount), khacSub: (() => { const m = { lai: 0, phan: 0, khac: 0 }; thP.filter(r => r.kind === 'khac').forEach(r => { m[khacSubOf(r)] += r.amount; }); return m; })(),
           passIn: sumBy(M.passPairs.filter(o => o.t && inR(o.t)), o => o.t.amount), passOut: sumBy(M.passPairs.filter(o => inR(o.c)), o => o.c.amount),
           vay: sumBy(th.filter(r => r.kind === 'vay'), r => r.amount), gopdt: sumBy(th.filter(r => r.kind === 'gopdt'), r => r.amount), loanPay: sumBy(M.loanPays.filter(inR), r => r.amount),
-          tl: sumBy(th.filter(r => r.kind === 'tl'), r => r.amount), tlGain: sumBy(th.filter(r => r.kind === 'tl'), r => (M.tlGainOf.get(r.row) || {}).gain || 0),
-          invest: sumBy(inv, r => r.amount), opexCash, opexGross, hoancp, refund, opProfit: rev - opex, net: rev - opex - dep + sumBy(th.filter(r => r.kind === 'khac'), r => r.amount) + sumBy(th.filter(r => r.kind === 'tl'), r => (M.tlGainOf.get(r.row) || {}).gain || 0) };
+          tl: sumBy(th.filter(r => r.kind === 'tl'), r => r.amount), tlGain: sumBy(thP.filter(r => r.kind === 'tl'), r => (M.tlGainOf.get(r.row) || {}).gain || 0),
+          invest: sumBy(inv, r => r.amount), opexCash, opexGross, hoancp, refund, opProfit: rev - opex, net: rev - opex - dep + sumBy(thP.filter(r => r.kind === 'khac'), r => r.amount) + sumBy(thP.filter(r => r.kind === 'tl'), r => (M.tlGainOf.get(r.row) || {}).gain || 0) };
       }
       function fillTcPSel(M) { fillPSel(tcP, M.sales.map(r => r.date).concat(M.chi.concat(M.thu).filter(r => r.date && !r.future).map(r => r.date)), 'tcP'); }
       function renderTc() { finDataGen++;
@@ -5271,6 +5271,8 @@
             if (b < a) return { l, rev: 0, opex: 0, dep: 0, net: 0 };
             const C = tcCalc(M, a, b, false, l.code); return { l, rev: C.rev, opex: C.opex, dep: C.dep, net: C.net };
           });
+          const rest = { rev: cum.rev - sumBy(luas, o => o.rev), opex: cum.opex - sumBy(luas, o => o.opex), dep: cum.dep - sumBy(luas, o => o.dep), net: cum.net - sumBy(luas, o => o.net) };   // khoản ghi "Chung", chưa có ngày hoặc dự kiến: không thuộc lứa nào → dòng riêng để cộng các lứa = cả trại
+          if (luas.length && Math.abs(rest.net) >= 1) luas.push({ l: { name: 'Khoản chung', start: '', end: '', rest: true }, ...rest });
           return { rev: cum.rev, net: cum.net, cash: cin(cum) - cout(cum), ar: Math.max(0, cum.rev - cum.egg), luas };
         } finally { fin = keepFin; state = keepState; FKX = ''; finDataGen++; }
       }
@@ -5287,7 +5289,7 @@
           (ok.length > 1 ? `<tr class="tc-big"><td>Cộng các trại</td><td class="number">${mf(tot('rev'))}</td><td class="number ${sign(tot('net'))}">${mf(tot('net'))}</td><td class="number">${mf(tot('cash'))}</td><td class="number">${mf(tot('ar'))}</td></tr>` : '') + '</tbody>';
         const lrows = ok.flatMap(x => x.s.luas.map(o => ({ f: x.f, ...o })));
         $('allLuas').innerHTML = `<thead><tr><th>Trại · Lứa</th><th class="number">Doanh thu</th><th class="number hide-s">Chi phí vận hành</th><th class="number hide-s">Khấu hao</th><th class="number">Lợi nhuận ròng</th></tr></thead><tbody>` +
-          (lrows.map(o => `<tr><td><b>${escapeHtml(o.f.code)} · ${escapeHtml(o.l.name)}</b><span class="tc-pct">${dmy(o.l.start)} – ${o.l.end ? dmy(o.l.end) : 'nay'}</span></td><td class="number">${mf(o.rev)}</td><td class="number hide-s">${mf(o.opex)}</td><td class="number hide-s">${mf(o.dep)}</td><td class="number ${sign(o.net)}">${mf(o.net)}</td></tr>`).join('') || '<tr><td colspan="5" class="alt-note">Chưa có lứa nào.</td></tr>') + '</tbody>';
+          (lrows.map(o => `<tr><td><b>${escapeHtml(o.f.code)} · ${escapeHtml(o.l.name)}</b><span class="tc-pct">${o.l.rest ? 'ghi "Chung", chưa có ngày hoặc dự kiến – không thuộc lứa nào' : dmy(o.l.start) + ' – ' + (o.l.end ? dmy(o.l.end) : 'nay')}</span></td><td class="number">${mf(o.rev)}</td><td class="number hide-s">${mf(o.opex)}</td><td class="number hide-s">${mf(o.dep)}</td><td class="number ${sign(o.net)}">${mf(o.net)}</td></tr>`).join('') || '<tr><td colspan="5" class="alt-note">Chưa có lứa nào.</td></tr>') + '</tbody>';
         // 3: chỉ số lứa
         const st = allData.stats || [], feedOn = st.some(x => x.feed > 0), colOf = x => CMP_COLORS[st.indexOf(x) % CMP_COLORS.length];
         $('cmpT').innerHTML = `<thead><tr><th>Trại · Lứa</th><th class="number">Số ngày</th><th class="number">Gà nhập</th><th class="number">Hao hụt</th><th class="number hide-s">Tổng trứng</th><th class="number">Trứng / gà nhập</th><th class="number">Tỷ lệ đẻ TB</th><th class="number">Đỉnh</th>${feedOn ? '<th class="number hide-s">Cám / quả</th>' : ''}</tr></thead><tbody>` +
