@@ -356,7 +356,8 @@
     .pc-tip { position: absolute; z-index: 5; pointer-events: none; background: #2b1f17; color: #fff; padding: 8px 11px; border-radius: 10px; font-size: .8rem; line-height: 1.5; white-space: nowrap; box-shadow: 0 8px 20px rgba(43,31,23,.3); }
     .pc-tip b { font-weight: 800; } .pc-tip i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; }
     .pc-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 0 0 4px 2px; }
-    .pc-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+    .pc-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 3px; margin-right: 6px; vertical-align: middle; } .pc-legend i.dash { height: 0; border-top: 3px dashed; background: none !important; border-radius: 0; } .pc-tip i.dash { border-radius: 50%; }
+    .pref-box { margin-top: 12px; border-top: 1px solid #f1e7dd; padding-top: 10px; } .pref-box summary { cursor: pointer; font-weight: 700; color: var(--green-800); } .pref-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 8px; } .pref-row label { display: grid; gap: 3px; font-size: .8rem; color: var(--muted); } .pref-row input { width: 130px; } .pref-box textarea { width: 100%; min-height: 80px; margin-top: 8px; font: inherit; font-size: .85rem; }
     .pc-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 10px; margin-top: 12px; font-size: .84rem; }
     .pc-stats .h { color: var(--muted); font-weight: 700; font-size: .74rem; text-transform: uppercase; letter-spacing: .03em; }
     .pc-stats .n { font-weight: 800; display: flex; align-items: center; gap: 6px; }
@@ -1075,7 +1076,7 @@
       </div>
     </section>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-d<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-e<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1154,7 +1155,15 @@
         <div class="pb-end"><span class="pb-label" id="sPLabel"></span><button type="button" class="rpt-btn" id="srOpen" title="Xem, in / lưu PDF hoặc tải Excel"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg><span>Xuất báo cáo</span></button></div>
       </div>
       <div class="report-kpis sales-rep" id="salesKpis"></div>
-      <article class="card rep-card tint-yellow sales-rep"><div class="card-head"><h2>Giá trứng theo ngày</h2><span id="priceChartNote"></span></div><div id="salesPriceChart"></div><div class="pc-stats" id="priceStats"></div></article>
+      <article class="card rep-card tint-yellow sales-rep"><div class="card-head"><h2>Giá trứng theo ngày</h2><span id="priceChartNote"></span></div><div id="salesPriceChart"></div><div class="pc-stats" id="priceStats"></div>
+        <details class="pref-box admin-only" id="prefBox"><summary>Nhập giá tham khảo (trại khác, vd Liên Trường)</summary>
+          <p class="alt-note">Lưu vào tab GIÁ THAM KHẢO của Google Sheet, giữ lâu dài để đối chiếu và dự đoán giá năm sau. Cùng ngày + cùng nguồn thì ghi đè.</p>
+          <div class="pref-row"><label>Ngày<input type="date" id="prefDate"></label><label>Nguồn<input id="prefSrc" value="Liên Trường" maxlength="40" list="prefSrcs"></label><label>Giá trắng (đ/quả)<input id="prefW" inputmode="numeric"></label><label>Giá đỏ (đ/quả)<input id="prefR" inputmode="numeric"></label><button type="button" class="button button-primary" id="prefSave">Lưu</button></div>
+          <datalist id="prefSrcs"></datalist>
+          <textarea id="prefPaste" placeholder="Hoặc dán nhiều dòng (mỗi dòng: ngày, giá trắng, giá đỏ – cách nhau bằng Tab/dấu phẩy/chấm phẩy), vd: 15/12/2026	2.150	1.650"></textarea>
+          <p style="margin:6px 0 0"><button type="button" class="button button-secondary" id="prefPasteSave">Lưu các dòng đã dán</button></p>
+          <p class="alt-note" id="prefMsg" role="status"></p>
+        </details></article>
       <article class="card rep-card form-card sales-book" id="periodCard" hidden>
         <button type="button" class="care-toggle" id="periodToggle" aria-expanded="false" aria-controls="periodFold"><h2 class="section-title care-heading" style="margin:0">Xuất hàng theo đợt</h2><span class="care-age">Bấm để mở</span><span class="care-chevron" aria-hidden="true">›</span></button>
         <div id="periodFold" class="fold-body" hidden>
@@ -1678,6 +1687,7 @@
       const FK = FARM_CUR || 'QN1';
       let FKX = '';   // trại đang tính tạm (trang Tổng hợp các trại)
       let allData = { fins: {}, stats: null, busy: false, err: '', at: 0 };
+      let priceRef = { rows: [], at: 0 };   // giá tham khảo (tab GIÁ THAM KHẢO, chung mọi trại)
       let CAT = { farms: [], luas: [] }; try { const c = JSON.parse(localStorage.getItem(CAT_KEY) || 'null'); if (c && Array.isArray(c.farms)) CAT = c; } catch (_) { /* bỏ qua */ }
       const STORAGE_KEY = 'trai-v2-data-' + FK;
       const OLD_STORAGE_KEYS = [];
@@ -2478,7 +2488,14 @@
         const cw0 = box.clientWidth, W = cw0 > 50 ? Math.round(cw0) : 960, narrow = W < 600, H = narrow ? 290 : 340, L = narrow ? 42 : 54, R = narrow ? 12 : 18, T = 18, B = 36, pw = W - L - R, ph = H - T - B, C_W = '#c99700', C_R = '#d04a25';
         const day = iso => Math.round(new Date(iso + 'T00:00:00Z') / 864e5), d0 = day(rows[0].date), d1 = day(rows[rows.length - 1].date), span = Math.max(1, d1 - d0);
         const x = r => L + pw * (day(r.date) - d0) / span;
-        const vals = rows.flatMap(r => [r.price, r.redPrice]).filter(v => v > 0), lo = Math.min(...vals), hi = Math.max(...vals);
+        // giá tham khảo (trại khác) trong cùng khoảng ngày: mỗi nguồn 2 đường nét đứt (trắng, đỏ)
+        const REF_C = [['#257de0', '#6a4ce2'], ['#00b894', '#ee7fac'], ['#008a17', '#ec4647']], rd0 = rows[0].date, rd1 = rows[rows.length - 1].date;
+        const refSrcs = [...new Set(priceRef.rows.map(p => p.src))].slice(0, 3).map((src, i) => ({ src, cW: REF_C[i][0], cR: REF_C[i][1], pts: priceRef.rows.filter(p => p.src === src && p.date >= rd0 && p.date <= rd1) })).filter(o => o.pts.length);
+        // cùng kỳ năm trước (để đối chiếu / dự đoán): giá trắng năm trước dời sang năm nay
+        const yAgo = iso => addDaysIso(iso, 365);
+        const prevY = [...new Set(priceRef.rows.map(p => p.src))].slice(0, 1).map(src => ({ src, pts: priceRef.rows.filter(p => p.src === src && p.w > 0 && yAgo(p.date) >= addDaysIso(rd0, -20) && yAgo(p.date) <= addDaysIso(rd1, 20)).map(p => ({ ...p, orig: p.date, date: yAgo(p.date) })) })).filter(o => o.pts.length);
+        const near = (pts, date) => { let b = null, bd = 17; pts.forEach(p => { const dd = Math.abs(day(p.date) - day(date)); if (dd < bd) { bd = dd; b = p; } }); return b; }, refAt = (o, date) => near(o.pts, date);   // giá gần ngày đó nhất (trong ±16 ngày – giá bình quân tháng ghi ngày 15)
+        const vals = rows.flatMap(r => [r.price, r.redPrice]).concat(refSrcs.flatMap(o => o.pts.flatMap(p => [p.w, p.r])), prevY.flatMap(o => o.pts.filter(p => p.date >= rd0 && p.date <= rd1).map(p => p.w))).filter(v => v > 0), lo = Math.min(...vals), hi = Math.max(...vals);
         const rough = Math.max(hi - lo, 100) * 1.3 / 4, step = [50, 100, 200, 250, 500, 1000].find(v => v >= rough) || 1000;
         const min = Math.max(0, Math.floor((lo - (hi - lo) * .15) / step) * step), max = Math.ceil((hi + (hi - lo) * .15) / step) * step || step;
         const y = v => T + ph - ph * (v - min) / (max - min);
@@ -2493,12 +2510,18 @@
         if (hasR) g += `<path d="${line('redPrice')}" fill="none" stroke="${C_R}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
         const dots = (key, col) => rows.filter(r => r[key] > 0).map(r => `<circle cx="${x(r).toFixed(1)}" cy="${y(r[key]).toFixed(1)}" r="${rows.length > 70 ? 1.6 : 2.6}" fill="#fff" stroke="${col}" stroke-width="1.6"/>`).join('');
         g += dots('price', C_W) + dots('redPrice', C_R);
+        const xd = d => L + pw * (day(d) - d0) / span;
+        refSrcs.forEach(o => [['w', o.cW], ['r', o.cR]].forEach(([k, col]) => { const l = o.pts.filter(p => p[k] > 0); if (!l.length) return;
+          if (l.length > 1) g += `<path d="${l.map((p, i) => `${i ? 'L' : 'M'}${xd(p.date).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
+          g += l.map(p => `<circle cx="${xd(p.date).toFixed(1)}" cy="${y(p[k]).toFixed(1)}" r="2.4" fill="${col}"/>`).join(''); }));
+        const C_PY = '#8a8f98', clipX = v => Math.max(L, Math.min(W - R, v));
+        prevY.forEach(o => { const l = o.pts; if (l.length > 1) g += `<path d="${l.map((p, i) => `${i ? 'L' : 'M'}${clipX(xd(p.date)).toFixed(1)},${y(p.w).toFixed(1)}`).join(' ')}" fill="none" stroke="${C_PY}" stroke-width="1.8" stroke-dasharray="2 4" stroke-linecap="round"/>`; });
         // nhãn giá mới nhất, cao nhất, thấp nhất (trứng trắng)
         const lab = (r, key, col, dy, text) => `<text x="${Math.min(W - R - 2, Math.max(L + 2, x(r))).toFixed(1)}" y="${(y(r[key]) + dy).toFixed(1)}" text-anchor="middle" style="fill:${col};font-weight:800">${text}</text>`;
         const ext = (key, col) => { const l = rows.filter(r => r[key] > 0); if (l.length < 3) return ''; const mx = l.reduce((a, r) => r[key] > a[key] ? r : a), mn = l.reduce((a, r) => r[key] < a[key] ? r : a); const last = l[l.length - 1]; let o = ''; if (mx[key] !== mn[key]) { o += lab(mx, key, col, -9, numberFormat.format(mx[key])); o += lab(mn, key, col, 17, numberFormat.format(mn[key])); } if (last !== mx && last !== mn) o += lab(last, key, col, key === 'price' ? -9 : 17, numberFormat.format(last[key])); return o; };
         g += ext('price', C_W) + ext('redPrice', C_R);
         g += `<line class="pc-cross" x1="0" x2="0" y1="${T}" y2="${T + ph}" stroke="#7a6858" stroke-dasharray="3 3" visibility="hidden"/><circle class="pc-cw" r="5" fill="${C_W}" stroke="#fff" stroke-width="2" visibility="hidden"/><circle class="pc-cr" r="5" fill="${C_R}" stroke="#fff" stroke-width="2" visibility="hidden"/><rect class="pc-hit" x="${L}" y="${T}" width="${pw}" height="${ph}" fill="transparent"/>`;
-        box.innerHTML = `<div class="pc-legend"><span><i style="background:${C_W}"></i>Trứng trắng</span><span><i style="background:${C_R}"></i>Trứng đỏ</span><span>Di chuột hoặc chạm vào biểu đồ để xem từng ngày</span></div><div class="pc-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Giá trứng trắng và trứng đỏ theo ngày">${g}</svg><div class="pc-tip" hidden></div></div>`;
+        box.innerHTML = `<div class="pc-legend"><span><i style="background:${C_W}"></i>Trứng trắng</span><span><i style="background:${C_R}"></i>Trứng đỏ</span>${refSrcs.map(o => (o.pts.some(p => p.w) ? `<span><i class="dash" style="color:${o.cW}"></i>${escapeHtml(o.src)} – trắng</span>` : '') + (o.pts.some(p => p.r) ? `<span><i class="dash" style="color:${o.cR}"></i>${escapeHtml(o.src)} – đỏ</span>` : '')).join('')}${prevY.map(o => `<span><i class="dash" style="color:${'#8a8f98'}"></i>${escapeHtml(o.src)} – cùng kỳ năm trước</span>`).join('')}<span>Di chuột hoặc chạm vào biểu đồ để xem từng ngày</span></div><div class="pc-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Giá trứng trắng và trứng đỏ theo ngày">${g}</svg><div class="pc-tip" hidden></div></div>`;
         // di chuột / chạm: hiện chi tiết ngày gần nhất
         const svg = box.querySelector('svg'), tip = box.querySelector('.pc-tip'), cross = svg.querySelector('.pc-cross'), cw = svg.querySelector('.pc-cw'), cr = svg.querySelector('.pc-cr');
         const show = ev => {
@@ -2507,7 +2530,10 @@
           const xx = x(best); cross.setAttribute('x1', xx); cross.setAttribute('x2', xx); cross.setAttribute('visibility', 'visible');
           [[cw, 'price'], [cr, 'redPrice']].forEach(([c, k]) => { if (best[k] > 0) { c.setAttribute('cx', xx); c.setAttribute('cy', y(best[k])); c.setAttribute('visibility', 'visible'); } else c.setAttribute('visibility', 'hidden'); });
           tip.hidden = false;
-          tip.innerHTML = `<b>${dmy(best.date)}</b><br><i style="background:${C_W}"></i>Trắng: <b>${best.price > 0 ? numberFormat.format(best.price) + ' đ' : 'chưa có giá'}</b> · ${numberFormat.format(best.qty)} quả<br><i style="background:${C_R}"></i>Đỏ: <b>${best.redPrice > 0 ? numberFormat.format(best.redPrice) + ' đ' : 'chưa có giá'}</b> · ${numberFormat.format(best.red)} quả${best.total ? `<br>Doanh thu: <b>${numberFormat.format(best.total)} đ</b>` : ''}`;
+          tip.innerHTML = `<b>${dmy(best.date)}</b><br><i style="background:${C_W}"></i>Trắng: <b>${best.price > 0 ? numberFormat.format(best.price) + ' đ' : 'chưa có giá'}</b> · ${numberFormat.format(best.qty)} quả<br><i style="background:${C_R}"></i>Đỏ: <b>${best.redPrice > 0 ? numberFormat.format(best.redPrice) + ' đ' : 'chưa có giá'}</b> · ${numberFormat.format(best.red)} quả${best.total ? `<br>Doanh thu: <b>${numberFormat.format(best.total)} đ</b>` : ''}` +
+            refSrcs.map(o => { const p = refAt(o, best.date); if (!p) return ''; const df = (a, b) => a > 0 && b > 0 ? ` <small>(${a - b >= 0 ? 'trại mình +' : 'trại mình −'}${numberFormat.format(Math.abs(a - b))})</small>` : '';
+              return `<br><i class="dash" style="background:${o.cW}"></i>${escapeHtml(o.src)}${p.date !== best.date ? ' ' + (/^Bình quân tháng/.test(p.note || '') ? 'tháng ' + p.date.slice(5, 7) + '/' + p.date.slice(0, 4) : dm(p.date)) : ''}: ${p.w ? `trắng <b>${numberFormat.format(p.w)} đ</b>${df(best.price, p.w)}` : ''}${p.w && p.r ? ' · ' : ''}${p.r ? `đỏ <b>${numberFormat.format(p.r)} đ</b>${df(best.redPrice, p.r)}` : ''}${p.note && !/^Bình quân tháng \d/.test(p.note) || /ước lượng/.test(p.note || '') ? `<br><small>${escapeHtml(p.note)}</small>` : ''}`; }).join('') +
+            prevY.map(o => { const b = near(o.pts, best.date); return b ? `<br><i class="dash" style="background:#8a8f98"></i>${escapeHtml(o.src)} cùng kỳ ${/^Bình quân tháng/.test(b.note || '') ? 'tháng ' + b.orig.slice(5, 7) + '/' + b.orig.slice(0, 4) : dmy(b.orig)}: trắng <b>${numberFormat.format(b.w)} đ</b>` : ''; }).join('');
           const wrap = box.querySelector('.pc-wrap').getBoundingClientRect(), px = xx * rc.width / W + (rc.left - wrap.left);
           tip.style.left = Math.max(0, Math.min(wrap.width - tip.offsetWidth, px - tip.offsetWidth / 2)) + 'px'; tip.style.top = '4px';
         };
@@ -2517,7 +2543,9 @@
         const avgOf = (key, qty) => { const l = rows.filter(r => r[key] > 0 && r[qty] > 0), q = sumBy(l, r => r[qty]); return q ? sumBy(l, r => r[qty] * r[key]) / q : 0; };
         const sum = (key, qty, name, col) => { const l = rows.filter(r => r[key] > 0); if (!l.length) return ''; const mx = l.reduce((a, r) => r[key] > a[key] ? r : a), mn = l.reduce((a, r) => r[key] < a[key] ? r : a), last = l[l.length - 1], first = l[0], ch = last[key] - first[key];
           return `<div class="n c1"><i style="background:${col}"></i>${name}</div><div class="c2"><b>${numberFormat.format(last[key])}</b><small>${dm(last.date)}</small></div><div class="c3"><b>${numberFormat.format(Math.round(avgOf(key, qty)))}</b><small>theo số lượng</small></div><div class="c4"><b>${numberFormat.format(mx[key])}</b><small>${dm(mx.date)}</small></div><div class="c5"><b>${numberFormat.format(mn[key])}</b><small>${dm(mn.date)}</small></div>`; };
-        stats.innerHTML = '<div class="h">Loại</div><div class="h">Mới nhất</div><div class="h">Trung bình</div><div class="h c4">Cao nhất</div><div class="h c5">Thấp nhất</div>' + sum('price', 'qty', 'Trứng trắng', C_W) + sum('redPrice', 'red', 'Trứng đỏ', C_R);
+        stats.innerHTML = '<div class="h">Loại</div><div class="h">Mới nhất</div><div class="h">Trung bình</div><div class="h c4">Cao nhất</div><div class="h c5">Thấp nhất</div>' + sum('price', 'qty', 'Trứng trắng', C_W) + sum('redPrice', 'red', 'Trứng đỏ', C_R) +
+          refSrcs.flatMap(o => [['w', 'trắng', o.cW], ['r', 'đỏ', o.cR]].map(([k, nm, col]) => { const l = o.pts.filter(p => p[k] > 0); if (!l.length) return ''; const mx = l.reduce((a, p) => p[k] > a[k] ? p : a), mn = l.reduce((a, p) => p[k] < a[k] ? p : a), last = l[l.length - 1];
+            return `<div class="n c1"><i style="background:${col}"></i>${escapeHtml(o.src)} – ${nm}</div><div class="c2"><b>${numberFormat.format(last[k])}</b><small>${dm(last.date)}</small></div><div class="c3"><b>${numberFormat.format(Math.round(sumBy(l, p => p[k]) / l.length))}</b><small>trung bình ${l.length} ${l.every(p => /^Bình quân tháng/.test(p.note || '')) ? 'tháng' : 'lần ghi'}</small></div><div class="c4"><b>${numberFormat.format(mx[k])}</b><small>${dm(mx.date)}</small></div><div class="c5"><b>${numberFormat.format(mn[k])}</b><small>${dm(mn.date)}</small></div>`; })).join('');
       }
       function renderSales() { finDataGen++;
         if (finGuard($('salesKpis'), 'Đang tải số liệu xuất hàng…')) return;
@@ -4683,6 +4711,7 @@
         paintNav();
         setMenu(false);
         if (reportOn) { renderReport(computedRecords()); window.scrollTo({ top: 0 }); }
+        if (curView === 'sales' && (!priceRef.at || Date.now() - priceRef.at > 300000)) loadPriceRef();
         if (curView === 'sales' || curView === 'fin' || curView === 'tc') { renderAlt(); if (!fin.loaded || !srvGen || finGen !== (srvFin || srvGen)) loadFin(); window.scrollTo({ top: 0 }); }
         if (curView === 'all') { renderAll(); if (!allData.at || Date.now() - allData.at > 300000) loadAll(); window.scrollTo({ top: 0 }); }
         if (curView === 'lab') { renderLab(); if (!lab.loaded || !srvGen || labGen !== (srvLab || srvGen)) loadLab(); window.scrollTo({ top: 0 }); }
@@ -5256,6 +5285,32 @@
       }
       let allRzT = 0; window.addEventListener('resize', () => { clearTimeout(allRzT); allRzT = setTimeout(() => { if (curView === 'all') renderAll(); }, 300); });
       $('allReload').addEventListener('click', () => { allData.at = 0; allData.fins = {}; loadAll(); });
+      // ===== Giá tham khảo (giá trại khác, vd Liên Trường) =====
+      async function loadPriceRef() {
+        if (!syncReady() || !sync.role || isEntry()) return;
+        try { const d = await callScript({ action: 'priceRefList' }); priceRef = { rows: d.rows || [], at: Date.now() }; prefSrcList(); if (curView === 'sales') renderSales(); }
+        catch (error) { if (isAuthError(error)) forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); }
+      }
+      function prefSrcList() { const dl = $('prefSrcs'); if (dl) dl.innerHTML = [...new Set(['Liên Trường', ...priceRef.rows.map(p => p.src)])].map(v => `<option value="${escapeHtml(v)}">`).join(''); }
+      const prefNum = v => { const t = String(v || '').trim().replace(/\s|đ/gi, ''); if (!t) return 0; const n = Number(/^\d{1,3}([.,]\d{3})+$/.test(t) ? t.replace(/[.,]/g, '') : t.replace(',', '.')); return isFinite(n) && n > 0 ? Math.round(n < 100 ? n * 1000 : n) : 0; };   // 2.150 / 2,15 / 2150 → 2150
+      const prefDate = v => { const t = String(v || '').trim(); let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t); if (m) return t; m = /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/.exec(t); if (!m) return ''; const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : serverToday().slice(0, 4); return `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`; };
+      async function prefSend(rows, okText) {
+        altMsg($('prefMsg'), 'Đang lưu…');
+        try { const d = await callScript({ action: 'priceRefSet', rows }); priceRef = { rows: d.rows || [], at: Date.now() }; prefSrcList(); altMsg($('prefMsg'), okText.replace('{n}', d.saved)); renderSales(); return true; }
+        catch (error) { altMsg($('prefMsg'), String(error && error.message || error), true); return false; }
+      }
+      $('prefSave').addEventListener('click', async () => {
+        const date = $('prefDate').value || serverToday(), src = $('prefSrc').value.trim(), w = prefNum($('prefW').value), r = prefNum($('prefR').value);
+        if (!src) { altMsg($('prefMsg'), 'Nhập tên nguồn (vd Liên Trường).', true); return; }
+        if (!w && !r) { altMsg($('prefMsg'), 'Nhập ít nhất một giá.', true); return; }
+        if (await prefSend([{ date, src, w, r }], `Đã lưu giá ${src} ngày ${dmy(date)}.`)) { $('prefW').value = ''; $('prefR').value = ''; }
+      });
+      $('prefPasteSave').addEventListener('click', async () => {
+        const src = $('prefSrc').value.trim() || 'Liên Trường', bad = [];
+        const rows = $('prefPaste').value.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const c = l.split(/\t|;|,(?=\s)|\s{2,}|\s+(?=\d)/).map(x => x.trim()).filter(Boolean), date = prefDate(c[0]), w = prefNum(c[1]), r = prefNum(c[2]); if (!date || (!w && !r)) { bad.push(l); return null; } return { date, src, w, r }; }).filter(Boolean);
+        if (!rows.length) { altMsg($('prefMsg'), 'Không đọc được dòng nào. Mỗi dòng: ngày, giá trắng, giá đỏ.', true); return; }
+        if (await prefSend(rows, `Đã lưu {n} ngày giá ${src}.` + (bad.length ? ` Bỏ qua ${bad.length} dòng không đọc được: ${bad.slice(0, 3).join(' | ')}` : ''))) $('prefPaste').value = '';
+      });
       function catSet(c) {
         CAT = { farms: c.farms || [], luas: c.luas || [], all: c.all !== false };
         try { localStorage.setItem(CAT_KEY, JSON.stringify(CAT)); } catch (_) { /* bỏ qua */ }
@@ -5395,7 +5450,7 @@
       // Thao tác chỉ ĐỌC (gửi lại không sợ ghi trùng). Máy chủ chạy xong trong 1–5 giây, nhưng đôi khi Google giữ kết quả trả về rất lâu:
       // chờ tối đa 15 giây rồi GỬI LẠI một lần (lần gửi lại thường về ngay), thay vì đứng chờ 60 giây rồi báo lỗi.
       try { const lg = document.querySelector('.brand-mark img'); if (lg) { document.querySelectorAll('img[data-logo]').forEach(i => { i.src = lg.src; }); const f = document.getElementById('favIcon'); if (f) f.href = lg.src; } } catch (_) { /* bỏ qua */ }
-      const READ_ACTIONS = { list: 1, luaStats: 1, finList: 1, labList: 1, subs: 1, usersList: 1, accessLog: 1, labFile: 1, ping: 1, login: 1, diag: 1 };
+      const READ_ACTIONS = { list: 1, luaStats: 1, priceRefList: 1, finList: 1, labList: 1, subs: 1, usersList: 1, accessLog: 1, labFile: 1, ping: 1, login: 1, diag: 1 };
  
       // A15–A17: (1) đọc giống hệt đang chờ → dùng chung một yêu cầu (single-flight); (2) đo thời gian từng loại yêu cầu (p50/p95, xem ở Kiểm tra máy chủ)
       const inflight = new Map(), perfLog = {};

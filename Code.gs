@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '15/12/2026-d';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '15/12/2026-e';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -1113,6 +1113,12 @@ function handle_(token, body) {
     try { return catSave_(body); } catch (e) { return out_({ ok: false, error: String(e && e.message || e) }); } finally { lk.releaseLock(); }
   }
   if (action === 'luaStats') return out_({ ok: true, luas: luaStats_(who) });
+  if (action === 'priceRefList') { if (who.role === 'entry') return out_({ ok: false, error: 'Tài khoản nhập liệu không được xem trang này' }); return out_({ ok: true, rows: priceRefRead_() }); }
+  if (action === 'priceRefSet') {
+    if (who.role !== 'admin') return out_({ ok: false, error: 'Chỉ quản trị / quản lý mới nhập được giá tham khảo.' });
+    const lk = LockService.getScriptLock(); try { lk.waitLock(20000); } catch (e) { return out_({ ok: false, error: 'Hệ thống đang bận, hãy thử lại.' }); }
+    try { return priceRefSet_(who, body); } finally { lk.releaseLock(); }
+  }
   if (action === 'login') { logAccess_(who, 'Đăng nhập', body, 0); rowsAuto_(); }
   else if (action === 'list' || action === 'finList') logAccess_(who, 'Truy cập', body, 1800);
   const lock = LockService.getScriptLock();
@@ -1538,6 +1544,34 @@ function luaStats_(who) {
   });
   farmSet_(keep);
   return out;
+}
+/* GIÁ THAM KHẢO (giá trứng các trại khác, vd Liên Trường): tab chung cho mọi trại, lưu lâu dài để đối chiếu và dự đoán giá năm sau.
+ * Cột: Ngày | Nguồn | Giá trắng | Giá đỏ | Ghi chú | Người nhập. Mỗi (ngày, nguồn) một dòng; ghi lại cùng ngày + nguồn thì sửa dòng cũ. */
+const SHEET_PREF = 'GIÁ THAM KHẢO', PREF_HEAD = ['Ngày', 'Nguồn', 'Giá trắng', 'Giá đỏ', 'Ghi chú', 'Người nhập'];
+function priceRefRead_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(SHEET_PREF); if (!sh || sh.getLastRow() < 2) return [];
+  const tz = ss.getSpreadsheetTimeZone(), n = function (v) { const x = Number(v); return isFinite(x) && v !== '' && x > 0 ? Math.round(x) : 0; };
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().map(function (r) { return { date: isoOf_(r[0], tz), src: cleanText_(r[1], 40), w: n(r[2]), r: n(r[3]), note: cleanText_(r[4], 120) }; })
+    .filter(function (x) { return x.date && x.src && (x.w || x.r); }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+}
+function priceRefSet_(who, body) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), sh = catSheet_(ss, SHEET_PREF, PREF_HEAD), tz = ss.getSpreadsheetTimeZone();
+  const list = (Array.isArray(body.rows) ? body.rows : []).slice(0, 2000), n = function (v) { const x = Number(v); return isFinite(x) && x > 0 && x < 100000 ? Math.round(x) : ''; };
+  const last = sh.getLastRow(), cur = last >= 2 ? sh.getRange(2, 1, last - 1, 2).getValues() : [], at = {};
+  cur.forEach(function (r, i) { const k = isoOf_(r[0], tz) + '|' + cleanText_(r[1], 40).toLowerCase(); if (k.length > 2) at[k] = i + 2; });
+  let saved = 0, del = [];
+  list.forEach(function (x) {
+    const d = String(x.date || ''), src = cleanText_(x.src, 40); if (!isDate_(d) || !src) return;
+    const k = d + '|' + src.toLowerCase(), row = at[k];
+    if (x.del) { if (row) del.push(row); return; }
+    const w = n(x.w), r = n(x.r); if (w === '' && r === '') return;
+    const vals = [dateCell_(d, ss), lit_(src), w, r, lit_(cleanText_(x.note, 120)), lit_(who.name)];
+    if (row) sh.getRange(row, 1, 1, 6).setValues([vals]); else { sh.appendRow(vals); at[k] = sh.getLastRow(); }
+    saved++;
+  });
+  del.sort(function (a, b) { return b - a; }).forEach(function (r) { sh.deleteRow(r); });
+  SpreadsheetApp.flush();
+  return out_({ ok: true, saved: saved, deleted: del.length, rows: priceRefRead_() });
 }
 /** Chạy tay trong Apps Script nếu cần: bổ sung dòng ngày cho mọi lứa (không xoá / không ghi đè số liệu). */
 function themDongNgay() {
