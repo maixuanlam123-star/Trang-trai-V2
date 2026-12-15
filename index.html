@@ -112,6 +112,15 @@
     .pop-sheet #priceForm { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pop-sheet #priceForm #pSave { grid-column: 1 / -1; justify-self: start; min-width: 160px; }
     @media (min-width: 700px) { .pop-sheet.wide { width: min(1180px, calc(100vw - 48px)); } }
     .pop-sheet.wide #periodCard .table-wrap { overflow: visible; } .pop-sheet.wide #periodCard td:first-child, .pop-sheet.wide #periodCard td.per-range { white-space: nowrap; }
+    /* bản z: nhật ký ngày xen kẽ 2 màu (như Sổ thu chi); popup nhập gọn chữ; Thu chi nút ＋ mở popup */
+    @media (min-width: 641px) { .history-card tbody tr:nth-child(odd) td { background: #fffdf9; } .history-card tbody tr:nth-child(even) td { background: #fbefdc; } .history-card tbody tr:hover td { background: #f6e4c8; } }
+    .pop-sheet #formDesc, .pop-sheet #quickFill .quick-body > .help:first-child, .pop-sheet #finFormDesc { display: none !important; }
+    body.nav-row #finForm, body.nav-row #tcChkCard { display: none !important; }
+    body.nav-row .pop-sheet #tcChkCard { display: block !important; margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
+    .pop-sheet #tcChkToggle { display: none !important; } .pop-sheet #tcChk[hidden] { display: grid !important; }
+    body.nav-row .pop-sheet #finForm { display: block !important; margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
+    .pop-sheet .fin-fields { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .pop-sheet .fin-fields label:first-child { grid-column: auto !important; }
+    .pop-sheet #finFormToggle { display: none !important; } .pop-sheet #finFormBody[hidden] { display: block !important; } .pop-sheet #finForm #finFormBody { margin-top: 0; }
     /* bản y: popup đợt gọn trong 1 màn hình (dòng thấp, nút nhỏ, phân trang + Thêm đợt cùng hàng) */
     @media (min-width: 700px) {
       .pop-sheet.wide #periodCard td, .pop-sheet.wide #periodCard th { padding-top: 5px; padding-bottom: 5px; }
@@ -1212,7 +1221,7 @@
     <div class="menu-row">
     <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="viewTabs" aria-label="Mở menu chuyển mục"><span class="menu-ico" aria-hidden="true">☰</span><span class="menu-cur" id="menuCurrent">Trang trại</span></button>
     </div>
-    <div class="nav-head" id="navHead"><button type="button" class="farm-btn-top" id="farmBtn" aria-haspopup="dialog" aria-label="Đổi trại"><span id="hdrFarm"></span><span class="cv" aria-hidden="true">▼</span></button><span class="nav-page" id="navPage"></span><button type="button" class="button button-secondary nav-reload" id="allReload">Tải lại</button><button type="button" class="hd-btn bell hd-first" id="bellBtn" aria-label="Cảnh báo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bdg" id="bellCount" hidden></span></button><button type="button" class="hd-btn add" id="addBtn" aria-label="Nhập số liệu" hidden>＋</button><button type="button" class="hd-btn money" id="priceBtn" aria-label="Đặt đơn giá cho nhiều ngày" title="Đặt đơn giá cho nhiều ngày" hidden>₫</button><button type="button" class="hd-btn add" id="batchBtn" aria-label="Xuất hàng theo đợt" title="Xuất hàng theo đợt" hidden>＋</button></div>
+    <div class="nav-head" id="navHead"><button type="button" class="farm-btn-top" id="farmBtn" aria-haspopup="dialog" aria-label="Đổi trại"><span id="hdrFarm"></span><span class="cv" aria-hidden="true">▼</span></button><span class="nav-page" id="navPage"></span><button type="button" class="button button-secondary nav-reload" id="allReload">Tải lại</button><button type="button" class="hd-btn bell hd-first" id="bellBtn" aria-label="Cảnh báo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bdg" id="bellCount" hidden></span></button><button type="button" class="hd-btn add" id="addBtn" aria-label="Nhập số liệu" hidden>＋</button><button type="button" class="hd-btn money" id="priceBtn" aria-label="Đặt đơn giá cho nhiều ngày" title="Đặt đơn giá cho nhiều ngày" hidden>₫</button><button type="button" class="hd-btn add" id="batchBtn" aria-label="Xuất hàng theo đợt" title="Xuất hàng theo đợt" hidden>＋</button><button type="button" class="hd-btn add" id="finAddBtn" aria-label="Thêm khoản thu / chi" title="Thêm khoản thu / chi" hidden>＋</button><button type="button" class="hd-btn bell" id="chkBtn" aria-label="Kiểm tra số liệu" title="Kiểm tra số liệu" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bdg" id="chkCount" hidden></span></button></div>
     <div class="nav-slot" id="navSlot"></div>
     <nav class="view-tabs" id="viewTabs" aria-label="Menu">
       <div class="menu-head"><span class="menu-brand"><span class="menu-logo" aria-hidden="true"><img alt="" data-logo></span><span class="menu-name">Trang trại V2<small>Menu</small></span></span><button type="button" class="menu-close" id="menuClose" aria-label="Đóng menu">✕</button></div>
@@ -1252,7 +1261,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-y<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1531,7 +1540,7 @@
               <input type="file" id="shotFile" accept="image/*" hidden>
               <button type="button" class="button button-secondary" id="shotBtn">Chọn ảnh chụp màn hình</button>
             </div>
-            <textarea id="shotText" rows="5" placeholder="Hoặc dán tin nhắn vào đây, ví dụ:&#10;Ngày 27/10 tổng số lượng:&#10;- 36000 quả trắng&#10;- 410 quả đỏ&#10;- 90 quả trứng nhỏ xấu, vỡ&#10;- gà chết: 4 con"></textarea>
+            <textarea id="shotText" rows="3" placeholder="Dán tin nhắn hoặc ảnh chụp (Ctrl+V) vào đây"></textarea>
             <div class="quick-actions"><button type="button" class="button button-secondary" id="shotFill">Điền vào form</button></div>
             <p class="help" id="shotStatus" aria-live="polite"></p>
           </div>
@@ -3698,6 +3707,7 @@
         const nBad = list.filter(c => c.bad && !c.soft).length;
         $('tcChkNote').textContent = (nBad ? `${nBad} vấn đề cần xem` : 'Số liệu ổn') + ($('tcChk').hidden ? ' · bấm để mở' : '');
         $('tcChkNote').classList.toggle('tc-chk-warn', !!nBad);
+        if ($('chkCount')) { $('chkCount').textContent = nBad; $('chkCount').hidden = !nBad; $('chkBtn').classList.toggle('warn', !!nBad); $('chkBtn').setAttribute('aria-label', nBad ? `Kiểm tra số liệu: ${nBad} vấn đề` : 'Kiểm tra số liệu: ổn'); }
         $('tcChk').innerHTML = list.map(c => `<div class="${c.info ? 'info' : c.bad ? 'bad' : 'good'}"${c.bad && c.rows ? ` data-tx="chk:${c.id}"` : ''}><i>${c.info ? 'i' : c.bad ? '!' : '✓'}</i><span>${c.t}${c.bad && c.rows ? ' <em class="chk-more">Xem danh sách ›</em>' : ''}${c.bad && c.h ? `<small>${escapeHtml(c.h)}</small>` : ''}</span></div>`).join('');
       }
       (() => { let open = true; try { open = localStorage.getItem('trai-v2-chk-open') !== '0'; } catch (_) { /* bỏ qua */ }
@@ -4871,12 +4881,13 @@
           fin[kind] = (fin[kind] || []).concat({ row: tmp, date: d, dateText: d.split('-').reverse().join('/'), text: payload.text, amount: Math.round(payload.amount) || 0, cat: payload.cat, lua: payload.lua || '' });
           finKind = kind; $('finKind').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === kind)); resetFinForm(); renderAlt();
           const r0 = await finCall(payload, $('finMsg'), 'Đã thêm vào sổ.', tmp);
-          if (r0) showToast('Đã thêm khoản ' + (kind === 'thu' ? 'thu' : 'chi') + ' vào sổ.');
+          if (r0) { showToast('Đã thêm khoản ' + (kind === 'thu' ? 'thu' : 'chi') + ' vào sổ.'); if (popEl && popEl.id === 'finForm') popClose(); }
           else { $('fDate').value = kept.date; $('fText').value = kept.text; $('fAmount').value = kept.amount; if (kind === 'chi') $('fCat').value = kept.cat; renderAlt(); showToast('Chưa ghi được: ' + ($('finMsg').textContent || 'hãy thử lại.'), true); }
           $('fSave').disabled = false; return;
         }
         const wasEdit = !!finEditRow, res = await finCall(payload, $('finMsg'), wasEdit ? 'Đã cập nhật khoản này.' : 'Đã thêm vào sổ.');
         if (res) showToast(wasEdit ? 'Đã cập nhật khoản này.' : 'Đã thêm khoản ' + (kind === 'thu' ? 'thu' : 'chi') + ' vào sổ.');
+        if (res && popEl && popEl.id === 'finForm') popClose();
         if (res) { finKind = kind; $('finKind').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === kind)); resetFinForm(); }
         $('fSave').disabled = false;
       });
@@ -4887,7 +4898,7 @@
           finEditRow = row; $('fKind').value = finKind; $('fKind').disabled = true; paintFinKind();
           $('fDate').value = item.date || ''; $('fAmount').value = item.amount; $('fText').value = item.text; $('fCat').value = item.cat === PASS_CAT ? '' : (item.cat || ''); fillLuaSel(); $('fLua').value = item.lua || ''; $('fPass').checked = item.cat === PASS_CAT || (finKind === 'thu' && /\(ho[àa]n l[ạa]i\)/i.test(item.text || ''));
           $('fCancel').textContent = 'Hủy sửa'; $('finFormTitle').textContent = `Sửa khoản (dòng ${row} trong Sheet)`; $('fSave').textContent = 'Cập nhật';
-          openFinForm(true); $('finForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
+          openFinForm(true); if (document.body.classList.contains('nav-row')) popOpen('fin'); else $('finForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
         }
         if (!window.confirm(`Xóa khoản "${item.text}" (${numberFormat.format(item.amount)} đ)? Ô trong Sheet sẽ để trống (hàng vẫn giữ để không lệch công thức).`)) return;
         await finCall({ action: 'finClear', kind: finKind, row, old: { date: item.date || '', text: item.text || '', amount: item.amount, cat: finKind === 'chi' ? (item.cat || '') : undefined, lua: finKind === 'chi' ? (item.lua || '') : undefined } }, $('finMsg'), 'Đã xóa khoản này.');
@@ -4917,6 +4928,7 @@
       }
       function foldToggle(btnId, bodyId, hintOpen, hintClosed) { const b = $(btnId), f = $(bodyId); const open = f.hidden; f.hidden = !open; b.setAttribute('aria-expanded', String(open)); const a = b.querySelector('.care-age'); if (a) a.textContent = open ? '' : hintClosed; }
       function paintFinSub() {
+        try { hdSync(); } catch (e) { /* chưa khởi tạo xong */ }
         document.body.classList.toggle('fin-sub-book', finSub === 'book'); document.body.classList.toggle('fin-sub-report', finSub === 'report');
         document.querySelectorAll('.fin-sub').forEach(btn => { const on = btn.dataset.fsub === finSub; btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); });
       }
@@ -4935,10 +4947,10 @@
       function hdSync() {
         const on = document.body.classList.contains('nav-row'), home = on && curView === 'main', sb = on && curView === 'sales' && salesSub === 'book', adm = isAdmin();
         $('bellBtn').hidden = !home; $('addBtn').hidden = !(home && canWrite());
-        $('priceBtn').hidden = !(sb && adm); $('batchBtn').hidden = !(sb && (adm || !$('periodCard').hidden));
+        $('priceBtn').hidden = !(sb && adm); $('finAddBtn').hidden = !(on && curView === 'fin' && finSub === 'book' && adm); $('chkBtn').hidden = !(on && curView === 'tc'); $('batchBtn').hidden = !(sb && (adm || !$('periodCard').hidden));
         const bb = $('batchBtn'); bb.textContent = adm ? '＋' : 'Đợt'; bb.classList.toggle('add', adm);
-        if (!home && !sb) popClose();
-        let first = true; ['bellBtn', 'addBtn', 'priceBtn', 'batchBtn'].forEach(id => { const b = $(id); b.classList.toggle('hd-first', first && !b.hidden); if (!b.hidden) first = false; });
+        if (!home && !sb && !(on && (curView === 'fin' || curView === 'tc'))) popClose();
+        let first = true; ['bellBtn', 'addBtn', 'priceBtn', 'batchBtn', 'finAddBtn', 'chkBtn'].forEach(id => { const b = $(id); b.classList.toggle('hd-first', first && !b.hidden); if (!b.hidden) first = false; });
       }
       function farmSheet(open) {
         const sh = $('farmSheet');
@@ -4957,14 +4969,14 @@
       var popEl = null, popPh = null;
       function popOpen(kind, arg) {
         popClose();
-        const POP = { input: () => $('entryForm').closest('.entry-layout'), alert: () => $('alertZone'), price: () => $('priceCard'), batch: () => $('periodCard') };
-        const TITLE = { alert: 'Cảnh báo', price: 'Đặt đơn giá cho nhiều ngày', batch: 'Xuất hàng theo đợt' };
+        const POP = { chk: () => $('tcChkCard'), fin: () => $('finForm'), input: () => $('entryForm').closest('.entry-layout'), alert: () => $('alertZone'), price: () => $('priceCard'), batch: () => $('periodCard') };
+        const TITLE = { chk: 'Kiểm tra số liệu', alert: 'Cảnh báo', price: 'Đặt đơn giá cho nhiều ngày', batch: 'Xuất hàng theo đợt' };
         $('popSheet').classList.toggle('wide', kind === 'batch');
         if (kind === 'day') { $('popBody').innerHTML = salesDayHtml(arg); $('popTitle').textContent = 'Ngày ' + dmy(arg) + ' (' + WD7[new Date(arg + 'T00:00:00Z').getUTCDay()] + ')'; }
         else {
           const el = POP[kind] && POP[kind](); if (!el) return;
           popPh = document.createComment('pop'); el.parentNode.insertBefore(popPh, el); $('popBody').appendChild(el); popEl = el;
-          $('popTitle').textContent = kind === 'input' ? ($('formTitle').textContent || 'Nhập số liệu') : TITLE[kind];
+          $('popTitle').textContent = kind === 'input' ? ($('formTitle').textContent || 'Nhập số liệu') : kind === 'fin' ? $('finFormTitle').textContent : TITLE[kind];
         }
         if (kind === 'input') { $('formBody').hidden = false; $('formToggle').setAttribute('aria-expanded', 'true'); }
         $('popSheet').hidden = false; $('farmSheetBg').hidden = false; $('popSheet').scrollTop = 0;
@@ -4978,6 +4990,8 @@
       $('addBtn').addEventListener('click', () => popOpen('input'));
       $('priceBtn').addEventListener('click', () => popOpen('price'));
       $('batchBtn').addEventListener('click', () => popOpen('batch'));
+      $('chkBtn').addEventListener('click', () => popOpen('chk'));
+      $('finAddBtn').addEventListener('click', () => { if (finEditRow) resetFinForm(); popOpen('fin'); });
       $('popClose').addEventListener('click', popClose);
       $('farmSheetBg').addEventListener('click', popClose);
       document.addEventListener('keydown', e => { if (e.key === 'Escape') popClose(); });
@@ -5335,6 +5349,15 @@
         finally { shotBusy = false; els.shotBtn.disabled = false; els.shotFile.value = ''; }
       }
       els.shotBtn.addEventListener('click', () => els.shotFile.click());
+      // bản z: Ctrl+V dán ảnh chụp vào khung nhập số liệu → đọc như chọn ảnh
+      document.addEventListener('paste', e => {
+        const form = $('entryForm'); if (!form || !form.offsetParent || !canWrite()) return;
+        const inForm = e.target && e.target.closest && e.target.closest('#entryForm'), active = document.activeElement;
+        if (!inForm && active && active !== document.body && !(popEl && popEl.contains(active))) return;
+        const it = [...((e.clipboardData && e.clipboardData.items) || [])].find(x => x.kind === 'file' && /^image\//.test(x.type)); if (!it) return;
+        const f = it.getAsFile(); if (!f) return;
+        e.preventDefault(); const q = $('quickFill'); if (q) q.open = true; readShot(f);
+      });
       els.shotFile.addEventListener('change', () => readShot(els.shotFile.files && els.shotFile.files[0]));
       els.shotFill.addEventListener('click', () => fillFromText(els.shotText.value));
       els.clear.addEventListener('click', resetForm);
