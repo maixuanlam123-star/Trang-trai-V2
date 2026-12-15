@@ -343,6 +343,18 @@
     .view-tab.active { background: var(--green-800); color: #fff; box-shadow: 0 5px 12px rgba(var(--acc-rgb),.25); }
     
     .menu-wrap { margin: 4px 0 16px; }
+    /* Đầu trang gọn (Liam chọn 15/12): trong các mục (trừ trang chính Trang trại) chỉ còn 1 dòng "☰ Mục · Trại · Lứa";
+       dòng này cuộn đi cùng trang (kéo xuống là ẩn, lên trên cùng là hiện lại); bấm ▾ để hiện đầu trang đầy đủ */
+    .menu-row { display: flex; align-items: center; gap: 8px; }
+    .menu-farm, .hdr-more { display: none; }
+    body.hdr-min:not(.hdr-open) .topbar { display: none; }
+    body.hdr-min .menu-wrap { margin: 0 0 12px; }
+    body.hdr-min .menu-toggle { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
+    body.hdr-min .menu-cur { flex: 0 0 auto; }
+    body.hdr-min .menu-farm { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; opacity: .7; }
+    body.hdr-min .menu-farm:not(:empty)::before { content: '· '; }
+    body.hdr-min .hdr-more { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 46px; height: 44px; border-radius: 14px; border: 1px solid var(--line); background: var(--green-100); color: var(--green-800); font-size: 1.05rem; cursor: pointer; transition: transform .15s; }
+    body.hdr-min.hdr-open .hdr-more { transform: rotate(180deg); }
     .menu-toggle { display: inline-flex; align-items: center; gap: 10px; border: 0; background: #e8f1ea; color: var(--green-800); font-weight: 800; font-size: .95rem; padding: 10px 16px; border-radius: 14px; max-width: 100%; }
     .menu-toggle .menu-ico { font-size: 1.15rem; line-height: 1; }
     .menu-toggle .menu-chev { transition: transform .15s; font-size: 1.2rem; line-height: 1; }
@@ -365,7 +377,8 @@
     .pc-wrap text { font-family: inherit; fill: #7a6858; font-size: 11px; }
     .pc-read { background: #fbf6ee; border: 1px solid #f0e2cd; border-radius: 14px; padding: 10px 12px; margin: 4px 0 10px; min-height: 86px; }
     .pc-read .pr-d { font-weight: 800; font-size: .95rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; } .pc-read .pr-d span { font-size: .7rem; font-weight: 700; color: #fff; background: var(--green-800); border-radius: 6px; padding: 1px 6px; } .pc-read .pr-d small { color: var(--muted); font-weight: 600; font-size: .8rem; }
-    .pc-read .pr-c.pr-hist { gap: 4px; align-content: start; } .pc-read .pr-hist .pr-n { white-space: normal; } .pc-read .pr-hn { display: block; font-weight: 600; } .pc-read .pr-h { display: grid; grid-template-columns: 62px auto 1fr; align-items: baseline; gap: 0 8px; font-size: .8rem; } .pc-read .pr-h > span { color: var(--muted); font-weight: 700; } .pc-read .pr-c .pr-h b { font-size: 1rem; } .pc-read .pr-c .pr-h em { font-size: .72rem; }
+    .pc-read .pr-src { font-style: normal; font-size: .68rem; font-weight: 700; color: var(--muted); background: #eef3fb; border-radius: 6px; padding: 1px 6px; justify-self: start; } .pc-read .pr-note { grid-column: 1 / -1; margin: 0; font-size: .72rem; color: var(--muted); }
+    .pc-read .pr-c.pr-hist { gap: 5px; align-content: start; grid-column: span 2; } .pc-read .pr-hist .pr-n { white-space: normal; } .pc-read .pr-hn { display: block; font-weight: 600; } .pc-read .pr-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: .8rem; } .pc-read .pr-h > span { color: var(--muted); font-weight: 700; min-width: 58px; } .pc-read .pr-c .pr-h b { font-size: 1rem; white-space: nowrap; } .pc-read .pr-c .pr-h em { font-size: .72rem; white-space: nowrap; }
     @media (max-width: 620px) { .pc-read .pr-c.pr-hist { grid-column: 1 / -1; } }
     .pc-read .pr-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
     .pc-read .pr-c { background: #fff; border-radius: 10px; padding: 7px 9px; display: grid; gap: 1px; min-width: 0; } .pc-read .pr-n { font-size: .74rem; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pc-read .pr-n i { display: inline-block; width: 12px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; } .pc-read .pr-n i.dash { height: 0; border-top: 3px dashed; } .pc-read .pr-n i.dot { height: 0; border-top: 3px dotted; }
@@ -376,7 +389,6 @@
     .pc-tip b { font-weight: 800; } .pc-tip i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; }
     .pc-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .85rem; color: var(--muted); margin: 0 0 4px 2px; }
     .pc-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 3px; margin-right: 6px; vertical-align: middle; } .pc-legend i.dash { height: 0; border-top: 3px dashed; background: none !important; border-radius: 0; } .pc-tip i.dash { border-radius: 50%; }
-    .pref-box { margin-top: 12px; border-top: 1px solid #f1e7dd; padding-top: 10px; } .pref-box summary { cursor: pointer; font-weight: 700; color: var(--green-800); } .pref-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 8px; } .pref-row label { display: grid; gap: 3px; font-size: .8rem; color: var(--muted); } .pref-row input { width: 130px; } .pref-box textarea { width: 100%; min-height: 80px; margin-top: 8px; font: inherit; font-size: .85rem; }
     .pc-stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px 10px; margin-top: 12px; font-size: .84rem; }
     .pc-stats .h { color: var(--muted); font-weight: 700; font-size: .74rem; text-transform: uppercase; letter-spacing: .03em; }
     .pc-stats .n { font-weight: 800; display: flex; align-items: center; gap: 6px; }
@@ -1070,7 +1082,9 @@
     </header>
 
     <div class="menu-wrap" id="menuWrap">
-    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="viewTabs" aria-label="Mở menu chuyển mục"><span class="menu-ico" aria-hidden="true">☰</span><span class="menu-cur" id="menuCurrent">Trang trại</span></button>
+    <div class="menu-row">
+    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="viewTabs" aria-label="Mở menu chuyển mục"><span class="menu-ico" aria-hidden="true">☰</span><span class="menu-cur" id="menuCurrent">Trang trại</span><span class="menu-farm" id="menuFarm"></span></button><button type="button" class="hdr-more" id="hdrMore" aria-expanded="false" aria-label="Hiện / ẩn đầu trang">▾</button>
+    </div>
     <nav class="view-tabs" id="viewTabs" aria-label="Menu">
       <div class="menu-head"><span class="menu-brand"><span class="menu-logo" aria-hidden="true"><img alt="" data-logo></span><span class="menu-name">Trang trại V2<small>Menu</small></span></span><button type="button" class="menu-close" id="menuClose" aria-label="Đóng menu">✕</button></div>
       <div class="menu-sec farm-pick logged-only" id="farmPick"><div class="menu-sec-h">Trại đang xem</div><div class="farm-list" id="farmList" role="group" aria-label="Chọn trại"></div><select id="farmSel" aria-label="Chọn trại" hidden></select><button type="button" class="view-tab menu-sub" id="catOpen"><span class="ms-ico" aria-hidden="true">⚙</span>Trại &amp; Lứa</button></div>
@@ -1109,7 +1123,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-k<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-n<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1188,15 +1202,7 @@
         <div class="pb-end"><span class="pb-label" id="sPLabel"></span><button type="button" class="rpt-btn" id="srOpen" title="Xem, in / lưu PDF hoặc tải Excel"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg><span>Xuất báo cáo</span></button></div>
       </div>
       <div class="report-kpis sales-rep" id="salesKpis"></div>
-      <article class="card rep-card tint-yellow sales-rep"><div class="card-head"><h2>Giá trứng theo ngày</h2><span id="priceChartNote"></span></div><div id="salesPriceChart"></div><div class="pc-stats" id="priceStats"></div>
-        <details class="pref-box admin-only" id="prefBox"><summary>Nhập giá tham khảo (trại khác, vd Liên Trường)</summary>
-          <p class="alt-note">Lưu vào tab GIÁ THAM KHẢO của Google Sheet, giữ lâu dài để đối chiếu và dự đoán giá năm sau. Cùng ngày + cùng nguồn thì ghi đè.</p>
-          <div class="pref-row"><label>Ngày<input type="date" id="prefDate"></label><label>Nguồn<input id="prefSrc" value="Liên Trường" maxlength="40" list="prefSrcs"></label><label>Giá trắng (đ/quả)<input id="prefW" inputmode="numeric"></label><label>Giá đỏ (đ/quả)<input id="prefR" inputmode="numeric"></label><button type="button" class="button button-primary" id="prefSave">Lưu</button></div>
-          <datalist id="prefSrcs"></datalist>
-          <textarea id="prefPaste" placeholder="Hoặc dán nhiều dòng (mỗi dòng: ngày, giá trắng, giá đỏ – cách nhau bằng Tab/dấu phẩy/chấm phẩy), vd: 15/12/2026	2.150	1.650"></textarea>
-          <p style="margin:6px 0 0"><button type="button" class="button button-secondary" id="prefPasteSave">Lưu các dòng đã dán</button></p>
-          <p class="alt-note" id="prefMsg" role="status"></p>
-        </details></article>
+      <article class="card rep-card tint-yellow sales-rep"><div class="card-head"><h2>Giá trứng theo ngày</h2><span id="priceChartNote"></span></div><div id="salesPriceChart"></div><div class="pc-stats" id="priceStats"></div></article>
       <article class="card rep-card form-card sales-book" id="periodCard" hidden>
         <button type="button" class="care-toggle" id="periodToggle" aria-expanded="false" aria-controls="periodFold"><h2 class="section-title care-heading" style="margin:0">Xuất hàng theo đợt</h2><span class="care-age">Bấm để mở</span><span class="care-chevron" aria-hidden="true">›</span></button>
         <div id="periodFold" class="fold-body" hidden>
@@ -2522,7 +2528,7 @@
       }
 
       // ---------- biểu đồ giá trứng chi tiết (2 đường, di chuột để xem từng ngày) ----------
-      function priceChart(rowsAll, n) {
+      function priceChart(rowsAll, n, histRows) {
         const rows = (n ? rowsAll.slice(-n) : rowsAll).filter(r => r.date), box = $('salesPriceChart'), stats = $('priceStats');
         const hasW = rows.filter(r => r.price > 0).length, hasR = rows.filter(r => r.redPrice > 0).length;
         if (hasW + hasR < 2) { box.innerHTML = '<p class="alt-note">Chưa đủ số liệu có giá để vẽ.</p>'; stats.innerHTML = ''; return; }
@@ -2532,11 +2538,28 @@
         // giá tham khảo (trại khác) trong cùng khoảng ngày: mỗi nguồn 2 đường nét đứt (trắng, đỏ)
         const REF_C = [['#257de0', '#6a4ce2'], ['#00b894', '#ee7fac'], ['#008a17', '#ec4647']], rd0 = rows[0].date, rd1 = rows[rows.length - 1].date;
         const refSrcs = [...new Set(priceRef.rows.map(p => p.src))].slice(0, 3).map((src, i) => ({ src, cW: REF_C[i][0], cR: REF_C[i][1], pts: priceRef.rows.filter(p => p.src === src && p.date >= rd0 && p.date <= addDaysIso(rd1, EXT)) })).filter(o => o.pts.length);
-        // cùng kỳ năm trước (để đối chiếu / dự đoán): giá trắng năm trước dời sang năm nay
-        const yAgo = iso => addDaysIso(iso, 365);
-        const prevY = [...new Set(priceRef.rows.map(p => p.src))].slice(0, 1).map(src => ({ src, pts: priceRef.rows.filter(p => p.src === src && p.w > 0 && yAgo(p.date) >= addDaysIso(rd0, -20) && yAgo(p.date) <= addDaysIso(rd1, EXT + 20)).map(p => ({ ...p, orig: p.date, date: yAgo(p.date) })) })).filter(o => o.pts.length);
+        // Giá các năm trước (Liam 15/12): năm Y so với Y−1 và Y−2. Ưu tiên giá trứng trắng CỦA CHÍNH TRẠI (bình quân tháng theo số lượng);
+        // tháng trại chưa có giá (2025, nửa đầu 2026) thì lấy giá bình quân tháng của trại tham khảo đầu tiên (Liên Trường).
+        const ym = (y0, m0) => { const d = new Date(Date.UTC(y0, m0 - 1, 1)); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+        const refSrc0 = [...new Set(priceRef.rows.map(p => p.src))][0] || '', ownAll = (histRows || rowsAll).filter(r => r.date && r.price > 0), farmCode = FK;
+        const histMemo = new Map(), hist = k => {
+          if (histMemo.has(k)) return histMemo.get(k);
+          const own = ownAll.filter(r => r.date.slice(0, 7) === k), q = sumBy(own, r => r.qty || 0);
+          const ownV = own.length ? Math.round(q > 0 ? sumBy(own, r => (r.qty || 0) * r.price) / q : sumBy(own, r => r.price) / own.length) : 0;
+          const ref = priceRef.rows.filter(p => p.src === refSrc0 && p.w > 0 && p.date.slice(0, 7) === k), refV = ref.length ? Math.round(sumBy(ref, p => p.w) / ref.length) : 0;
+          const o = ownV && (own.length >= 5 || !refV) ? { v: ownV, src: farmCode } : refV ? { v: refV, src: refSrc0 } : null;
+          histMemo.set(k, o); return o;
+        };
+        const C_Y = ['#257de0', '#8fb8ec'];   // xanh nước biển: 1 năm trước (đậm), 2 năm trước (nhạt)
+        const prevY = [1, 2].map(kY => {
+          const a0 = addDaysIso(rd0, -45), b0 = addDaysIso(rd1, EXT + 45), pts = [];
+          for (let t = ym(+a0.slice(0, 4), +a0.slice(5, 7)); t <= b0.slice(0, 7); t = ym(+t.slice(0, 4), +t.slice(5, 7) + 1)) {
+            const k = ym(+t.slice(0, 4) - kY, +t.slice(5, 7)), h0 = hist(k); if (h0) pts.push({ date: t + '-15', w: h0.v, orig: k + '-15', src: h0.src });
+          }
+          return { kY, c: C_Y[kY - 1], label: kY + ' năm trước', pts };
+        }).filter(o => o.pts.length);
         const near = (pts, date) => { let b = null, bd = 17; pts.forEach(p => { const dd = Math.abs(day(p.date) - day(date)); if (dd < bd) { bd = dd; b = p; } }); return b; }, refAt = (o, date) => near(o.pts, date);   // giá gần ngày đó nhất (trong ±16 ngày – giá bình quân tháng ghi ngày 15)
-        const vals = rows.flatMap(r => [r.price, r.redPrice]).concat(refSrcs.flatMap(o => o.pts.flatMap(p => [p.w, p.r])), prevY.flatMap(o => o.pts.filter(p => p.date >= rd0 && p.date <= addDaysIso(rd1, EXT)).map(p => p.w))).filter(v => v > 0), lo = Math.min(...vals), hi = Math.max(...vals);
+        const vals = rows.flatMap(r => [r.price, r.redPrice]).concat(refSrcs.flatMap(o => o.pts.flatMap(p => [p.w, p.r])), prevY.flatMap(o => o.pts.filter(p => p.date >= addDaysIso(rd0, -20) && p.date <= addDaysIso(rd1, EXT + 20)).map(p => p.w))).filter(v => v > 0), lo = Math.min(...vals), hi = Math.max(...vals);
         const rough = Math.max(hi - lo, 100) * 1.3 / 4, step = [50, 100, 200, 250, 500, 1000].find(v => v >= rough) || 1000;
         const min = Math.max(0, Math.floor((lo - (hi - lo) * .15) / step) * step), max = Math.ceil((hi + (hi - lo) * .15) / step) * step || step;
         const y = v => T + ph - ph * (v - min) / (max - min);
@@ -2557,15 +2580,16 @@
         refSrcs.forEach(o => [['w', o.cW], ['r', o.cR]].forEach(([k, col]) => { const l = o.pts.filter(p => p[k] > 0); if (!l.length) return;
           if (l.length > 1) g += `<path d="${l.map((p, i) => `${i ? 'L' : 'M'}${xd(p.date).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="6 4" stroke-linejoin="round"/>`;
           g += l.map(p => `<circle cx="${xd(p.date).toFixed(1)}" cy="${y(p[k]).toFixed(1)}" r="3.2" fill="${col}" stroke="#fff" stroke-width="1.5"/>`).join(''); }));
-        const C_PY = '#8a8f98', clipX = v => Math.max(L, Math.min(W - R, v));
-        prevY.forEach(o => { const l = o.pts; if (l.length > 1) g += `<path d="${l.map((p, i) => `${i ? 'L' : 'M'}${clipX(xd(p.date)).toFixed(1)},${y(p.w).toFixed(1)}`).join(' ')}" fill="none" stroke="${C_PY}" stroke-width="1.8" stroke-dasharray="2 4" stroke-linecap="round"/>`; });
+        const clipX = v => v;
+        g += `<clipPath id="pcClip"><rect x="${L}" y="${T}" width="${pw}" height="${ph}"/></clipPath>`;
+        prevY.slice().reverse().forEach(o => { const l = o.pts; if (l.length > 1) g += `<path d="${l.map((p, i) => `${i ? 'L' : 'M'}${clipX(xd(p.date)).toFixed(1)},${y(p.w).toFixed(1)}`).join(' ')}" clip-path="url(#pcClip)" fill="none" stroke="${o.c}" stroke-width="1.8" stroke-dasharray="2 4" stroke-linecap="round"/>`; });
         // nhãn giá mới nhất, cao nhất, thấp nhất (trứng trắng)
         const lab = (r, key, col, dy, text) => { const xx = x(r), anc = xx < L + 24 ? 'start' : xx > W - R - 24 ? 'end' : 'middle'; return `<text x="${(anc === 'start' ? Math.max(L + 3, xx) : anc === 'end' ? Math.min(W - R - 2, xx) : xx).toFixed(1)}" y="${(y(r[key]) + dy).toFixed(1)}" text-anchor="${anc}" style="fill:${col};font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:3px">${text}</text>`; };
         const ext = (key, col) => { const l = rows.filter(r => r[key] > 0); if (l.length < 3) return ''; const mx = l.reduce((a, r) => r[key] > a[key] ? r : a), mn = l.reduce((a, r) => r[key] < a[key] ? r : a); const last = l[l.length - 1]; let o = ''; if (mx[key] !== mn[key]) { o += lab(mx, key, col, -9, numberFormat.format(mx[key])); o += lab(mn, key, col, 17, numberFormat.format(mn[key])); } if (last !== mx && last !== mn) o += lab(last, key, col, key === 'price' ? -9 : 17, numberFormat.format(last[key])); return o; };
         g += ext('price', C_W) + ext('redPrice', C_R);
         g += `<line class="pc-cross" x1="0" x2="0" y1="${T}" y2="${T + ph}" stroke="#7a6858" stroke-dasharray="3 3" visibility="hidden"/><circle class="pc-cw" r="5" fill="${C_W}" stroke="#fff" stroke-width="2" visibility="hidden"/><circle class="pc-cr" r="5" fill="${C_R}" stroke="#fff" stroke-width="2" visibility="hidden"/><rect class="pc-hit" x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
         const C_LT = '#8a8f98';
-        const legend = `<span><i style="background:${C_W}"></i>Trắng</span><span><i style="background:${C_R}"></i>Đỏ</span>${refSrcs.map(o => (o.pts.some(p => p.w) ? `<span><i class="dash" style="color:${o.cW}"></i>${escapeHtml(o.src)}</span>` : '') + (o.pts.some(p => p.r) ? `<span><i class="dash" style="color:${o.cR}"></i>${escapeHtml(o.src)} – đỏ</span>` : '')).join('')}${prevY.map(o => `<span><i class="dot" style="color:${C_LT}"></i>${escapeHtml(o.src)} năm trước</span>`).join('')}`;
+        const legend = `<span><i style="background:${C_W}"></i>Trắng</span><span><i style="background:${C_R}"></i>Đỏ</span>${refSrcs.map(o => (o.pts.some(p => p.w) ? `<span><i class="dash" style="color:${o.cW}"></i>${escapeHtml(o.src)}</span>` : '') + (o.pts.some(p => p.r) ? `<span><i class="dash" style="color:${o.cR}"></i>${escapeHtml(o.src)} – đỏ</span>` : '')).join('')}${prevY.map(o => `<span><i class="dot" style="color:${o.c}"></i>Giá ${o.label}</span>`).join('')}`;
         // Ô xem số liệu nằm PHÍA TRÊN biểu đồ (không che biểu đồ khi chạm bằng ngón tay); mặc định là ngày mới nhất
         box.innerHTML = `<div class="pc-read" aria-live="polite"></div><div class="pc-wrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Giá trứng trắng và trứng đỏ theo ngày">${g}</svg></div><div class="pc-legend">${legend}</div><p class="pc-hint">${narrow ? 'Chạm hoặc kéo ngang trên biểu đồ để xem từng ngày' : 'Di chuột trên biểu đồ để xem từng ngày'}</p>`;
         const svg = box.querySelector('svg'), read = box.querySelector('.pc-read'), cross = svg.querySelector('.pc-cross'), cw = svg.querySelector('.pc-cw'), cr = svg.querySelector('.pc-cr');
@@ -2577,19 +2601,20 @@
           [[cw, 'price'], [cr, 'redPrice']].forEach(([c, k]) => { if (best[k] > 0) { c.setAttribute('cx', xx); c.setAttribute('cy', y(best[k])); c.setAttribute('visibility', 'visible'); } else c.setAttribute('visibility', 'hidden'); });
           const isLast = best === rows[rows.length - 1];
           let h = best.fut ? '' : cell(C_W, '', 'Trắng', best.price > 0 ? nf(best.price) + ' đ' : '—', best.qty > 0 ? nf(best.qty) + ' quả' : '') + cell(C_R, '', 'Đỏ', best.redPrice > 0 ? nf(best.redPrice) + ' đ' : '—', best.red > 0 ? nf(best.red) + ' quả' : '');
-          if (best.fut) prevY.forEach(o => { const b = near(o.pts, best.date); if (b) h += cell(C_LT, 'dot', escapeHtml(o.src) + ' năm trước', nf(b.w) + ' đ', mon({ ...b, date: b.orig })); });
+          if (best.fut) prevY.forEach(o => { const b = near(o.pts, best.date); if (b) h += cell(o.c, 'dot', 'Giá ' + o.label, nf(b.w) + ' đ', 'TB tháng ' + b.orig.slice(5, 7) + '/' + b.orig.slice(0, 4) + ' · ' + escapeHtml(b.src)); });
           refSrcs.forEach(o => { const p = refAt(o, best.date); if (p && p.w) h += cell(o.cW, 'dash', escapeHtml(o.src), nf(p.w) + ' đ', mon(p) + (/ước lượng/.test(p.note || '') ? ' · ước lượng' : ''), diff(best.price, p.w)); });
-          // Giá lịch sử theo tháng (nguồn tham khảo đầu tiên, vd Liên Trường): cùng tháng các năm trước + tháng tới các năm trước (tối đa 3 năm có số liệu)
-          prevY.forEach(o => {
-            const ym = (y0, m0) => { const d = new Date(Date.UTC(y0, m0 - 1, 1)); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
-            const mAvg = k => { const l = priceRef.rows.filter(p => p.src === o.src && p.w > 0 && p.date.slice(0, 7) === k); return l.length ? Math.round(sumBy(l, p => p.w) / l.length) : 0; }, mTxt = k => k.slice(5) + '/' + k.slice(0, 4);
-            const Y0 = +best.date.slice(0, 4), M0 = +best.date.slice(5, 7), nxK = ym(Y0, M0 + 1), nY = +nxK.slice(0, 4), nM = +nxK.slice(5);
-            const same = [1, 2, 3].map(i => ym(Y0 - i, M0)).map(k => ({ k, v: mAvg(k) })).filter(q => q.v);
-            const next = [0, 1, 2, 3].map(i => ym(nY - i, nM)).map(k => ({ k, v: mAvg(k) })).filter(q => q.v).slice(0, 3);
-            const list = (qs, ref) => qs.map((q, i) => `<span class="pr-h"><span>${mTxt(q.k)}</span><b>${nf(q.v)} đ</b>${ref ? ref(q, i) : ''}</span>`).join('');
-            if (same.length) h += `<div class="pr-c pr-hist"><span class="pr-n"><i class="dot" style="color:${C_LT}"></i>Tháng ${M0} các năm trước · ${escapeHtml(o.src)}</span>${list(same, (q, i) => i ? '' : diff(best.price, q.v))}</div>`;
-            if (next.length) h += `<div class="pr-c pr-hist"><span class="pr-n"><i class="dot" style="color:${C_LT}"></i>Tháng tới (tháng ${nM}) các năm trước · ${escapeHtml(o.src)}<small class="pr-hn">↑↓ là tăng/giảm so với tháng ${nM === 1 ? 12 : nM - 1} cùng năm</small></span>${list(next, q => { const pv = mAvg(ym(+q.k.slice(0, 4), nM - 1)); return pv ? `<em class="${q.v >= pv ? 'up' : 'down'}">${q.v >= pv ? '↑' : '↓'} ${nf(Math.abs(q.v - pv))} đ</em>` : ''; })}</div>`;
-          });
+          // Giá theo tháng 2 năm trước: cùng tháng (năm Y−1, Y−2) + tháng tới (năm của tháng tới −1, −2). Giá trại mình, thiếu thì Liên Trường.
+          {
+            const mTxt = k => k.slice(5) + '/' + k.slice(0, 4), Y0 = +best.date.slice(0, 4), M0 = +best.date.slice(5, 7), nxK = ym(Y0, M0 + 1), nY = +nxK.slice(0, 4), nM = +nxK.slice(5);
+            const pick = (yy, mm) => [1, 2].map(i => ym(yy - i, mm)).map(k => ({ k, h: hist(k) })).filter(q => q.h);
+            const same = pick(Y0, M0), next = pick(nY, nM);
+            const tag = q => q.h.src !== farmCode ? `<i class="pr-src">${escapeHtml(q.h.src)}</i>` : '';
+            const list = (qs, ref) => qs.map((q, i) => `<span class="pr-h"><span>${mTxt(q.k)}</span><b>${nf(q.h.v)} đ</b>${ref ? ref(q, i) : ''}${tag(q)}</span>`).join('');
+            const ico = `<i class="dot" style="color:${C_Y[0]}"></i>`;
+            if (same.length) h += `<div class="pr-c pr-hist"><span class="pr-n">${ico}Tháng ${M0} – 2 năm trước</span>${list(same, (q, i) => i ? '' : diff(best.price, q.h.v))}</div>`;
+            if (next.length) h += `<div class="pr-c pr-hist"><span class="pr-n">${ico}Tháng tới (tháng ${nM}) – 2 năm trước<small class="pr-hn">↑↓ là tăng/giảm so với tháng ${nM === 1 ? 12 : nM - 1} cùng năm</small></span>${list(next, q => { const pv = hist(ym(+q.k.slice(0, 4), nM - 1)); return pv ? `<em class="${q.h.v >= pv.v ? 'up' : 'down'}">${q.h.v >= pv.v ? '↑' : '↓'} ${nf(Math.abs(q.h.v - pv.v))} đ</em>` : ''; })}</div>`;
+            if (same.concat(next).some(q => q.h.src !== farmCode)) h += `<p class="pr-note">Tháng trại ${escapeHtml(farmCode)} chưa có giá thì lấy giá bình quân tháng của ${escapeHtml(refSrc0)}.</p>`;
+          }
           read.innerHTML = `<div class="pr-d">${dmy(best.date)}${isLast ? ' <span>mới nhất</span>' : ''}${best.fut ? ' <span>tháng tới – tham khảo giá các năm trước</span>' : ''}${best.total ? `<small>Doanh thu ${nf(best.total)} đ</small>` : ''}</div><div class="pr-g">${h}</div>`;
         };
         const pick = ev => { const rc = svg.getBoundingClientRect(), vx = (ev.clientX - rc.left) * W / rc.width; if (EXT && vx > xLast + 6) { const dd = Math.min(d1, Math.round(d0 + (vx - L) / pw * span)); paint({ date: new Date(dd * 864e5).toISOString().slice(0, 10), fut: true }); return; } let best = rows[0], bd = 1e9; rows.forEach(r => { const dd = Math.abs(x(r) - vx); if (dd < bd) { bd = dd; best = r; } }); paint(best); };
@@ -2634,7 +2659,7 @@
         // gợi ý khoảng ngày cần đặt giá
         if (!$('pFrom').value) { $('pFrom').value = noPrice.length ? noPrice[0].date : today; $('pTo').value = today; }
         $('priceChartNote').textContent = rg ? rg.label : '90 ngày gần nhất';
-        priceChart(rg ? cur : rows.slice(-90), 0);
+        priceChart(rg ? cur : rows.slice(-90), 0, rows);
         // bảng thống kê theo đợt (đọc từ Sheet)
         const per = (fin.periods || []).filter(r => r.label || r.qty), pt = fin.periodTotal || { qty: sumBy(per, r => r.qty), amount: sumBy(per, r => r.amount) };
         $('periodCard').hidden = !per.length;
@@ -4776,6 +4801,7 @@
         curView = ok && ['report', 'sales', 'fin', 'lab'].includes(view) || (ok && (view === 'tc' || view === 'all') && isAdmin()) ? view : 'main';
         reportOn = curView === 'report';
         const cl = document.body.classList; cl.toggle('view-report', reportOn); cl.toggle('view-sales', curView === 'sales'); cl.toggle('view-fin', curView === 'fin'); cl.toggle('view-lab', curView === 'lab'); cl.toggle('view-tc', curView === 'tc'); cl.toggle('view-all', curView === 'all');
+        cl.toggle('hdr-min', curView !== 'main'); cl.remove('hdr-open'); $('hdrMore').setAttribute('aria-expanded', 'false');
         if (curView === 'main' || curView === 'report' || curView === 'lab') lastFarm = curView;
         paintNav();
         setMenu(false);
@@ -4786,6 +4812,7 @@
         if (curView === 'lab') { renderLab(); if (!lab.loaded || !srvGen || labGen !== (srvLab || srvGen)) loadLab(); window.scrollTo({ top: 0 }); }
         saveNav();
       }
+      $('hdrMore').addEventListener('click', () => { const on = document.body.classList.toggle('hdr-open'); $('hdrMore').setAttribute('aria-expanded', String(on)); });
       function setupCanvas(canvas) {
         const ctx = canvas.getContext('2d'), ratio = window.devicePixelRatio || 1, rect = canvas.getBoundingClientRect();
         if (rect.width < 20 || rect.height < 20) { canvas.width = 0; canvas.height = 0; return { ctx, width: 0, height: 0 }; }
@@ -5363,29 +5390,10 @@
       // ===== Giá tham khảo (giá trại khác, vd Liên Trường) =====
       async function loadPriceRef() {
         if (!syncReady() || !sync.role || isEntry()) return;
-        try { const d = await callScript({ action: 'priceRefList' }); priceRef = { rows: d.rows || [], at: Date.now() }; prefSrcList(); if (curView === 'sales') renderSales(); }
+        try { const d = await callScript({ action: 'priceRefList' }); priceRef = { rows: d.rows || [], at: Date.now() }; if (curView === 'sales') renderSales(); }
         catch (error) { if (isAuthError(error)) forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); }
       }
-      function prefSrcList() { const dl = $('prefSrcs'); if (dl) dl.innerHTML = [...new Set(['Liên Trường', ...priceRef.rows.map(p => p.src)])].map(v => `<option value="${escapeHtml(v)}">`).join(''); }
-      const prefNum = v => { const t = String(v || '').trim().replace(/\s|đ/gi, ''); if (!t) return 0; const n = Number(/^\d{1,3}([.,]\d{3})+$/.test(t) ? t.replace(/[.,]/g, '') : t.replace(',', '.')); return isFinite(n) && n > 0 ? Math.round(n < 100 ? n * 1000 : n) : 0; };   // 2.150 / 2,15 / 2150 → 2150
-      const prefDate = v => { const t = String(v || '').trim(); let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t); if (m) return t; m = /^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?$/.exec(t); if (!m) return ''; const y = m[3] ? (m[3].length === 2 ? '20' + m[3] : m[3]) : serverToday().slice(0, 4); return `${y}-${String(m[2]).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`; };
-      async function prefSend(rows, okText) {
-        altMsg($('prefMsg'), 'Đang lưu…');
-        try { const d = await callScript({ action: 'priceRefSet', rows }); priceRef = { rows: d.rows || [], at: Date.now() }; prefSrcList(); altMsg($('prefMsg'), okText.replace('{n}', d.saved)); renderSales(); return true; }
-        catch (error) { altMsg($('prefMsg'), String(error && error.message || error), true); return false; }
-      }
-      $('prefSave').addEventListener('click', async () => {
-        const date = $('prefDate').value || serverToday(), src = $('prefSrc').value.trim(), w = prefNum($('prefW').value), r = prefNum($('prefR').value);
-        if (!src) { altMsg($('prefMsg'), 'Nhập tên nguồn (vd Liên Trường).', true); return; }
-        if (!w && !r) { altMsg($('prefMsg'), 'Nhập ít nhất một giá.', true); return; }
-        if (await prefSend([{ date, src, w, r }], `Đã lưu giá ${src} ngày ${dmy(date)}.`)) { $('prefW').value = ''; $('prefR').value = ''; }
-      });
-      $('prefPasteSave').addEventListener('click', async () => {
-        const src = $('prefSrc').value.trim() || 'Liên Trường', bad = [];
-        const rows = $('prefPaste').value.split(/\n+/).map(l => l.trim()).filter(Boolean).map(l => { const c = l.split(/\t|;|,(?=\s)|\s{2,}|\s+(?=\d)/).map(x => x.trim()).filter(Boolean), date = prefDate(c[0]), w = prefNum(c[1]), r = prefNum(c[2]); if (!date || (!w && !r)) { bad.push(l); return null; } return { date, src, w, r }; }).filter(Boolean);
-        if (!rows.length) { altMsg($('prefMsg'), 'Không đọc được dòng nào. Mỗi dòng: ngày, giá trắng, giá đỏ.', true); return; }
-        if (await prefSend(rows, `Đã lưu {n} ngày giá ${src}.` + (bad.length ? ` Bỏ qua ${bad.length} dòng không đọc được: ${bad.slice(0, 3).join(' | ')}` : ''))) $('prefPaste').value = '';
-      });
+      // (15/12, Liam: bỏ khung "Nhập giá tham khảo" khỏi app – giá tham khảo nhập thẳng ở tab GIÁ THAM KHẢO của Google Sheet; biểu đồ vẫn đọc tab này)
       function catSet(c) {
         CAT = { farms: c.farms || [], luas: c.luas || [], all: c.all !== false };
         try { localStorage.setItem(CAT_KEY, JSON.stringify(CAT)); } catch (_) { /* bỏ qua */ }
@@ -5398,6 +5406,7 @@
       function renderFarmUi() {
         const f = farmOf(FK), l = curLua();
         $('farmTitle').textContent = f ? f.name + (l ? ' · ' + l.name + (l.end ? ' (đã kết thúc)' : ' (đang nuôi)') : '') : '';
+        $('menuFarm').textContent = f ? f.code + (l ? ' · ' + l.name : '') : '';
         const sel = $('farmSel');
         sel.innerHTML = (CAT.farms.length ? CAT.farms : [{ code: FK, name: FK }]).map(x => `<option value="${escapeHtml(x.code)}">${escapeHtml(x.code + ' · ' + x.name)}</option>`).join('');
         sel.value = FK; fillLuaSel();
@@ -5505,7 +5514,7 @@
         const cls = document.body.classList;
         cls.toggle('locked', !sync.role || !!sync.def); cls.toggle('is-def', !!sync.def); cls.toggle('is-admin', sync.role === 'admin'); cls.toggle('is-mgr', !!sync.mgr); cls.toggle('is-viewer', sync.role === 'viewer'); cls.toggle('is-entry', sync.role === 'entry'); cls.toggle('has-menu', !!sync.role && sync.role !== 'entry');
         els.storageNote.textContent = roleLabel();
-        if (curView !== 'main' && (!sync.role || isEntry() || sync.def)) { curView = 'main'; reportOn = false; ['view-report', 'view-sales', 'view-fin', 'view-lab', 'view-tc', 'view-all'].forEach(c => document.body.classList.remove(c)); paintNav(); setMenu(false); }
+        if (curView !== 'main' && (!sync.role || isEntry() || sync.def)) { curView = 'main'; reportOn = false; ['view-report', 'view-sales', 'view-fin', 'view-lab', 'view-tc', 'view-all', 'hdr-min', 'hdr-open'].forEach(c => document.body.classList.remove(c)); paintNav(); setMenu(false); }
         if (isAdmin() && $('fDate') && !$('fDate').value) $('fDate').value = serverToday();
         if (!sync.role) setMenu(true); else if (formRoleSeen !== sync.role) setMenu(false);
         setSyncOpen(!sync.role);   // chưa đăng nhập thì mở sẵn khung đăng nhập; đã đăng nhập thì thu gọn
