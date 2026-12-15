@@ -344,17 +344,35 @@
     
     .menu-wrap { margin: 4px 0 16px; }
     /* Đầu trang gọn (Liam chọn 15/12): trong các mục (trừ trang chính Trang trại) chỉ còn 1 dòng "☰ Mục · Trại · Lứa";
-       dòng này cuộn đi cùng trang (kéo xuống là ẩn, lên trên cùng là hiện lại); bấm ▾ để hiện đầu trang đầy đủ */
+       dòng này cuộn đi cùng trang (kéo xuống là ẩn, lên trên cùng là hiện lại) */
     .menu-row { display: flex; align-items: center; gap: 8px; }
-    .menu-farm, .hdr-more { display: none; }
-    body.hdr-min:not(.hdr-open) .topbar { display: none; }
-    body.hdr-min .menu-wrap { margin: 0 0 12px; }
-    body.hdr-min .menu-toggle { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
-    body.hdr-min .menu-cur { flex: 0 0 auto; }
-    body.hdr-min .menu-farm { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; opacity: .7; }
-    body.hdr-min .menu-farm:not(:empty)::before { content: '· '; }
-    body.hdr-min .hdr-more { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 46px; height: 44px; border-radius: 14px; border: 1px solid var(--line); background: var(--green-100); color: var(--green-800); font-size: 1.05rem; cursor: pointer; transition: transform .15s; }
-    body.hdr-min.hdr-open .hdr-more { transform: rotate(180deg); }
+    body.hdr-min .topbar { display: none; }
+    /* Bản o (Liam 15/12): trong các mục chỉ còn nút ☰ nhỏ nằm cạnh thanh mục con, bấm vào mới hiện menu */
+    .app { position: relative; }
+    body.hdr-min .menu-wrap { position: absolute; left: 0; top: 0; margin: 0; z-index: 5; }
+    body.hdr-min .menu-toggle { width: 50px; height: 50px; padding: 0; justify-content: center; }
+    body.hdr-min .app { padding-top: 12px; }
+    body.hdr-min .menu-wrap { top: 12px; }
+    body.hdr-min .farm-tabs, body.hdr-min .tc-head { margin-left: 58px; min-height: 50px; box-sizing: border-box; }
+    body.hdr-min .farm-tabs { width: fit-content; max-width: calc(100% - 178px); }
+    body.hdr-min .tc-head { margin-right: 120px; }
+    /* Trại · Lứa nằm cuối hàng (Liam 15/12) */
+    .hdr-farm, body.view-all .hdr-farm { display: none !important; }
+    body.view-all .tc-head { margin-right: 0 !important; }
+    body.hdr-min:not(.view-all) .hdr-farm:not(:empty) { display: flex !important; align-items: center; justify-content: flex-end; gap: 5px; position: absolute; right: 0; top: 12px; height: 50px; max-width: 112px; color: var(--green-800); opacity: .75; font-size: .9rem; font-weight: 600; white-space: nowrap; }
+    body.hdr-min .hdr-farm b { font-weight: 800; }
+    body.hdr-min .hdr-farm span { overflow: hidden; text-overflow: ellipsis; }
+    body.hdr-min .hdr-farm span::before { content: '· '; }
+    @media (max-width: 620px) {
+      body.hdr-min .farm-tabs { width: auto; max-width: none; margin-right: 56px; }
+      body.hdr-min .tc-head { margin-right: 56px; }
+      body.hdr-min .hdr-farm:not(:empty) { flex-direction: column; align-items: flex-end; justify-content: center; gap: 0; max-width: 50px; font-size: .78rem; line-height: 1.25; }
+      body.hdr-min .hdr-farm span { max-width: 50px; }
+      body.hdr-min .hdr-farm span::before { content: none; }
+    }
+    body.hdr-min .tc-head { align-items: center; }
+    body.hdr-min .menu-toggle .menu-cur { display: none; }
+    body.hdr-min .menu-toggle .menu-ico { font-size: 1.3rem; }
     .menu-toggle { display: inline-flex; align-items: center; gap: 10px; border: 0; background: #e8f1ea; color: var(--green-800); font-weight: 800; font-size: .95rem; padding: 10px 16px; border-radius: 14px; max-width: 100%; }
     .menu-toggle .menu-ico { font-size: 1.15rem; line-height: 1; }
     .menu-toggle .menu-chev { transition: transform .15s; font-size: 1.2rem; line-height: 1; }
@@ -1081,9 +1099,10 @@
       <div class="storage-note" id="storageNote">Chưa đăng nhập</div>
     </header>
 
+    <div class="hdr-farm" id="hdrFarm" aria-label="Trại và lứa đang xem"></div>
     <div class="menu-wrap" id="menuWrap">
     <div class="menu-row">
-    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="viewTabs" aria-label="Mở menu chuyển mục"><span class="menu-ico" aria-hidden="true">☰</span><span class="menu-cur" id="menuCurrent">Trang trại</span><span class="menu-farm" id="menuFarm"></span></button><button type="button" class="hdr-more" id="hdrMore" aria-expanded="false" aria-label="Hiện / ẩn đầu trang">▾</button>
+    <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="viewTabs" aria-label="Mở menu chuyển mục"><span class="menu-ico" aria-hidden="true">☰</span><span class="menu-cur" id="menuCurrent">Trang trại</span></button>
     </div>
     <nav class="view-tabs" id="viewTabs" aria-label="Menu">
       <div class="menu-head"><span class="menu-brand"><span class="menu-logo" aria-hidden="true"><img alt="" data-logo></span><span class="menu-name">Trang trại V2<small>Menu</small></span></span><button type="button" class="menu-close" id="menuClose" aria-label="Đóng menu">✕</button></div>
@@ -1123,7 +1142,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-n<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-o<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -4801,7 +4820,7 @@
         curView = ok && ['report', 'sales', 'fin', 'lab'].includes(view) || (ok && (view === 'tc' || view === 'all') && isAdmin()) ? view : 'main';
         reportOn = curView === 'report';
         const cl = document.body.classList; cl.toggle('view-report', reportOn); cl.toggle('view-sales', curView === 'sales'); cl.toggle('view-fin', curView === 'fin'); cl.toggle('view-lab', curView === 'lab'); cl.toggle('view-tc', curView === 'tc'); cl.toggle('view-all', curView === 'all');
-        cl.toggle('hdr-min', curView !== 'main'); cl.remove('hdr-open'); $('hdrMore').setAttribute('aria-expanded', 'false');
+        cl.toggle('hdr-min', curView !== 'main');
         if (curView === 'main' || curView === 'report' || curView === 'lab') lastFarm = curView;
         paintNav();
         setMenu(false);
@@ -4812,7 +4831,6 @@
         if (curView === 'lab') { renderLab(); if (!lab.loaded || !srvGen || labGen !== (srvLab || srvGen)) loadLab(); window.scrollTo({ top: 0 }); }
         saveNav();
       }
-      $('hdrMore').addEventListener('click', () => { const on = document.body.classList.toggle('hdr-open'); $('hdrMore').setAttribute('aria-expanded', String(on)); });
       function setupCanvas(canvas) {
         const ctx = canvas.getContext('2d'), ratio = window.devicePixelRatio || 1, rect = canvas.getBoundingClientRect();
         if (rect.width < 20 || rect.height < 20) { canvas.width = 0; canvas.height = 0; return { ctx, width: 0, height: 0 }; }
@@ -5406,7 +5424,7 @@
       function renderFarmUi() {
         const f = farmOf(FK), l = curLua();
         $('farmTitle').textContent = f ? f.name + (l ? ' · ' + l.name + (l.end ? ' (đã kết thúc)' : ' (đang nuôi)') : '') : '';
-        $('menuFarm').textContent = f ? f.code + (l ? ' · ' + l.name : '') : '';
+        $('hdrFarm').innerHTML = f ? '<b>' + escapeHtml(f.code) + '</b>' + (l ? '<span>' + escapeHtml(l.name) + '</span>' : '') : '';
         const sel = $('farmSel');
         sel.innerHTML = (CAT.farms.length ? CAT.farms : [{ code: FK, name: FK }]).map(x => `<option value="${escapeHtml(x.code)}">${escapeHtml(x.code + ' · ' + x.name)}</option>`).join('');
         sel.value = FK; fillLuaSel();
@@ -5514,7 +5532,7 @@
         const cls = document.body.classList;
         cls.toggle('locked', !sync.role || !!sync.def); cls.toggle('is-def', !!sync.def); cls.toggle('is-admin', sync.role === 'admin'); cls.toggle('is-mgr', !!sync.mgr); cls.toggle('is-viewer', sync.role === 'viewer'); cls.toggle('is-entry', sync.role === 'entry'); cls.toggle('has-menu', !!sync.role && sync.role !== 'entry');
         els.storageNote.textContent = roleLabel();
-        if (curView !== 'main' && (!sync.role || isEntry() || sync.def)) { curView = 'main'; reportOn = false; ['view-report', 'view-sales', 'view-fin', 'view-lab', 'view-tc', 'view-all', 'hdr-min', 'hdr-open'].forEach(c => document.body.classList.remove(c)); paintNav(); setMenu(false); }
+        if (curView !== 'main' && (!sync.role || isEntry() || sync.def)) { curView = 'main'; reportOn = false; ['view-report', 'view-sales', 'view-fin', 'view-lab', 'view-tc', 'view-all', 'hdr-min'].forEach(c => document.body.classList.remove(c)); paintNav(); setMenu(false); }
         if (isAdmin() && $('fDate') && !$('fDate').value) $('fDate').value = serverToday();
         if (!sync.role) setMenu(true); else if (formRoleSeen !== sync.role) setMenu(false);
         setSyncOpen(!sync.role);   // chưa đăng nhập thì mở sẵn khung đăng nhập; đã đăng nhập thì thu gọn
