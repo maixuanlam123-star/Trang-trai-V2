@@ -105,6 +105,15 @@
     }
     input:hover, textarea:hover { border-color: #9bb9a0; }
     input[type="number"] { text-align: right; }
+    /* bản x: bỏ mũi tên tăng/giảm ở ô số; nhãn dài xuống dòng thì ô vẫn thẳng hàng; popup nhập: ngày 1 hàng, 4 ô số 1 hàng */
+    input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+    input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    #entryForm .fields > label { display: flex; flex-direction: column; justify-content: flex-end; }
+    .pop-sheet #priceForm { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pop-sheet #priceForm #pSave { grid-column: 1 / -1; justify-self: start; min-width: 160px; }
+    @media (min-width: 700px) { .pop-sheet.wide { width: min(1180px, calc(100vw - 48px)); } }
+    .pop-sheet.wide #periodCard .table-wrap { overflow: visible; } .pop-sheet.wide #periodCard td:first-child, .pop-sheet.wide #periodCard td.per-range { white-space: nowrap; }
+    @media (min-width: 700px) { .pop-sheet.wide #periodCard thead th { position: sticky; top: -10px; z-index: 1; background: #f8ead2; } }
+    @media (min-width: 621px) { .pop-sheet .fields { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pop-sheet .fields > label:first-child { grid-column: 1 / -1; } .pop-sheet .fields > label:first-child .date-wrap { max-width: calc(50% - 6px); } }
     textarea { min-height: 43px; resize: vertical; }
     .note-field { margin-top: 12px; }
     #whiteEggs { background: #fff6cc; border-color: #e6cf6b; }
@@ -414,27 +423,40 @@
     .pop-sheet #periodFold[hidden], .pop-sheet #priceFold[hidden] { display: block !important; }
     body.nav-row .sales-day .table-wrap, body.nav-row #salesPager { display: none !important; }
     body.nav-row .sales-day { background: transparent; border: 0; box-shadow: none; padding: 0; }
-    body.nav-row .sales-day .card-head { padding: 0 2px; margin-bottom: 0; }
+    body.nav-row .sales-day .card-head { display: none; }
     body.nav-row .sales-list { display: block; }
     body.nav-row .sales-more:not([hidden]) { display: block; margin: 14px auto 0; }
     .sl-month { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; padding: 14px 2px 6px; font-weight: 800; font-size: 1rem; }
     .sl-month span { font-weight: 700; color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
-    .sl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; }
-    .sl-day { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; font: inherit; color: inherit; cursor: pointer; }
-    .sl-day:active { background: #fbf6ee; }
-    .sl-day.nop { border-color: #efc2bd; }
+    /* bản x: gọn, ít màu – điện thoại: thẻ trắng 2 dòng; máy tính: bảng 1 dòng mỗi ngày */
+    .sl-grid { display: grid; gap: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .sl-hd { display: none; }
+    .sl-day { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 10px 12px; font: inherit; color: inherit; cursor: pointer; background: #fffdf9; }
+    .sl-grid .sl-day:nth-of-type(odd) { background: #fbefdc; }
+    .sl-grid .sl-day:last-child { border-bottom: 0; }
+    .sl-day:hover, .sl-day:active { filter: brightness(.97); }
     .sl-l1 { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 2px 8px; }
     .sl-l1 b { font-size: 1rem; } .sl-l1 small { color: var(--muted); font-weight: 600; margin-left: 5px; font-size: .82rem; }
     .sl-t { font-weight: 800; font-variant-numeric: tabular-nums; } .sl-t.no { color: #c8372d; font-size: .88rem; }
-    .sl-l2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
-    .sl-l2 span { flex: 1 1 auto; white-space: nowrap; border-radius: 8px; padding: 4px 8px; font-size: .86rem; font-variant-numeric: tabular-nums; }
-    .sl-w { background: #fff7d6; } .sl-r { background: #fdeceb; }
+    .sl-l2 { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 4px; color: var(--muted); font-size: .88rem; font-variant-numeric: tabular-nums; }
+    .sl-l2 span { white-space: nowrap; } .sl-l2 b { color: var(--ink); font-weight: 700; }
+    .sl-l2 i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+    .sl-w i { background: #d9a800; } .sl-r i { background: #c8372d; }
+    @media (min-width: 700px) {
+      .sl-hd, .sl-day { display: grid; grid-template-columns: minmax(100px, .8fr) 1.3fr 1.1fr minmax(150px, 1fr); align-items: baseline; column-gap: 16px; padding: 12px 16px; }
+      .sl-hd { font-size: .78rem; font-weight: 700; color: var(--muted); background: #fbf3e6; border-bottom: 1px solid var(--line); padding-top: 9px; padding-bottom: 9px; }
+      .sl-hd span:last-child { text-align: right; }
+      .sl-l1, .sl-l2 { display: contents; }
+      .sl-l1 > span:first-child { grid-column: 1; grid-row: 1; } .sl-w { grid-column: 2; grid-row: 1; } .sl-r { grid-column: 3; grid-row: 1; }
+      .sl-t { grid-column: 4; grid-row: 1; text-align: right; }
+      .sl-l2 span { font-size: .92rem; color: var(--muted); }
+    }
     .sd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
     .sd-grid > div { border-radius: 12px; padding: 10px 12px; background: #f6f1ea; }
     .sd-grid s { display: block; text-decoration: none; font-size: .78rem; color: var(--muted); font-weight: 700; }
     .sd-grid b { display: block; font-size: 1.05rem; font-variant-numeric: tabular-nums; } .sd-grid small { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
     .sd-tot { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: #f8ead2; font-weight: 700; } .sd-tot b { font-size: 1.15rem; }
-    @media (min-width: 700px) { .farm-sheet { top: 50%; bottom: auto; left: 50%; right: auto; transform: translate(-50%, -50%); width: min(600px, calc(100vw - 48px)); max-height: calc(100vh - 64px); margin: 0; border-radius: 18px; padding: 10px 20px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.3); } .farm-sheet .grab { display: none; } #farmSheet { width: min(460px, calc(100vw - 48px)); } }
+    @media (min-width: 700px) { .farm-sheet { top: 50%; bottom: auto; left: 50%; right: auto; transform: translate(-50%, -50%); width: min(620px, calc(100vw - 48px)); max-width: none; max-height: calc(100vh - 64px); margin: 0; border-radius: 18px; padding: 10px 20px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.3); } .farm-sheet .grab { display: none; } #farmSheet { width: min(460px, calc(100vw - 48px)); } }
     .farm-sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--line); margin: 2px auto 10px; }
     .farm-sheet .menu-sec { margin: 0; }
     @media (min-width: 621px) { body.nav-row .nav-slot .farm-tabs { width: fit-content; } body.nav-row .nav-slot .farm-tabs > button { flex: 0 0 auto; padding: 0 18px; } }
@@ -1220,7 +1242,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-w<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-x<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2818,9 +2840,9 @@
         const shownG = groups.slice(0, Math.max(1, salesMonths));
         const card = r => { const has = r.qty > 0 || r.red > 0, wd = WD7[new Date(r.date + 'T00:00:00Z').getUTCDay()];
           const t = !has ? '<span class="sl-t no">Chưa có số lượng</span>' : r.noPrice ? '<span class="sl-t no">Chưa có giá</span>' : `<span class="sl-t">${nf(r.total)} đ</span>`;
-          const l2 = has || r.price || r.redPrice ? `<div class="sl-l2"><span class="sl-w">Trắng <b>${nf(r.qty)}</b> × ${r.price ? nf(r.price) : '—'}</span><span class="sl-r">Đỏ <b>${nf(r.red)}</b> × ${r.redPrice ? nf(r.redPrice) : '—'}</span></div>` : '';
+          const l2 = has || r.price || r.redPrice ? `<div class="sl-l2"><span class="sl-w"><i></i>Trắng <b>${nf(r.qty)}</b> × ${r.price ? nf(r.price) : '—'}</span><span class="sl-r"><i></i>Đỏ <b>${nf(r.red)}</b> × ${r.redPrice ? nf(r.redPrice) : '—'}</span></div>` : '';
           return `<button type="button" class="sl-day${r.noPrice || !has ? ' nop' : ''}" data-sd="${r.date}"><div class="sl-l1"><span><b>${r.date.slice(8)}/${r.date.slice(5, 7)}</b><small>${wd}</small></span>${t}</div>${l2}</button>`; };
-        $('salesList').innerHTML = shownG.map(g => `<div class="sl-month">Tháng ${+g.m.slice(5)}/${g.m.slice(0, 4)}<span>${nf(sumBy(g.items, r => r.total))} đ · ${g.items.length} ngày</span></div><div class="sl-grid">${g.items.map(card).join('')}</div>`).join('') || '<p class="alt-note">Chưa có số liệu xuất hàng.</p>';
+        $('salesList').innerHTML = shownG.map(g => `<div class="sl-month">Tháng ${+g.m.slice(5)}/${g.m.slice(0, 4)}<span>${nf(sumBy(g.items, r => r.total))} đ · ${g.items.length} ngày</span></div><div class="sl-grid"><div class="sl-hd" aria-hidden="true"><span>Ngày</span><span>Trứng trắng × giá</span><span>Trứng đỏ × giá</span><span>Thành tiền</span></div>${g.items.map(card).join('')}</div>`).join('') || '<p class="alt-note">Chưa có số liệu xuất hàng.</p>';
         $('salesMore').hidden = groups.length <= shownG.length;
         try { hdSync(); } catch (e) { /* chưa khởi tạo xong */ }
       }
@@ -4927,6 +4949,7 @@
         popClose();
         const POP = { input: () => $('entryForm').closest('.entry-layout'), alert: () => $('alertZone'), price: () => $('priceCard'), batch: () => $('periodCard') };
         const TITLE = { alert: 'Cảnh báo', price: 'Đặt đơn giá cho nhiều ngày', batch: 'Xuất hàng theo đợt' };
+        $('popSheet').classList.toggle('wide', kind === 'batch');
         if (kind === 'day') { $('popBody').innerHTML = salesDayHtml(arg); $('popTitle').textContent = 'Ngày ' + dmy(arg) + ' (' + WD7[new Date(arg + 'T00:00:00Z').getUTCDay()] + ')'; }
         else {
           const el = POP[kind] && POP[kind](); if (!el) return;
