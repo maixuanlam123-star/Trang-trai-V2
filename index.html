@@ -955,16 +955,22 @@
       .history-card table, .history-card tbody { display: block; width: 100%; min-width: 0 !important; }
       .history-card tbody { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
       .history-card thead { display: none; }
-      .history-card tbody tr { display: grid; grid-template-columns: auto auto minmax(0, 1fr); grid-template-areas: "d d p" "w r c"; gap: 2px 10px; align-items: baseline; padding: 9px 12px 9px 16px; border-bottom: 1px solid var(--line); background: var(--z1); box-shadow: var(--zbar); cursor: pointer; }
+      .history-card tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; padding: 9px 12px 9px 16px; border-bottom: 1px solid var(--line); background: var(--z1); box-shadow: var(--zbar); cursor: pointer; }
+      .history-card tbody tr::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
       .history-card tbody tr:nth-child(even) { background: var(--z2); } .history-card tbody tr:last-child { border-bottom: 0; }
-      .history-card tbody td { display: none; border: 0 !important; padding: 0 !important; text-align: left; white-space: nowrap; background: none !important; font-variant-numeric: tabular-nums; }
-      .history-card td.h-date { display: block; grid-area: d; font-weight: 800; font-size: 1rem; } .history-card td.h-date .h-yr { display: none; }
-      .history-card td.h-rate { display: block; grid-area: p; text-align: right; font-weight: 800; font-size: 1rem; color: #1f7a45; } .history-card td.h-rate.h-low { color: #c0392b; }
-      .history-card td.h-w, .history-card td.h-r, .history-card td.h-s:nth-of-type(7) { display: block; font-weight: 800; font-size: .9rem; }
-      .history-card td.h-w { grid-area: w; } .history-card td.h-r { grid-area: r; } .history-card td.h-s:nth-of-type(7) { grid-area: c; }
-      .history-card td.h-w::before, .history-card td.h-r::before, .history-card td.h-s:nth-of-type(7)::before { content: attr(data-l) " "; font-weight: 500; color: var(--muted); }
-      .history-card td.h-s:nth-of-type(7)::before { content: "Chết "; }
-      .history-card td.h-w .day-odd, .history-card td.h-r .day-odd { display: none; }
+      .history-card tbody td { display: none; border: 0 !important; padding: 0 !important; text-align: left; white-space: nowrap; background: none !important; font-variant-numeric: tabular-nums; order: 4; font-weight: 800; font-size: .9rem; }
+      .history-card td.h-date { display: block; order: 1; flex: 1 1 auto; font-size: 1rem; } .history-card td.h-date .h-yr { display: none; }
+      .history-card td.h-rate { display: block; order: 2; text-align: right; font-size: 1rem; color: #1f7a45; } .history-card td.h-rate.h-low { color: #c0392b; }
+      .history-card td.h-w, .history-card td.h-r { display: block; }
+      .history-card td.h-w::before, .history-card td.h-r::before, .history-card td.h-s::before { content: attr(data-l) " "; font-weight: 500; font-size: .84em; color: var(--muted); }
+      .history-card td.h-w .day-odd, .history-card td.h-r .day-odd { display: inline; margin-left: 4px; font-size: .74rem; font-weight: 500; color: var(--muted); }
+      .history-card td.h-bad { color: #c0392b; }
+      @media (min-width: 600px) {
+        .history-card td.h-date .h-yr { display: inline; }
+        .history-card td.h-age { display: block; order: 1; flex: 1 1 auto; font-weight: 500; color: var(--muted); font-size: .86rem; } .history-card td.h-date { flex: 0 0 auto; }
+        .history-card tbody tr::before { content: ""; order: 5; flex-basis: 100%; height: 0; }
+        .history-card td.h-s { display: block; order: 6; font-size: .84rem; font-weight: 700; }
+      }
       .history-card td.empty-row { grid-column: 1 / -1; }
     }
     /* Lịch sử nhập liệu: số trứng căn phải thẳng cột với tiêu đề, số dây xuống dòng ngay dưới (nhỏ, căn phải) – thẳng hàng cả trên điện thoại */
@@ -1279,7 +1285,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z7<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z8<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
