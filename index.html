@@ -1161,7 +1161,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-q<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-r<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -4839,7 +4839,7 @@
         curView = ok && ['report', 'sales', 'fin', 'lab'].includes(view) || (ok && (view === 'tc' || view === 'all') && isAdmin()) ? view : 'main';
         reportOn = curView === 'report';
         const cl = document.body.classList; cl.toggle('view-report', reportOn); cl.toggle('view-sales', curView === 'sales'); cl.toggle('view-fin', curView === 'fin'); cl.toggle('view-lab', curView === 'lab'); cl.toggle('view-tc', curView === 'tc'); cl.toggle('view-all', curView === 'all');
-        cl.toggle('hdr-min', curView !== 'main'); cl.toggle('nav-row', !!sync.role && !sync.def && !isEntry());
+        { const nr = !!sync.role && !sync.def && !isEntry(); cl.toggle('hdr-min', nr); cl.toggle('nav-row', nr); }   // bản r: mọi trang (kể cả trang chính) cùng 1 hàng, ẩn logo + tên
         if (curView === 'main' || curView === 'report' || curView === 'lab') lastFarm = curView;
         paintNav();
         setMenu(false);
@@ -5550,7 +5550,7 @@
       function applyRole() {
         const cls = document.body.classList;
         cls.toggle('locked', !sync.role || !!sync.def); cls.toggle('is-def', !!sync.def); cls.toggle('is-admin', sync.role === 'admin'); cls.toggle('is-mgr', !!sync.mgr); cls.toggle('is-viewer', sync.role === 'viewer'); cls.toggle('is-entry', sync.role === 'entry'); cls.toggle('has-menu', !!sync.role && sync.role !== 'entry');
-        cls.toggle('nav-row', !!sync.role && !sync.def && !isEntry());
+        { const nr = !!sync.role && !sync.def && !isEntry(); cls.toggle('nav-row', nr); cls.toggle('hdr-min', nr); }
         els.storageNote.textContent = roleLabel();
         if (curView !== 'main' && (!sync.role || isEntry() || sync.def)) { curView = 'main'; reportOn = false; ['view-report', 'view-sales', 'view-fin', 'view-lab', 'view-tc', 'view-all', 'hdr-min', 'nav-row'].forEach(c => document.body.classList.remove(c)); paintNav(); setMenu(false); }
         if (isAdmin() && $('fDate') && !$('fDate').value) $('fDate').value = serverToday();
