@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '15/12/2026-e';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '15/12/2026-f';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -335,6 +335,7 @@ function writeEntryRow_(sheet, row, r, by) {
 function reject_(message) { return out_({ ok: false, error: 'Không được lưu: ' + message }); }
 
 function out_(obj) {
+  if (obj && typeof obj === 'object' && obj.farm === undefined && FARM_) obj.farm = FARM_;   // trả mã trại thực tế đã dùng – app đối chiếu với trại đã gửi
   lastOut_ = obj;
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -850,6 +851,10 @@ function finWrite_(ss, who, action, body) {
     if (!isDate_(date)) return reject_('ngày không hợp lệ.');
     if (!text) return reject_('chưa có nội dung.');
     if (!isFinite(amount) || amount <= 0 || amount > 1e12) return reject_('số tiền không hợp lệ.');
+    // Kiểm tra HẾT trước khi ghi (không ghi một phần rồi mới báo lỗi). Cột E (lứa): '' = tự theo ngày, CHUNG, hoặc mã lứa CỦA TRẠI NÀY.
+    const setLua = kind === 'chi' && (body.lua !== undefined || action === 'finAdd');
+    const lua = setLua ? cleanText_(body.lua, 20).toUpperCase() : '';
+    if (setLua && lua && lua !== 'CHUNG' && !catRead_().luas.some(function (x) { return x.code === lua && x.farm === FARM_; })) return reject_('lứa "' + lua + '" không có trong danh mục của trại ' + FARM_ + '.');
     let row;
     if (action === 'finAdd') {
       row = lastRowOf_(sheet, kind === 'chi' ? [1, 2, 3] : [6, 7, 8]) + 1;
@@ -866,15 +871,13 @@ function finWrite_(ss, who, action, body) {
       } catch (e) { /* không chép được định dạng thì dùng định dạng mặc định bên dưới */ }
     }
     // ghi cả dòng bằng 2 lệnh (giá trị + định dạng) thay vì 5–6 lệnh riêng lẻ: nhanh hơn rõ rệt
-    const w = kind === 'chi' ? 4 : 3, rng = sheet.getRange(row, cols.date, 1, w);
-    rng.setValues([kind === 'chi' ? [dateCell_(date, ss), lit_(text), Math.round(amount), lit_(cat)] : [dateCell_(date, ss), lit_(text), Math.round(amount)]]);
-    rng.setNumberFormats([kind === 'chi' ? ['dd/MM/yyyy', 'General', '#,##0', 'General'] : ['dd/MM/yyyy', 'General', '#,##0']]);
-    if (kind === 'chi' && (body.lua !== undefined || action === 'finAdd')) {   // V2: cột E = lứa của khoản chi ('' = tự theo ngày, CHUNG = không thuộc lứa nào)
-      const lua = cleanText_(body.lua, 20).toUpperCase();
-      if (lua && !/^[A-Z0-9_-]{1,20}$/.test(lua)) return reject_('lứa không hợp lệ.');
-      if (!String(sheet.getRange(2, 5).getValue() || '').trim()) sheet.getRange(2, 5).setValue('Lứa');
-      sheet.getRange(row, 5).setValue(lua);
-    }
+    // ghi cả dòng (A–E với khoản chi có lứa) bằng MỘT lệnh setValues + định dạng
+    const w = kind === 'chi' ? (setLua ? 5 : 4) : 3, rng = sheet.getRange(row, cols.date, 1, w);
+    const vals = kind === 'chi' ? [dateCell_(date, ss), lit_(text), Math.round(amount), lit_(cat)] : [dateCell_(date, ss), lit_(text), Math.round(amount)];
+    if (w === 5) vals.push(lua);
+    if (setLua && !String(sheet.getRange(2, 5).getValue() || '').trim()) sheet.getRange(2, 5).setValue('Lứa');
+    rng.setValues([vals]);
+    rng.setNumberFormats([kind === 'chi' ? ['dd/MM/yyyy', 'General', '#,##0', 'General'].concat(w === 5 ? ['@'] : []) : ['dd/MM/yyyy', 'General', '#,##0']]);
     return out_({ ok: true, row: row });
   }
 
@@ -897,13 +900,14 @@ function finWrite_(ss, who, action, body) {
 function finRowMoved_(sheet, row, cols, old, ss) {
   const reload = 'App đang dùng bản cũ hoặc thiếu thông tin dòng cần sửa. Hãy tải lại app rồi mở lại khoản cần sửa.';
   if (!old || typeof old !== 'object' || old.text === undefined || old.amount === undefined || old.date === undefined || (cols.cat && old.cat === undefined)) return reload;
-  const w = cols.cat ? 4 : 3, v = sheet.getRange(row, cols.date, 1, w).getValues()[0], tz = ss.getSpreadsheetTimeZone();
+  const w = cols.cat ? 5 : 3, v = sheet.getRange(row, cols.date, 1, w).getValues()[0], tz = ss.getSpreadsheetTimeZone();
   const norm = function (t) { return String(t == null ? '' : t).replace(/\s+/g, ' ').trim().toLowerCase(); };
   const sameDate = (dateKeyAny_(v[0], tz) || '') === String(old.date || '') || (!old.date && !dateKeyAny_(v[0], tz));
   const sameText = norm(v[1]) === norm(old.text);
   const sameAmt = Math.round(Number(v[2]) || 0) === Math.round(Number(old.amount) || 0);
   const sameCat = !cols.cat || norm(v[3]) === norm(old.cat);
-  return sameDate && sameText && sameAmt && sameCat ? '' : 'dòng này trong Sheet đã thay đổi (có thể do chèn/sắp xếp dòng hoặc người khác vừa sửa). App đã tải lại số liệu, hãy mở lại khoản cần sửa.';
+  const sameLua = !cols.cat || old.lua === undefined || norm(v[4]) === norm(old.lua);   // V2: so cả cột E (lứa) – người khác vừa đổi lứa thì không ghi đè
+  return sameDate && sameText && sameAmt && sameCat && sameLua ? '' : 'dòng này trong Sheet đã thay đổi (có thể do chèn/sắp xếp dòng hoặc người khác vừa sửa). App đã tải lại số liệu, hãy mở lại khoản cần sửa.';
 }
 
 // Kiểm tra máy chủ (Menu → Đăng nhập → "Kiểm tra máy chủ", chỉ quản trị): đo từng bước để biết chỗ nào chậm
@@ -1084,8 +1088,19 @@ function handle_(token, body) {
   if (!who) { failAdd_(body); if (body && body.action === 'login') logAccess_(null, 'Đăng nhập sai mã', body, 300); return out_({ ok: false, error: 'Sai mã bảo mật' }); }
 
   const action = body.action || 'sync';
-  farmSet_(farmPick_(who, body.farm));
   WHO_ = who;
+  // Thao tác GHI vào sổ của một trại: mã trại phải có thật trong danh mục và được phép – KHÔNG tự đổi sang trại khác (tránh ghi nhầm trại).
+  // Chỉ thao tác đọc (đăng nhập, tải số liệu) mới được tự chọn trại thay thế.
+  const farmWrite = action === 'sync' || action === 'approve' || action === 'rejectSub' || action === 'setConfig' || (Object.prototype.hasOwnProperty.call(FIN_ACTIONS, action) && FIN_ACTIONS[action] === 1);
+  if (farmWrite) {
+    const want = String(body.farm || '').toUpperCase(), cat0 = catRead_();
+    if (cat0.farms.length) {
+      if (!want) return out_({ ok: false, error: 'Thiếu mã trại – không ghi. Hãy tải lại app rồi thử lại.', farmBad: 1 });
+      if (!cat0.farms.some(function (x) { return x.code === want; })) return out_({ ok: false, error: 'Trại ' + want + ' không có trong danh mục – không ghi.', farmBad: 1 });
+      if (!farmOk_(who, want)) return out_({ ok: false, error: 'Tài khoản không được ghi vào trại ' + want + ' – không ghi.', farmBad: 1 });
+    } else if (want && want !== 'QN1') return out_({ ok: false, error: 'Chưa khởi tạo danh mục trại – không ghi vào ' + want + '.', farmBad: 1 });
+    farmSet_(want || 'QN1');
+  } else farmSet_(farmPick_(who, body.farm));
   if (!farmOk_(who, FARM_)) return out_({ ok: false, error: 'Tài khoản này chưa được giao trại nào có trong danh mục. Hỏi quản trị viên.' });
   if (who.def && !DEF_ALLOWED[action]) return out_({ ok: false, error: 'Tài khoản đang dùng mật khẩu tạm (mặc định). Hãy đổi mật khẩu trước khi dùng app (Menu → Đăng nhập → Đổi mật khẩu).', mustChange: true });
   if (action === 'usersList' || action === 'userSave' || action === 'userDel' || action === 'passChange') {
@@ -1111,6 +1126,14 @@ function handle_(token, body) {
     if (who.role !== 'admin') return out_({ ok: false, error: 'Chỉ quản trị / quản lý mới sửa được danh mục Trại / Lứa.' });
     const lk = LockService.getScriptLock(); try { lk.waitLock(20000); } catch (e) { return out_({ ok: false, error: 'Hệ thống đang bận, hãy thử lại.' }); }
     try { return catSave_(body); } catch (e) { return out_({ ok: false, error: String(e && e.message || e) }); } finally { lk.releaseLock(); }
+  }
+  if (action === 'luaRowsFix') {   // Kiểm toán 09: tạo bù dòng ngày của một lứa (an toàn chạy nhiều lần: chỉ thêm ngày còn thiếu ở cuối)
+    if (who.role !== 'admin') return out_({ ok: false, error: 'Chỉ quản trị / quản lý mới làm được.' });
+    const code = String(body.code || '').toUpperCase(), l = catRead_().luas.filter(function (x) { return x.code === code; })[0];
+    if (!l || !farmOk_(who, l.farm)) return out_({ ok: false, error: 'Không thấy lứa ' + code + '.' });
+    const lk = LockService.getScriptLock(); try { lk.waitLock(20000); } catch (e) { return out_({ ok: false, error: 'Hệ thống đang bận, hãy thử lại.' }); }
+    try { const ss = SpreadsheetApp.getActiveSpreadsheet(), rows = luaRows_(ss, code, false), cull = body.cull ? cullThu_(ss, code) : null; return out_({ ok: true, rows: rows, cull: cull }); }
+    catch (e) { return out_({ ok: false, error: String(e && e.message || e) }); } finally { lk.releaseLock(); }
   }
   if (action === 'luaStats') return out_({ ok: true, luas: luaStats_(who) });
   if (action === 'priceRefList') { if (who.role === 'entry') return out_({ ok: false, error: 'Tài khoản nhập liệu không được xem trang này' }); return out_({ ok: true, rows: priceRefRead_() }); }
@@ -1422,13 +1445,33 @@ function catSave_(body) {
     const l = body.luaRow || {}, code = cleanText_(body.luaDel || l.code, 20).toUpperCase();
     if (!/^[A-Z0-9_-]{1,20}$/.test(code)) return out_({ ok: false, error: 'Mã lứa chỉ gồm chữ không dấu / số / gạch ngang (vd QN1-L2).' });
     const sh = catSheet_(ss, SHEET_LUA, LUA_HEAD), row = findRow(sh, code);
-    if (body.luaDel) { if (row) sh.deleteRow(row); }
+    if (body.luaDel) {
+      // Kiểm toán 05: lứa đã có khoản chi gán tay hoặc số liệu ngày thì KHÔNG xoá (tránh khoản chi mồ côi) – sửa ngày kết thúc thay vì xoá
+      const x = catRead_().luas.filter(function (q) { return q.code === code; })[0];
+      if (x) {
+        const used = luaUse_(ss, x);
+        if (used.chi || used.days) return out_({ ok: false, error: 'Không xoá được ' + (x.name || code) + ': đã có ' + [used.chi ? used.chi + ' khoản chi gán lứa này' : '', used.days ? used.days + ' ngày có số liệu' : ''].filter(String).join(' và ') + '. Hãy sửa ngày kết thúc lứa thay vì xoá.' });
+      }
+      if (row) sh.deleteRow(row);
+    }
     else {
       const farm = cleanText_(l.farm, 12).toUpperCase();
       if (!farmOk_(WHO_, farm)) return out_({ ok: false, error: 'Bạn không quản lý trại ' + farm + '.' });
       if (!catRead_().farms.some(function (x) { return x.code === farm; })) return out_({ ok: false, error: 'Chưa có trại ' + farm + '.' });
       if (!isDate_(String(l.start || ''))) return out_({ ok: false, error: 'Cần ngày nhập gà của lứa.' });
       if (l.end && (!isDate_(String(l.end)) || l.end < l.start)) return out_({ ok: false, error: 'Ngày kết thúc không hợp lệ.' });
+      // Kiểm toán 08: số không âm (số con là số nguyên), thứ tự ngày hợp lý. Ô trống = chưa khai báo (khác số 0).
+      const bad = luaCheck_(l); if (bad) return out_({ ok: false, error: bad });
+      // Kiểm toán 04: sửa ngày nhập / tuổi / số gà của lứa đã có → tính lại cột dẫn xuất (tuổi, còn lại) trong khoảng lứa
+      const old0 = catRead_().luas.filter(function (x) { return x.code === code; })[0];
+      var resetOld = null;
+      if (old0 && (old0.start !== l.start || Number(old0.age || 0) !== Number(l.age || 0) || Number(old0.birds || 0) !== Number(l.birds || 0))) {
+        resetOld = old0;
+        if (old0.start < l.start) {   // dời ngày nhập về sau: các ngày cũ phải chưa có số liệu
+          const used = luaUse_(ss, { farm: farm, start: old0.start, end: shiftKey_(l.start, -1) }, true);
+          if (used.days) return out_({ ok: false, error: 'Không dời ngày nhập về ' + l.start.split('-').reverse().join('/') + ': đã có số liệu ngày ' + used.first.split('-').reverse().join('/') + ' trước ngày đó.' });
+        }
+      }
       const others = catRead_().luas.filter(function (x) { return x.farm === farm && x.code !== code; });
       const clash = others.filter(function (x) { return l.start <= (x.end || '9999-12-31') && (l.end || '9999-12-31') >= x.start; })[0];
       if (clash) return out_({ ok: false, error: 'Trùng thời gian với ' + clash.name + ' (' + clash.code + '): mỗi trại nuôi từng lứa một.' });
@@ -1436,12 +1479,64 @@ function catSave_(body) {
       if (row) sh.getRange(row, 1, 1, vals.length).setValues([vals]); else sh.appendRow(vals);
       newLua = row ? '' : code; luaCode = code;
     }
+    var cullWant = body.cullRec === true && body.luaRow && !body.luaDel;
   } else return out_({ ok: false, error: 'Thiếu dữ liệu.' });
   SpreadsheetApp.flush();
   const c = catBuild_(ss); PropertiesService.getScriptProperties().setProperty('catalog', JSON.stringify(c)); CAT_ = c;
-  let rows = null;
-  if (luaCode) { try { rows = luaRows_(ss, luaCode, !!newLua); } catch (e) { rows = { error: String(e && e.message || e) }; } }
-  return out_({ ok: true, cat: catPublic_(), rows: rows });
+  let rows = null, cull = null;
+  if (luaCode) {
+    try { if (resetOld && resetOld.start < String(body.luaRow.start)) luaClear_(ss, resetOld.farm, resetOld.start, shiftKey_(String(body.luaRow.start), -1)); rows = luaRows_(ss, luaCode, !!newLua || !!resetOld); }
+    catch (e) { rows = { error: String(e && e.message || e) }; }
+  }
+  // Kiểm toán 10: kết thúc lứa + ghi tiền bán gà loại trong CÙNG một yêu cầu; dòng thu mang mã lứa nên lưu lại không ghi trùng
+  if (luaCode && cullWant) { try { cull = cullThu_(ss, luaCode); } catch (e) { cull = { error: String(e && e.message || e) }; } }
+  // Kiểm toán 09: tạo dòng ngày lỗi → báo rõ (incomplete) để app hiện nút "Tạo bù"
+  return out_({ ok: true, cat: catPublic_(), rows: rows, cull: cull, incomplete: !!(rows && rows.error) || !!(cull && cull.error) });
+}
+// Kiểm tra số liệu một lứa (Kiểm toán 08)
+function luaCheck_(l) {
+  const num = function (k, name, int) { const v = l[k]; if (v === '' || v === null || v === undefined) return ''; const n = Number(v); if (!isFinite(n) || n < 0) return name + ' phải là số không âm.'; if (int && Math.floor(n) !== n) return name + ' phải là số nguyên.'; return ''; };
+  const e = num('birds', 'Số gà nhập', true) || num('age', 'Tuổi khi nhập') || num('price', 'Giá mua/con') || num('cullN', 'Số gà loại bán', true) || num('cullKg', 'Số kg gà loại') || num('cullMoney', 'Tiền bán gà loại');
+  if (e) return e;
+  for (const k of ['startEnd', 'lay', 'end']) if (l[k] && !isDate_(String(l[k]))) return 'Ngày không hợp lệ (' + k + ').';
+  if (l.startEnd && l.startEnd < l.start) return 'Ngày nhập xong phải từ ngày nhập gà trở đi.';
+  if (l.lay && l.lay < l.start) return 'Ngày đẻ đầu phải từ ngày nhập gà trở đi.';
+  if (l.end && l.lay && l.end < l.lay) return 'Ngày kết thúc phải sau ngày đẻ đầu.';
+  if (l.end && l.startEnd && l.end < l.startEnd) return 'Ngày kết thúc phải sau ngày nhập xong.';
+  return '';
+}
+// Lứa đã được dùng chưa: số khoản chi gán tay (cột E) và số ngày có số liệu (cột E..K khác 0) trong khoảng ngày của lứa
+function luaUse_(ss, l, daysOnly) {
+  const f = catRead_().farms.filter(function (x) { return x.code === l.farm; })[0], out = { chi: 0, days: 0, first: '' }; if (!f) return out;
+  if (!daysOnly && l.code) { const fs = ss.getSheetByName(f.tabs.f); if (fs && fs.getLastRow() >= FIRST_ROW) fs.getRange(FIRST_ROW, 5, fs.getLastRow() - FIRST_ROW + 1, 1).getValues().forEach(function (r) { if (String(r[0]).trim().toUpperCase() === l.code) out.chi++; }); }
+  const d = ss.getSheetByName(f.tabs.d); if (!d) return out;
+  const dt = readDates_(ss, d); if (!dt.count) return out;
+  const v = d.getRange(FIRST_ROW, 5, dt.count, 7).getValues(), to = l.end || '9999-12-31';
+  dt.keys.forEach(function (k, i) { if (k && k >= l.start && k <= to && v[i].some(function (x) { return x !== '' && x !== null && Number(x) !== 0; })) { out.days++; if (!out.first) out.first = k; } });
+  return out;
+}
+// Ngày trống chuồng sau khi dời ngày nhập: bỏ tuổi / còn lại / tỷ lệ (chỉ khi chưa có số liệu – đã kiểm tra trước)
+function luaClear_(ss, farm, from, to) {
+  const f = catRead_().farms.filter(function (x) { return x.code === farm; })[0]; if (!f) return;
+  const d = ss.getSheetByName(f.tabs.d); if (!d) return;
+  const dt = readDates_(ss, d), a = dt.rowOf[from], b = dt.rowOf[to]; if (!a || !b || b < a) return;
+  d.getRange(a, 2, b - a + 1, 4).setValues(Array.from({ length: b - a + 1 }, function () { return ['', '', '', '']; }));
+  d.getRange(a, 12, b - a + 1, 1).setValues(Array.from({ length: b - a + 1 }, function () { return ['']; }));
+}
+// Ghi (hoặc sửa) khoản thu bán gà loại khi kết thúc lứa. Nội dung có mã lứa trong ngoặc vuông → tìm lại được, không ghi trùng.
+function cullThu_(ss, code) {
+  const l = catRead_().luas.filter(function (x) { return x.code === code; })[0];
+  if (!l || !l.end || !(Number(l.cullMoney) > 0)) return null;
+  const f = catRead_().farms.filter(function (x) { return x.code === l.farm; })[0]; if (!f) return { error: 'không thấy trại ' + l.farm };
+  const sh = ss.getSheetByName(f.tabs.f); if (!sh) return { error: 'không thấy tab ' + f.tabs.f };
+  const tag = '[' + code + ']', text = 'Bán gà loại ' + (l.name || code) + (l.cullN ? ' (' + Number(l.cullN).toLocaleString('vi-VN') + ' con' + (l.cullKg ? ', ' + Number(l.cullKg).toLocaleString('vi-VN') + ' kg' : '') + ')' : '') + ' ' + tag;
+  let row = 0; const last = sh.getLastRow();
+  if (last >= FIRST_ROW) { const v = sh.getRange(FIRST_ROW, 7, last - FIRST_ROW + 1, 1).getValues(); for (let i = 0; i < v.length; i++) if (String(v[i][0]).indexOf(tag) >= 0) { row = FIRST_ROW + i; break; } }
+  const upd = !!row; if (!row) row = lastRowOf_(sh, [6, 7, 8]) + 1;
+  const rng = sh.getRange(row, 6, 1, 3);
+  rng.setValues([[dateCell_(l.end, ss), lit_(text), Math.round(Number(l.cullMoney))]]); rng.setNumberFormats([['dd/MM/yyyy', 'General', '#,##0']]);
+  const keep = FARM_; farmSet_(l.farm); bumpGen_(['S']); farmSet_(keep);
+  return { row: row, updated: upd };
 }
 /* Dòng ngày cho một lứa: tab số liệu ngày và tab xuất hàng của trại phải có sẵn một dòng cho mỗi ngày thì app mới ghi được.
  * - Thêm các ngày còn thiếu ở CUỐI tab, đến ngày kết thúc lứa (đang nuôi: ngày nhập + LUA_DAYS ngày). Ngày trống giữa hai lứa cũng được thêm (chỉ có ngày).
@@ -1469,7 +1564,7 @@ function luaRows_(ss, code, isNew) {
       const si = add.indexOf(l.start); if (si >= 0 && l.birds) d.getRange(r0 + si, 4).setValue(l.birds);
       res.d = n;
     }
-    if (isNew) {   // ngày nhập gà đã có dòng (trại nuôi tiếp lứa sau trên cùng tab): đặt lại tuổi và số gà từ dòng đó
+    if (isNew) {   // lứa mới HOẶC sửa ngày nhập / tuổi / số gà – ngày nhập gà đã có dòng (trại nuôi tiếp lứa sau trên cùng tab): đặt lại tuổi và số gà từ dòng đó
       const dt2 = readDates_(ss, d), r = dt2.rowOf[l.start];
       if (r && (!add.length || r < last.row + 1)) {
         const endRow = Math.min(last.row, dt2.rowOf[to] || last.row), n = endRow - r + 1;
@@ -1507,9 +1602,9 @@ function rowsAuto_() {
     if (p.getProperty(k) === today) return;
     const lk = LockService.getScriptLock(); if (!lk.tryLock(3000)) return;
     try {
-      p.setProperty(k, today);
       const ls = catRead_().luas.filter(function (x) { return x.farm === FARM_; }), l = ls[ls.length - 1];
       if (l) luaRows_(SpreadsheetApp.getActiveSpreadsheet(), l.code, false);
+      p.setProperty(k, today);   // Kiểm toán 09: chỉ đánh dấu đã làm SAU khi tạo dòng xong (lỗi thì lần đăng nhập sau thử lại)
     } finally { lk.releaseLock(); }
   } catch (e) { /* bỏ qua: lần đăng nhập sau thử lại */ }
 }
@@ -1525,7 +1620,7 @@ function luaStats_(who) {
     const v = sh.getRange(FIRST_ROW, 1, dt.count, 11).getValues(), n = function (x) { const y = Number(x); return isFinite(y) && x !== '' ? y : 0; };
     luas.forEach(function (l) {
       const to = l.end || todayVn_(), age0 = (Number(l.age) || 0) * 7, wk = {};
-      let left = Number(l.birds) || 0, deaths = 0, eggs = 0, lay = 0, feed = 0, days = 0, rateSum = 0, rateN = 0, firstEgg = '';
+      let left = Math.max(0, Math.floor(Number(l.birds) || 0)), deaths = 0, eggs = 0, lay = 0, feed = 0, days = 0, rateSum = 0, rateN = 0, firstEgg = '';
       dt.keys.forEach(function (k, i) {
         if (!k || k < l.start || k > to) return;
         const r = v[i], de = Math.min(n(r[4]), left); left -= de; deaths += de; days++;
@@ -1539,7 +1634,8 @@ function luaStats_(who) {
       });
       const weeks = Object.keys(wk).map(Number).sort(function (a, b) { return a - b; }).map(function (w) { return [w, Math.round(wk[w].s / wk[w].n * 10) / 10]; });
       const peak = weeks.reduce(function (m, x) { return x[1] > m[1] ? x : m; }, [0, 0]);
-      out.push({ code: l.code, farm: f.code, farmName: f.name, name: l.name, breed: l.breed, start: l.start, end: l.end, birds: Number(l.birds) || 0, left: left, days: days, deaths: deaths, eggs: eggs, feed: Math.round(feed), firstEgg: firstEgg, avgRate: rateN ? Math.round(rateSum / rateN * 10) / 10 : null, peakRate: peak[1] || null, peakWeek: peak[1] ? peak[0] : null, weeks: weeks, cullN: l.cullN, cullMoney: l.cullMoney });
+      out.push({ code: l.code, farm: f.code, farmName: f.name, name: l.name, breed: l.breed, start: l.start, end: l.end, birds: Number(l.birds) || 0, left: left, days: days, deaths: deaths, eggs: eggs, feed: Math.round(feed), firstEgg: firstEgg, avgRate: rateN ? Math.round(rateSum / rateN * 10) / 10 : null, rateDays: rateN,   // tỷ lệ đẻ TB: chỉ ngày có trứng (Liam chốt 15/12) – rateDays = số ngày dùng để tính
+        peakRate: peak[1] || null, peakWeek: peak[1] ? peak[0] : null, weeks: weeks, cullN: l.cullN, cullMoney: l.cullMoney });
     });
   });
   farmSet_(keep);

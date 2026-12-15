@@ -1109,7 +1109,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-j<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-k<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1719,7 +1719,7 @@
       let FARM_CUR = ''; try { FARM_CUR = localStorage.getItem(FARM_KEY) || ''; } catch (_) { /* bỏ qua */ }
       const FK = FARM_CUR || 'QN1';
       let FKX = '';   // trại đang tính tạm (trang Tổng hợp các trại)
-      let allData = { fins: {}, stats: null, busy: false, err: '', at: 0 };
+      let allData = { fins: {}, ferr: {}, stats: null, busy: false, err: '', at: 0 };
       let priceRef = { rows: [], at: 0 };   // giá tham khảo (tab GIÁ THAM KHẢO, chung mọi trại)
       let CAT = { farms: [], luas: [] }; try { const c = JSON.parse(localStorage.getItem(CAT_KEY) || 'null'); if (c && Array.isArray(c.farms)) CAT = c; } catch (_) { /* bỏ qua */ }
       const STORAGE_KEY = 'trai-v2-data-' + FK;
@@ -1776,7 +1776,15 @@
       function total(records, field) { return records.reduce((sum, row) => sum + safeNumber(row[field]), 0); }
       function sortedRecords() { return [...state.records].sort((a, b) => a.date.localeCompare(b.date)); }
       // V2: sang lứa mới (lứa sau lứa đầu) thì số gà đầu kỳ = số gà nhập của lứa đó
-      function luaReset(date, prevLua) { const lc = luaByDate(date); if (!lc || lc === prevLua) return null; const ls = farmLuas(), i = ls.findIndex(l => l.code === lc); return { code: lc, birds: i > 0 ? safeNumber(ls[i].birds) : (safeNumber(state.initialFlock) || safeNumber((ls[0] || {}).birds)) }; }
+      // Kiểm toán 07: đàn gà theo lứa ĐANG NUÔI thật (ngày nhập → ngày kết thúc). Ngày trống chuồng giữa hai lứa: 0 con (mã '~'),
+      // đàn mới chỉ xuất hiện từ ngày nhập. (Phân bổ CHI PHÍ ngày trống chuồng cho lứa kế tiếp vẫn dùng luaByDate.)
+      function luaProdOf(date) { const ls = farmLuas(); if (!ls.length || !date) return null; const cur = ls.find(l => l.start <= date && (!l.end || l.end >= date)); return cur || (date < ls[0].start ? ls[0] : null); }
+      function luaReset(date, prevLua) {
+        const ls = farmLuas(); if (!ls.length) return null;
+        const l = luaProdOf(date), code = l ? l.code : '~'; if (code === prevLua) return null;
+        if (!l) return { code, birds: 0 };
+        return { code, birds: ls.indexOf(l) > 0 ? safeNumber(l.birds) : (safeNumber(state.initialFlock) || safeNumber(l.birds)) };
+      }
       function computedRecords() {
         let remaining = safeNumber(state.initialFlock), lua0 = null;
         return sortedRecords().map(row => {
@@ -4357,8 +4365,16 @@
       const OUTBOX_KEY = 'trai-v2-outbox-' + FK, OP_RE = /^(finAdd|finEdit|finClear|periodSet|periodClear)$/;
       const opState = new Map();   // nội dung → { id, busy }
       function outboxRead() { try { const l = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (_) { return []; } }
-      function outboxWrite(l) { try { if (l.length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(l.slice(-30))); else localStorage.removeItem(OUTBOX_KEY); } catch (_) { /* bỏ qua */ } }
-      function outboxAdd(payload) { const l = outboxRead().filter(x => x.p && x.p.opId !== payload.opId); l.push({ p: payload, u: sync.name || '', url: sync.url || '', t: Date.now() }); outboxWrite(l); }
+      // Kiểm toán 03: KHÔNG tự bỏ thao tác chưa xác nhận. Đầy (OUTBOX_MAX) hoặc không lưu được vào máy → báo rõ và KHÔNG gửi thao tác mới.
+      const OUTBOX_MAX = 30;
+      function outboxWrite(l) { try { if (l.length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(l)); else localStorage.removeItem(OUTBOX_KEY); return true; } catch (_) { return false; } }
+      function outboxAdd(payload) {
+        const l = outboxRead().filter(x => x.p && x.p.opId !== payload.opId);
+        if (l.length >= OUTBOX_MAX) return `Đang có ${l.length} thao tác ghi chưa được Sheet xác nhận. Hãy kết nối mạng và mở lại app để gửi hết trước khi ghi thêm.`;
+        payload.farm = payload.farm || FK;   // gửi lại luôn vào đúng trại đã chọn lúc bấm lưu
+        l.push({ p: payload, u: sync.name || '', url: sync.url || '', farm: FK, t: Date.now() });
+        return outboxWrite(l) ? '' : 'Máy không lưu được thao tác vào bộ nhớ (bộ nhớ trình duyệt đầy hoặc bị chặn) nên chưa ghi, để tránh mất dấu. Hãy giải phóng bộ nhớ rồi thử lại.';
+      }
       function outboxDel(id) { outboxWrite(outboxRead().filter(x => x.p && x.p.opId !== id)); }
       function opFor(payload) {
         if (!OP_RE.test(payload.action) || payload.opId) return '';
@@ -4377,7 +4393,7 @@
         const op = opFor(payload);
         if (op === null) { dropTemp(); altMsg(msgEl, 'Đang chờ lần lưu trước…'); return null; }
         altMsg(msgEl, 'Đang ghi vào Sheet…');
-        if (op) outboxAdd(payload);
+        if (op) { const bad = outboxAdd(payload); if (bad) { opDone(op); dropTemp(); altMsg(msgEl, 'Chưa ghi: ' + bad, true); return null; } }
         try { const r = await callScript(payload); if (op) { opDone(op); outboxDel(payload.opId); } altMsg(msgEl, okText || 'Đã ghi vào Sheet.'); dropTemp();
           // Hiện ngay khoản vừa thêm (không chờ tải lại cả Sheet), rồi đồng bộ lại ngầm
           if (payload.action === 'finAdd' && r && r.row && (payload.kind === 'thu' || payload.kind === 'chi')) {
@@ -4397,8 +4413,12 @@
       async function outboxReplay() {
         if (outboxBusy || !sync.role || sync.def) return;
         const all = outboxRead(); if (!all.length) return;
-        const mine = all.filter(x => x.p && x.u === (sync.name || '') && x.url === (sync.url || '') && Date.now() - x.t < 864e5);
-        outboxWrite(mine); if (!mine.length) return;
+        // chỉ gửi lại thao tác của ĐÚNG tài khoản + máy chủ này (máy chủ lưu mã thao tác bền vững nên quá 24 giờ vẫn không ghi trùng);
+        // thao tác của tài khoản / máy chủ khác được GIỮ NGUYÊN để đối soát, không xoá
+        const mine = all.filter(x => x.p && x.u === (sync.name || '') && x.url === (sync.url || ''));
+        const other = all.length - mine.length;
+        if (other) showToast(`Máy này còn ${other} thao tác ghi chưa xác nhận của tài khoản / máy chủ khác. Đăng nhập lại đúng tài khoản đó để gửi.`);
+        if (!mine.length) return;
         outboxBusy = true; let done = 0, bad = 0;
         for (const x of mine) {
           try { await callScript(x.p); outboxDel(x.p.opId); done++; }
@@ -4660,7 +4680,7 @@
           if (kind === 'chi') payload.cat = PASS_CAT;
           else if (!/ho[àa]n/i.test(payload.text)) payload.text = (payload.text + ' (hoàn lại)').slice(0, 200);
         } else if (kind === 'chi' && payload.cat === PASS_CAT) payload.cat = '';
-        if (finEditRow) { payload.row = finEditRow; const o = (kind === 'chi' ? fin.chi : fin.thu).find(x => x.row === finEditRow); if (!o) { altMsg($('finMsg'), 'Không tìm thấy khoản này trong số liệu đã tải. Hãy tải lại rồi mở lại khoản cần sửa.', true); loadFin(true); return; } payload.old = { date: o.date || '', text: o.text || '', amount: o.amount, cat: kind === 'chi' ? (o.cat || '') : undefined }; }
+        if (finEditRow) { payload.row = finEditRow; const o = (kind === 'chi' ? fin.chi : fin.thu).find(x => x.row === finEditRow); if (!o) { altMsg($('finMsg'), 'Không tìm thấy khoản này trong số liệu đã tải. Hãy tải lại rồi mở lại khoản cần sửa.', true); loadFin(true); return; } payload.old = { date: o.date || '', text: o.text || '', amount: o.amount, cat: kind === 'chi' ? (o.cat || '') : undefined, lua: kind === 'chi' ? (o.lua || '') : undefined }; }
         $('fSave').disabled = true;
         if (!finEditRow) {   // thêm mới: hiện ngay trong danh sách, không chờ Sheet ghi xong (lỗi thì gỡ lại và trả nội dung vào ô nhập)
           const tmp = -Date.now(), d = payload.date, kept = { date: payload.date, text: payload.text, amount: $('fAmount').value, cat: payload.cat };
@@ -4686,7 +4706,7 @@
           openFinForm(true); $('finForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
         }
         if (!window.confirm(`Xóa khoản "${item.text}" (${numberFormat.format(item.amount)} đ)? Ô trong Sheet sẽ để trống (hàng vẫn giữ để không lệch công thức).`)) return;
-        await finCall({ action: 'finClear', kind: finKind, row, old: { date: item.date || '', text: item.text || '', amount: item.amount, cat: finKind === 'chi' ? (item.cat || '') : undefined } }, $('finMsg'), 'Đã xóa khoản này.');
+        await finCall({ action: 'finClear', kind: finKind, row, old: { date: item.date || '', text: item.text || '', amount: item.amount, cat: finKind === 'chi' ? (item.cat || '') : undefined, lua: finKind === 'chi' ? (item.lua || '') : undefined } }, $('finMsg'), 'Đã xóa khoản này.');
       });
       // Tải lại phần đang xem khi Sheet đã đổi (gen khác) – không tải lại khi đang sửa dở
       function altEditing() { return !!(finEditRow || salesEditDate || periodEdit !== null || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#periodBody, #salesBody, #finForm'))); }
@@ -5261,12 +5281,13 @@
         allData.busy = true; allData.err = ''; renderAll();
         try {
           if (!fin.loaded) await loadFin();
-          const st = await callScript({ action: 'luaStats' }); allData.stats = st.luas || [];
-          for (const f of CAT.farms) {
-            if (f.code === FK) continue;
-            const d = await callScript({ action: 'finList', farm: f.code });
-            allData.fins[f.code] = { dupOk: [], tcCfg: d.tcCfg || null, sales: d.sales || [], periods: d.periods || [], chi: d.chi || [], thu: d.thu || [], holders: d.holders || [], loaded: true, error: '' };
-          }
+          // tải song song (tối đa 2 yêu cầu cùng lúc); một trại lỗi không làm dừng các trại khác – trại lỗi hiện thông báo riêng, tổng ghi "chưa đủ"
+          const jobs = [async () => { const st = await callScript({ action: 'luaStats' }); allData.stats = st.luas || []; }].concat(CAT.farms.filter(f => f.code !== FK).map(f => async () => {
+            try { const d = await callScript({ action: 'finList', farm: f.code }); allData.fins[f.code] = { dupOk: [], tcCfg: d.tcCfg || null, sales: d.sales || [], periods: d.periods || [], chi: d.chi || [], thu: d.thu || [], holders: d.holders || [], loaded: true, error: '', at: Date.now() }; delete allData.ferr[f.code]; }
+            catch (e) { if (isAuthError(e)) throw e; allData.ferr[f.code] = String(e && e.message || e); delete allData.fins[f.code]; }
+          }));
+          let qi = 0; const worker = async () => { while (qi < jobs.length) { const j = jobs[qi++]; await j(); } };
+          await Promise.all([worker(), worker()]);
           allData.at = Date.now();
         } catch (error) {
           if (isAuthError(error)) { allData.busy = false; forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return; }
@@ -5287,8 +5308,10 @@
             const C = tcCalc(M, a, b, false, l.code); return { l, rev: C.rev, opex: C.opex, dep: C.dep, net: C.net };
           });
           const rest = { rev: cum.rev - sumBy(luas, o => o.rev), opex: cum.opex - sumBy(luas, o => o.opex), dep: cum.dep - sumBy(luas, o => o.dep), net: cum.net - sumBy(luas, o => o.net) };   // khoản ghi "Chung", chưa có ngày hoặc dự kiến: không thuộc lứa nào → dòng riêng để cộng các lứa = cả trại
-          if (luas.length && Math.abs(rest.net) >= 1) luas.push({ l: { name: 'Khoản chung', start: '', end: '', rest: true }, ...rest });
-          return { rev: cum.rev, net: cum.net, cash: cin(cum) - cout(cum), ar: Math.max(0, cum.rev - cum.egg), luas };
+          if (luas.length && ['rev', 'opex', 'dep', 'net'].some(k => Math.abs(rest[k]) >= 1)) luas.push({ l: { name: 'Khoản chung', start: '', end: '', rest: true }, ...rest });
+          // Kiểm toán 05: khoản chi gán lứa không còn trong danh mục của trại (mồ côi) → liệt kê để quản lý gán lại
+          const known = new Set(ls.map(l => l.code)), orphans = (F.chi || []).filter(r => r.lua && r.lua !== 'CHUNG' && !known.has(r.lua));
+          return { rev: cum.rev, net: cum.net, cash: cin(cum) - cout(cum), ar: Math.max(0, cum.rev - cum.egg), luas, orphans };
         } finally { fin = keepFin; state = keepState; FKX = ''; finDataGen++; }
       }
       const CMP_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];   // thứ tự cố định theo lứa (an toàn mù màu)
@@ -5297,18 +5320,19 @@
         const mf = moneyFull, sign = v => v >= 0 ? 'tc-pos' : 'tc-neg', nf = n => numberFormat.format(Math.round(n)), pc = v => v === null || v === undefined ? '—' : v.toFixed(1).replace('.', ',') + '%';
         $('allMsg').textContent = allData.busy ? 'Đang tải số liệu các trại…' : allData.err ? 'Lỗi: ' + allData.err : (!CAT.all ? 'Tài khoản này chỉ xem được: ' + CAT.farms.map(f => f.name).join(', ') + '.' : '');
         // 1–2: tài chính
-        const sums = CAT.farms.map(f => { const F = f.code === FK ? (fin.loaded ? fin : null) : allData.fins[f.code]; if (!F) return { f, s: null }; try { return { f, s: farmFinSum(f.code, F) }; } catch (e) { return { f, s: null, err: String(e && e.message || e) }; } });
+        const sums = CAT.farms.map(f => { const F = f.code === FK ? (fin.loaded ? fin : null) : allData.fins[f.code]; if (!F) return { f, s: null, err: allData.ferr[f.code] ? 'Chưa tải được: ' + allData.ferr[f.code] : '' }; try { return { f, s: farmFinSum(f.code, F) }; } catch (e) { return { f, s: null, err: String(e && e.message || e) }; } });
         const ok = sums.filter(x => x.s), tot = k => sumBy(ok, x => x.s[k]);
         $('allFarms').innerHTML = `<thead><tr><th>Trại</th><th class="number">Doanh thu bán trứng</th><th class="number">Lợi nhuận ròng</th><th class="number">Tồn quỹ</th><th class="number">Phải thu khách</th></tr></thead><tbody>` +
           sums.map(x => x.s ? `<tr><td><b>${escapeHtml(x.f.code)}</b><span class="tc-pct">${escapeHtml(x.f.name)}</span></td><td class="number">${mf(x.s.rev)}</td><td class="number ${sign(x.s.net)}">${mf(x.s.net)}</td><td class="number">${mf(x.s.cash)}</td><td class="number">${mf(x.s.ar)}</td></tr>` : `<tr><td><b>${escapeHtml(x.f.name)}</b></td><td colspan="4" class="alt-note">${escapeHtml(x.err || (allData.busy ? 'Đang tải…' : 'Chưa có số liệu'))}</td></tr>`).join('') +
-          (ok.length > 1 ? `<tr class="tc-big"><td>Cộng các trại</td><td class="number">${mf(tot('rev'))}</td><td class="number ${sign(tot('net'))}">${mf(tot('net'))}</td><td class="number">${mf(tot('cash'))}</td><td class="number">${mf(tot('ar'))}</td></tr>` : '') + '</tbody>';
+          (ok.length > 1 ? `<tr class="tc-big"><td>Cộng các trại${ok.length < sums.length ? '<span class="tc-pct tc-neg">chưa đủ – còn ' + (sums.length - ok.length) + ' trại chưa tải được</span>' : ''}</td><td class="number">${mf(tot('rev'))}</td><td class="number ${sign(tot('net'))}">${mf(tot('net'))}</td><td class="number">${mf(tot('cash'))}</td><td class="number">${mf(tot('ar'))}</td></tr>` : '') + '</tbody>';
         const lrows = ok.flatMap(x => x.s.luas.map(o => ({ f: x.f, ...o })));
         $('allLuas').innerHTML = `<thead><tr><th>Trại · Lứa</th><th class="number">Doanh thu</th><th class="number hide-s">Chi phí vận hành</th><th class="number hide-s">Khấu hao</th><th class="number">Lợi nhuận ròng</th></tr></thead><tbody>` +
-          (lrows.map(o => `<tr><td><b>${escapeHtml(o.f.code)} · ${escapeHtml(o.l.name)}</b><span class="tc-pct">${o.l.rest ? 'ghi "Chung", chưa có ngày hoặc dự kiến – không thuộc lứa nào' : dmy(o.l.start) + ' – ' + (o.l.end ? dmy(o.l.end) : 'nay')}</span></td><td class="number">${mf(o.rev)}</td><td class="number hide-s">${mf(o.opex)}</td><td class="number hide-s">${mf(o.dep)}</td><td class="number ${sign(o.net)}">${mf(o.net)}</td></tr>`).join('') || '<tr><td colspan="5" class="alt-note">Chưa có lứa nào.</td></tr>') + '</tbody>';
+          (lrows.map(o => `<tr${o.l.rest ? ' class="tc-rest"' : ''}><td><b>${escapeHtml(o.f.code)} · ${escapeHtml(o.l.name)}</b><span class="tc-pct">${o.l.rest ? 'ghi "Chung", chưa có ngày hoặc dự kiến – không thuộc lứa nào' : dmy(o.l.start) + ' – ' + (o.l.end ? dmy(o.l.end) : 'nay')}</span></td><td class="number">${mf(o.rev)}</td><td class="number hide-s">${mf(o.opex)}</td><td class="number hide-s">${mf(o.dep)}</td><td class="number ${sign(o.net)}">${mf(o.net)}</td></tr>`).join('') || '<tr><td colspan="5" class="alt-note">Chưa có lứa nào.</td></tr>') +
+          ok.filter(x => x.s.orphans && x.s.orphans.length).map(x => `<tr><td colspan="5" class="tc-neg"><b>⚠ ${escapeHtml(x.f.code)}: ${x.s.orphans.length} khoản chi gán lứa không còn trong danh mục</b> – hãy sửa lại ô "Tính vào lứa": ${x.s.orphans.slice(0, 8).map(r => `dòng ${r.row} (${r.date ? dmy(r.date) : '—'}, ${mf(r.amount)}, lứa ${escapeHtml(r.lua)})`).join('; ')}${x.s.orphans.length > 8 ? '…' : ''}</td></tr>`).join('') + '</tbody>';
         // 3: chỉ số lứa
         const st = allData.stats || [], feedOn = st.some(x => x.feed > 0), colOf = x => CMP_COLORS[st.indexOf(x) % CMP_COLORS.length];
         $('cmpT').innerHTML = `<thead><tr><th>Trại · Lứa</th><th class="number">Số ngày</th><th class="number">Gà nhập</th><th class="number">Hao hụt</th><th class="number hide-s">Tổng trứng</th><th class="number">Trứng / gà nhập</th><th class="number">Tỷ lệ đẻ TB</th><th class="number">Đỉnh</th>${feedOn ? '<th class="number hide-s">Cám / quả</th>' : ''}</tr></thead><tbody>` +
-          (st.map(x => `<tr><td><b><i class="hold-dot" style="background:${colOf(x)}"></i>${escapeHtml(x.farm)} · ${escapeHtml(x.name)}</b><span class="tc-pct">${dmy(x.start)} – ${x.end ? dmy(x.end) : 'nay'}${x.breed ? ' · ' + escapeHtml(x.breed) : ''}</span></td><td class="number">${nf(x.days)}</td><td class="number">${nf(x.birds)}</td><td class="number">${x.birds ? pc(x.deaths / x.birds * 100) : '—'}<span class="tc-pct">${nf(x.deaths)} con</span></td><td class="number hide-s">${nf(x.eggs)}</td><td class="number">${x.birds ? (x.eggs / x.birds).toFixed(1).replace('.', ',') : '—'}</td><td class="number">${pc(x.avgRate)}</td><td class="number">${pc(x.peakRate)}${x.peakWeek !== null ? `<span class="tc-pct">tuần ${x.peakWeek}</span>` : ''}</td>${feedOn ? `<td class="number hide-s">${x.feed && x.eggs ? nf(x.feed * 1000 / x.eggs) + ' g' : '—'}</td>` : ''}</tr>`).join('') || `<tr><td colspan="9" class="alt-note">${allData.busy ? 'Đang tải…' : 'Chưa có số liệu.'}</td></tr>`) + '</tbody>';
+          (st.map(x => `<tr><td><b><i class="hold-dot" style="background:${colOf(x)}"></i>${escapeHtml(x.farm)} · ${escapeHtml(x.name)}</b><span class="tc-pct">${dmy(x.start)} – ${x.end ? dmy(x.end) : 'nay'}${x.breed ? ' · ' + escapeHtml(x.breed) : ''}</span></td><td class="number">${nf(x.days)}</td><td class="number">${nf(x.birds)}</td><td class="number">${x.birds ? pc(x.deaths / x.birds * 100) : '—'}<span class="tc-pct">${nf(x.deaths)} con</span></td><td class="number hide-s">${nf(x.eggs)}</td><td class="number">${x.birds ? (x.eggs / x.birds).toFixed(1).replace('.', ',') : '—'}</td><td class="number">${pc(x.avgRate)}${x.rateDays ? `<span class="tc-pct">${nf(x.rateDays)} ngày có trứng</span>` : ''}</td><td class="number">${pc(x.peakRate)}${x.peakWeek !== null ? `<span class="tc-pct">tuần ${x.peakWeek}</span>` : ''}</td>${feedOn ? `<td class="number hide-s">${x.feed && x.eggs ? nf(x.feed * 1000 / x.eggs) + ' g' : '—'}</td>` : ''}</tr>`).join('') || `<tr><td colspan="9" class="alt-note">${allData.busy ? 'Đang tải…' : 'Chưa có số liệu.'}</td></tr>`) + '</tbody>';
         // 4: biểu đồ tỷ lệ đẻ theo tuần tuổi
         const ser = st.filter(x => x.weeks.length).map(x => ({ x, c: colOf(x), label: x.farm + ' · ' + x.name }));
         $('cmpLegend').innerHTML = ser.length > 1 ? ser.map(o => `<span><i style="background:${o.c}"></i>${escapeHtml(o.label)}</span>`).join('') : '';
@@ -5335,7 +5359,7 @@
         $('cmpHit').addEventListener('pointerleave', () => { tip.hidden = true; cx.setAttribute('visibility', 'hidden'); });
       }
       let allRzT = 0; window.addEventListener('resize', () => { clearTimeout(allRzT); allRzT = setTimeout(() => { if (curView === 'all') renderAll(); }, 300); });
-      $('allReload').addEventListener('click', () => { allData.at = 0; allData.fins = {}; loadAll(); });
+      $('allReload').addEventListener('click', () => { allData.at = 0; allData.fins = {}; allData.ferr = {}; loadAll(); });
       // ===== Giá tham khảo (giá trại khác, vd Liên Trường) =====
       async function loadPriceRef() {
         if (!syncReady() || !sync.role || isEntry()) return;
@@ -5424,9 +5448,23 @@
       }
       async function catSend(payload, okText) {
         $('catMsg').textContent = 'Đang lưu…';
-        try { await callScript({ action: 'catSave', ...payload }); $('catForm').hidden = true; catEdit = null; $('catMsg').textContent = okText; catRender(); renderAfterCat(); }
+        try {
+          const r = await callScript({ action: 'catSave', ...payload }); $('catForm').hidden = true; catEdit = null; catRender(); renderAfterCat();
+          const code = payload.luaRow && payload.luaRow.code;
+          // Kiểm toán 09 + 10: phần sau khi lưu danh mục (tạo dòng ngày, ghi tiền bán gà loại) lỗi → báo rõ + nút làm bù (an toàn, không ghi trùng)
+          if (r && r.incomplete && code) {
+            const why = [r.rows && r.rows.error ? 'chưa tạo đủ dòng ngày (' + r.rows.error + ')' : '', r.cull && r.cull.error ? 'chưa ghi tiền bán gà loại (' + r.cull.error + ')' : ''].filter(Boolean).join('; ');
+            $('catMsg').innerHTML = `${escapeHtml(okText)} <b class="tc-neg">Chưa hoàn tất: ${escapeHtml(why)}.</b> <button type="button" class="button button-secondary" data-cfix="${escapeHtml(code)}" data-ccull="${r.cull && r.cull.error ? 1 : ''}">Làm bù</button>`;
+          } else $('catMsg').textContent = okText + (r && r.cull && r.cull.row ? (r.cull.updated ? ' Đã cập nhật khoản thu bán gà loại.' : ' Đã ghi tiền bán gà loại vào sổ thu.') : '');
+          if (r && r.cull && r.cull.row) loadFin(true);
+        }
         catch (e) { $('catMsg').textContent = 'Không lưu được: ' + e.message; }
       }
+      $('catMsg').addEventListener('click', async ev => {
+        const b = ev.target.closest('[data-cfix]'); if (!b) return; b.disabled = true;
+        try { const r = await callScript({ action: 'luaRowsFix', code: b.dataset.cfix, cull: !!b.dataset.ccull }); $('catMsg').textContent = 'Đã làm bù xong' + (r.rows ? ` (thêm ${r.rows.d || 0} dòng ngày, ${r.rows.s || 0} dòng xuất hàng)` : '') + '.'; loadFin(true); }
+        catch (e) { b.disabled = false; $('catMsg').textContent = 'Chưa làm bù được: ' + e.message + ' – thử lại sau.'; }
+      });
       function renderAfterCat() { try { renderSales(); } catch (_) { /* chưa có dữ liệu */ } try { renderFin(); } catch (_) { /* bỏ qua */ } try { if (isAdmin()) renderTc(); } catch (_) { /* bỏ qua */ } }
       $('catForm').addEventListener('submit', ev => {
         ev.preventDefault(); if (!catEdit) return;
@@ -5435,15 +5473,14 @@
         if (catEdit.kind === 'farm') catSend({ farmRow: v }, 'Đã lưu trại ' + v.code + '.');
         else {
           if (!v.start) { $('catMsg').textContent = 'Cần ngày nhập gà.'; return; }
-          const rec = catEdit.ending && $('catCullRec') && $('catCullRec').checked && v.cullMoney > 0 && v.end;
-          catSend({ luaRow: { ...v, farm: FK } }, 'Đã lưu ' + (v.name || v.code) + '.').then(() => {
-            if (rec && $('catForm').hidden) finCall({ action: 'finAdd', kind: 'thu', date: v.end, text: `Bán gà loại ${v.name || v.code}${v.cullN ? ' (' + numberFormat.format(v.cullN) + ' con' + (v.cullKg ? ', ' + numberFormat.format(v.cullKg) + ' kg' : '') + ')' : ''}`, amount: v.cullMoney }, $('catMsg'), 'Đã kết thúc lứa và ghi tiền bán gà loại vào sổ thu.');
-          });
+          const rec = !!(catEdit.ending && $('catCullRec') && $('catCullRec').checked && v.cullMoney > 0 && v.end);
+          // Kiểm toán 10: máy chủ kết thúc lứa VÀ ghi tiền bán gà loại trong cùng một lần lưu (dòng thu mang mã lứa → lưu lại không ghi trùng)
+          catSend({ luaRow: { ...v, farm: FK }, cullRec: rec }, rec ? 'Đã kết thúc ' + (v.name || v.code) + '.' : 'Đã lưu ' + (v.name || v.code) + '.');
         }
       });
       $('catForm').addEventListener('click', ev => {
         if (ev.target.closest('[data-cx]')) { $('catForm').hidden = true; catEdit = null; }
-        if (ev.target.closest('[data-cdel]') && catEdit && catEdit.row && confirm('Xoá ' + (catEdit.row.name || catEdit.row.code) + ' khỏi danh mục? (Không xoá số liệu ngày, thu chi.)')) catSend({ luaDel: catEdit.row.code }, 'Đã xoá lứa.');
+        if (ev.target.closest('[data-cdel]') && catEdit && catEdit.row && confirm('Xoá ' + (catEdit.row.name || catEdit.row.code) + ' khỏi danh mục? Chỉ xoá được lứa chưa có số liệu ngày và chưa có khoản chi gán vào.')) catSend({ luaDel: catEdit.row.code }, 'Đã xoá lứa.');
       });
       $('catFarms').addEventListener('click', ev => { const b = ev.target.closest('[data-cf]'); if (b) catFormOpen('farm', farmOf(b.dataset.cf)); });
       $('catLuas').addEventListener('click', ev => { const b = ev.target.closest('[data-cl]'), e = ev.target.closest('[data-ce]'); if (b) catFormOpen('lua', CAT.luas.find(l => l.code === b.dataset.cl)); if (e) catFormOpen('lua', CAT.luas.find(l => l.code === e.dataset.ce), true); });
@@ -5535,9 +5572,9 @@
       async function callScriptRaw(payload, retried) {
         const t0 = Date.now(), rd = !!READ_ACTIONS[payload.action] && payload.action !== 'labFile' && payload.action !== 'diag';
         const ac = typeof AbortController === 'function' ? new AbortController() : null, timer = ac ? setTimeout(() => ac.abort(), rd && !retried ? 15000 : 60000) : 0;
-        let data;
+        let data; const sentBody = { token: sync.token, dev: DEVICE.dev, did: DEVICE.did, farm: FK, ...payload };
         try {
-          const response = await fetch(sync.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: sync.token, dev: DEVICE.dev, did: DEVICE.did, farm: FK, ...payload }), signal: ac ? ac.signal : undefined });
+          const response = await fetch(sync.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(sentBody), signal: ac ? ac.signal : undefined });
           data = await response.json();
         } catch (error) {
           const net = !(error instanceof SyntaxError) && (rd || !(error && error.name === 'AbortError'));   // đọc: hết 15 giây cũng gửi lại
@@ -5548,6 +5585,7 @@
         } finally { if (timer) clearTimeout(timer); }
         perfAdd(payload.action, Date.now() - t0, !!data.ok);
         if (!data.ok) { const e = new Error(data.error || 'Google Sheet báo lỗi'); e.srv = true; e.conflict = !!data.conflict; throw e; }   // máy chủ đã chạy và trả lời: kết quả chắc chắn
+        if (!rd && data.farm && sentBody.farm && data.farm !== String(sentBody.farm).toUpperCase()) { const e = new Error('Máy chủ ghi vào trại ' + data.farm + ' thay vì ' + sentBody.farm + '. Hãy báo quản trị viên kiểm tra.'); e.srv = true; throw e; }   // đối chiếu trại thực tế
         if (data.cat && Array.isArray(data.cat.farms)) catSet(data.cat);
         return data;
       }
