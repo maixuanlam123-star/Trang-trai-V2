@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '15/12/2026-a';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '15/12/2026-b';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -585,7 +585,7 @@ function finListBuild_(ss, who) {
     v.forEach(function (x, i) {
       const row = FIRST_ROW + i;
       if (x[2] !== '' && x[2] !== null && isFinite(Number(x[2])) && (String(x[1]).trim() || Number(x[2]))) {
-        out.chi.push({ row: row, date: dateKeyAny_(x[0], tz) || '', dateText: String(d[i][0] || ''), text: String(x[1] || ''), amount: money_(x[2]), cat: String(x[3] || '').trim() });
+        out.chi.push({ row: row, date: dateKeyAny_(x[0], tz) || '', dateText: String(d[i][0] || ''), text: String(x[1] || ''), amount: money_(x[2]), cat: String(x[3] || '').trim(), lua: String(x[4] || '').trim().toUpperCase() });   // V2: cột E = lứa (trống = theo ngày)
       }
       if (x[7] !== '' && x[7] !== null && isFinite(Number(x[7])) && (String(x[6]).trim() || Number(x[7]))) {
         out.thu.push({ row: row, date: dateKeyAny_(x[5], tz) || '', dateText: String(d[i][5] || ''), text: String(x[6] || ''), amount: money_(x[7]) });
@@ -864,6 +864,12 @@ function finWrite_(ss, who, action, body) {
     const w = kind === 'chi' ? 4 : 3, rng = sheet.getRange(row, cols.date, 1, w);
     rng.setValues([kind === 'chi' ? [dateCell_(date, ss), lit_(text), Math.round(amount), lit_(cat)] : [dateCell_(date, ss), lit_(text), Math.round(amount)]]);
     rng.setNumberFormats([kind === 'chi' ? ['dd/MM/yyyy', 'General', '#,##0', 'General'] : ['dd/MM/yyyy', 'General', '#,##0']]);
+    if (kind === 'chi' && (body.lua !== undefined || action === 'finAdd')) {   // V2: cột E = lứa của khoản chi ('' = tự theo ngày, CHUNG = không thuộc lứa nào)
+      const lua = cleanText_(body.lua, 20).toUpperCase();
+      if (lua && !/^[A-Z0-9_-]{1,20}$/.test(lua)) return reject_('lứa không hợp lệ.');
+      if (!String(sheet.getRange(2, 5).getValue() || '').trim()) sheet.getRange(2, 5).setValue('Lứa');
+      sheet.getRange(row, 5).setValue(lua);
+    }
     return out_({ ok: true, row: row });
   }
 
@@ -872,7 +878,7 @@ function finWrite_(ss, who, action, body) {
     if (!(row >= FIRST_ROW) || row > sheet.getLastRow()) return reject_('dòng không hợp lệ.');
     if (sheet.getRange(row, cols.amount).getFormula()) return reject_('ô tiền của dòng này là công thức, hãy sửa trực tiếp trong Sheet.');
     const moved = finRowMoved_(sheet, row, cols, body.old, ss); if (moved) return reject_(moved);
-    const w = kind === 'chi' ? 4 : 3;
+    const w = kind === 'chi' ? 5 : 3;   // chi: xoá cả cột E (lứa)
     sheet.getRange(row, cols.date, 1, w).clearContent();
     return out_({ ok: true, row: row });
   }
@@ -1431,7 +1437,7 @@ function khoiTaoV2() {
   const ss = SpreadsheetApp.getActiveSpreadsheet(), log = [];
   const fs = catSheet_(ss, SHEET_FARMS, FARM_HEAD), ls = catSheet_(ss, SHEET_LUA, LUA_HEAD);
   if (fs.getLastRow() < 2) { const t = farmTabsDef_('QN1'); fs.appendRow(['QN1', 'Trang trại Quảng Ninh 1', '', '', t.d, t.s, t.f, t.l, '']); log.push('Đã tạo trại QN1'); }
-  if (ls.getLastRow() < 2) { ls.appendRow(['QN1-L1', 'QN1', 'Lứa 1', 'CP-T1', dateCell_('2026-06-05', ss), dateCell_('2026-06-17', ss), '', DEFAULT_FLOCK, '', dateCell_('2026-06-20', ss), '', '', '', '', 'Bắt đầu từ lúc nhập gà đầu tiên (Mua gà 1)']); log.push('Đã tạo lứa QN1-L1'); }
+  if (ls.getLastRow() < 2) { ls.appendRow(['QN1-L1', 'QN1', 'Lứa 1', 'CP-T1', dateCell_('2026-06-05', ss), dateCell_('2026-06-17', ss), 16, DEFAULT_FLOCK, '', dateCell_('2026-06-20', ss), '', '', '', '', 'Bắt đầu từ lúc nhập gà đầu tiên (Mua gà 1)']); log.push('Đã tạo lứa QN1-L1'); }
   let v1 = null; try { v1 = SpreadsheetApp.openById(V1_SHEET_ID); } catch (e) { log.push('KHÔNG mở được Sheet V1: ' + e.message); }
   if (v1) [V1_TABS.d, V1_TABS.s, V1_TABS.f, V1_TABS.l].forEach(function (name) {
     if (ss.getSheetByName(name)) { log.push('Đã có tab ' + name + ' – bỏ qua'); return; }

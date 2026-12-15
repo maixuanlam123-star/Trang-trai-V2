@@ -1071,7 +1071,7 @@
       </div>
     </section>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-a<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-b<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1222,6 +1222,9 @@
           </label>
           <label id="fCatWrap">Mục chi phí
             <input id="fCat" list="catList" autocomplete="off" placeholder="vd: xây dựng, Cám"><datalist id="catList"></datalist>
+          </label>
+          <label id="fLuaWrap">Tính vào lứa
+            <select id="fLua"></select>
           </label>
         </div>
         <label class="note-field">Nội dung
@@ -1661,7 +1664,7 @@
       const STORAGE_KEY = 'trai-v2-data-' + FK;
       const OLD_STORAGE_KEYS = [];
       const DATA_VERSION = 3;
-      const DEFAULT_SYNC_URL = '';   // địa chỉ máy chủ Apps Script của trại (ẩn với người dùng)
+      const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbxptelejOe8Y_01ZH7G7A9addLF4-tuuJ_x0IDuyZ-tSe9OezHVdK_VjDZ_UlP8kkRAww/exec';   // địa chỉ máy chủ Apps Script của trại (ẩn với người dùng)
       const numberFormat = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 0 });
       const dateFormat = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
       const shortDateFormat = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh' });
@@ -1711,9 +1714,12 @@
       function escapeHtml(value) { return String(value || '').replace(/[&<>'"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' })[char]); }
       function total(records, field) { return records.reduce((sum, row) => sum + safeNumber(row[field]), 0); }
       function sortedRecords() { return [...state.records].sort((a, b) => a.date.localeCompare(b.date)); }
+      // V2: sang lứa mới (lứa sau lứa đầu) thì số gà đầu kỳ = số gà nhập của lứa đó
+      function luaReset(date, prevLua) { const lc = luaByDate(date); if (!lc || lc === prevLua) return null; const ls = farmLuas(), i = ls.findIndex(l => l.code === lc); return { code: lc, birds: i > 0 ? safeNumber(ls[i].birds) : (safeNumber(state.initialFlock) || safeNumber((ls[0] || {}).birds)) }; }
       function computedRecords() {
-        let remaining = safeNumber(state.initialFlock);
+        let remaining = safeNumber(state.initialFlock), lua0 = null;
         return sortedRecords().map(row => {
+          const rs = luaReset(row.date, lua0); if (rs) { if (lua0 !== null || !remaining) remaining = rs.birds; lua0 = rs.code; }
           const beginning = remaining;
           const deaths = Math.min(safeNumber(row.deaths), beginning);
           remaining = Math.max(0, beginning - deaths);
@@ -1724,8 +1730,9 @@
         });
       }
       function flockBeforeDate(date, ignoredDate) {
-        let remaining = safeNumber(state.initialFlock);
+        let remaining = safeNumber(state.initialFlock), lua0 = null;
         sortedRecords().filter(row => row.date !== ignoredDate && row.date < date).forEach(row => {
+          const rs = luaReset(row.date, lua0); if (rs) { if (lua0 !== null || !remaining) remaining = rs.birds; lua0 = rs.code; }
           remaining = Math.max(0, remaining - Math.min(safeNumber(row.deaths), remaining));
         });
         return remaining;
@@ -1799,7 +1806,10 @@
       }
       // ---- Tuần tuổi: tính từ mốc trong file Excel (05/06/2026 = 112 ngày tuổi = 16 tuần)
       const AGE_REF = { date: '2026-06-05', days: 112 };
-      function ageDaysOf(date) { return AGE_REF.days + Math.round((parseDate(date) - parseDate(AGE_REF.date)) / 86400000); }
+      function ageDaysOf(date) {   // V2: tuổi theo lứa (tuổi khi nhập + số ngày từ ngày nhập); lứa chưa khai tuổi thì dùng mốc V1
+        const l = CAT.luas.find(x => x.code === luaByDate(date) && x.farm === FK), ref = l && l.age > 0 && l.start ? { date: l.start, days: Math.round(l.age * 7) } : AGE_REF;
+        return ref.days + Math.round((parseDate(date) - parseDate(ref.date)) / 86400000);
+      }
       function ageText(days) { const weeks = Math.floor(days / 7), rest = days % 7; return rest ? `${weeks} tuần ${rest} ngày` : `${weeks} tuần`; }
 
       // ---- Lịch chăm sóc tham khảo theo tuần tuổi (tổng hợp từ tài liệu chuyên môn, có nguồn)
@@ -2344,7 +2354,7 @@
         if (st.mode === 'lua') {
           const ls = farmLuas(), i = ls.findIndex(l => l.code === st.key), l = ls[i]; if (!l) return null;
           const pv = i > 0 ? ls[i - 1] : null;
-          return { from: l.start, to: l.end || '9999-12-31', pfrom: pv ? pv.start : '', pto: pv ? (pv.end || addDaysIso(l.start, -1)) : '', label: luaLabel(l), prevLabel: 'lứa trước', lua: l };
+          return { from: pv && pv.end ? addDaysIso(pv.end, 1) : (pv ? l.start : '0000-01-01'), to: l.end || '9999-12-31', pfrom: pv ? pv.start : '', pto: pv ? (pv.end || addDaysIso(l.start, -1)) : '', label: luaLabel(l), prevLabel: 'lứa trước', lua: l };
         }
         if (st.mode === 'year' && /^\d{4}$/.test(st.key)) { const y = +st.key; return { from: `${y}-01-01`, to: `${y}-12-31`, pfrom: `${y - 1}-01-01`, pto: `${y - 1}-12-31`, label: `Năm ${y}`, prevLabel: 'năm trước' }; }
         if (st.mode === 'custom' && (st.from || st.to)) {
@@ -2357,7 +2367,7 @@
         return null;
       }
       const finPRange = () => periodRange(finP);
-      const inFinP = (r, rg) => !rg || (!!r.date && !r.future && r.date >= rg.from && r.date <= rg.to);
+      const inFinP = (r, rg) => !rg || (rg.lua ? luaOfRow(r) === rg.lua.code : (!!r.date && !r.future && r.date >= rg.from && r.date <= rg.to));   // V2: kỳ = lứa → theo lứa của từng khoản
       function fillPSel(st, dates, pre) {
         const mode = st.mode, wrap = $(pre + 'SelWrap'); wrap.hidden = !['month', 'quarter', 'year', 'lua'].includes(mode);
         $(pre + 'FromWrap').hidden = $(pre + 'ToWrap').hidden = mode !== 'custom';
@@ -2994,7 +3004,7 @@
         const rows = finFiltered(), pages = Math.max(1, Math.ceil(rows.length / PAGE)), admin = isAdmin(), isChi = finKind === 'chi';
         finPage = Math.min(Math.max(1, finPage), pages); const shown = rows.slice((finPage - 1) * PAGE, finPage * PAGE);
         { const rgx = finPRange(); $('finSum').textContent = `${rows.length} khoản · tổng ${vnd(sumBy(rows, r => r.amount))}` + (rgx ? ' · ' + rgx.label : ''); }
-        $('finBody').innerHTML = shown.map(r => `<tr class="${r.future ? 'bad' : ''} ${isChi ? 'k-chi' : 'k-thu'}"><td>${r.date ? dmyS(r.date) : escapeHtml(r.dateText || '—')}${r.future ? ' ⚠' : ''}</td><td>${escapeHtml(r.text)}${isChi ? `<div class="alt-note show-s-only">${escapeHtml(r.cat || '')}</div>` : ''}</td>${isChi ? `<td class="hide-s">${escapeHtml(r.cat || '—')}</td>` : ''}<td class="number ${isChi ? 'amt-chi' : 'amt-thu'}">${isChi ? '−' : '+'}${numberFormat.format(r.amount)}</td><td class="row-act admin-only"><button type="button" data-fa="edit" data-r="${r.row}">Sửa</button><button type="button" class="danger" data-fa="del" data-r="${r.row}">Xóa</button></td></tr>`).join('') || `<tr><td colspan="${isChi ? 5 : 4}" class="alt-note">Không có khoản nào.</td></tr>`;
+        $('finBody').innerHTML = shown.map(r => `<tr class="${r.future ? 'bad' : ''} ${isChi ? 'k-chi' : 'k-thu'}"><td>${r.date ? dmyS(r.date) : escapeHtml(r.dateText || '—')}${r.future ? ' ⚠' : ''}</td><td>${escapeHtml(r.text)}${isChi && r.lua ? ` <span class="us-tag" title="Gán tay: tính vào ${escapeHtml(luaName(r.lua))}">${escapeHtml(luaName(r.lua))}</span>` : ''}${isChi ? `<div class="alt-note show-s-only">${escapeHtml(r.cat || '')}</div>` : ''}</td>${isChi ? `<td class="hide-s">${escapeHtml(r.cat || '—')}</td>` : ''}<td class="number ${isChi ? 'amt-chi' : 'amt-thu'}">${isChi ? '−' : '+'}${numberFormat.format(r.amount)}</td><td class="row-act admin-only"><button type="button" data-fa="edit" data-r="${r.row}">Sửa</button><button type="button" class="danger" data-fa="del" data-r="${r.row}">Xóa</button></td></tr>`).join('') || `<tr><td colspan="${isChi ? 5 : 4}" class="alt-note">Không có khoản nào.</td></tr>`;
         $('finPager').innerHTML = pagerHtml(finPage, pages, rows.length);
       }
       // ================= Báo cáo tài chính =================
@@ -3076,16 +3086,16 @@
       function tcRange(M) {
         const rg = periodRange(tcP);
         if (!rg) return { from: '0000-01-01', to: M.today, label: 'Toàn bộ sổ (bắt đầu xuất trứng ' + dmy(M.start) + ')', all: true };
-        return { from: rg.from < '1900' ? M.start : rg.from, to: rg.to > M.today ? M.today : rg.to, label: rg.label, all: false };
+        return { from: rg.from < '1900' ? M.start : rg.from, to: rg.to > M.today ? M.today : rg.to, label: rg.label, all: false, lua: rg.lua ? rg.lua.code : '' };
       }
-      function tcCalc(M, a, b, all) {
+      function tcCalc(M, a, b, all, lua) {
         const inR = r => r.date && !r.future ? r.date >= a && r.date <= b : !!all;
         const sl = M.sales.filter(r => r.date >= a && r.date <= b);
         const rev = sumBy(sl, r => r.total), revW = sumBy(sl, r => r.wMoney), revR = sumBy(sl, r => r.rMoney);
         const eggs = sumBy(sl, r => r.qty + r.red);
         const inRp = r => r._pd ? r._pd >= a && r._pd <= b : inR(r);   // ngày tính vào lợi nhuận: khoản mua trước ngày đẻ tính ở ngày bắt đầu xuất trứng
         const th0 = M.thu.filter(inR), hoancp = sumBy(th0.filter(r => r.kind === 'hoancp'), r => r.amount);
-        const op = M.opex.filter(inRp), opexGross = sumBy(op, r => r.amount), opex = opexGross - hoancp, opexCash = sumBy(M.opex.filter(inR), r => r.amount);
+        const op = M.opex.filter(lua ? (r => luaOfChi(r) === lua) : inRp), opexGross = sumBy(op, r => r.amount), opex = opexGross - hoancp, opexCash = sumBy(M.opex.filter(inR), r => r.amount);
         const cats = new Map(); op.forEach(r => { const k = r.cat || '(chưa phân loại)'; cats.set(k, (cats.get(k) || 0) + r.amount); });
         const dep = b >= a ? M.depIn(a, b) : 0;
         const th = M.thu.filter(inR), inv = M.chi.filter(r => TC_LIFE_R(r) > 0 && inR(r)), refund = sumBy(M.refunds.filter(inR), r => r.amount);
@@ -3100,7 +3110,7 @@
       function renderTc() { finDataGen++;
         if (finGuard($('tcKpis'), 'Đang tải số liệu tài chính…')) return;
         const M = tcModel(); fillTcPSel(M);
-        const R = tcRange(M), C = tcCalc(M, R.from, R.to, R.all);
+        const R = tcRange(M), C = tcCalc(M, R.from, R.to, R.all, R.lua);
         const cum = tcCalc(M, '0000-01-01', R.to, true), before = R.all ? null : tcCalc(M, '0000-01-01', addDaysIso(R.from, -1), false);
         const mf = moneyFull, pct = (v, base) => base ? `<span class="tc-pct">${(v / base * 100).toFixed(Math.abs(v / base) < 0.1 ? 1 : 0).replace('.', ',')}%</span>` : '';
         const sign = v => v >= 0 ? 'tc-pos' : 'tc-neg';
@@ -4540,7 +4550,7 @@
       $('finKind').addEventListener('click', event => { const b = event.target.closest('button[data-k]'); if (!b) return; finKind = b.dataset.k; finPage = 1; $('finKind').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); $('finQ').value = ''; finFiltersFor = ''; renderFinTable(); });
       function openFinForm(open) { $('finFormToggle').setAttribute('aria-expanded', String(!!open)); $('finFormBody').hidden = !open; $('finFormHint').textContent = open ? '' : 'Bấm để mở'; }
       $('finFormToggle').addEventListener('click', () => openFinForm($('finFormBody').hidden));
-      function paintFinKind() { $('fCatWrap').hidden = $('fKind').value !== 'chi'; $('finForm').classList.toggle('kind-thu', $('fKind').value === 'thu'); $('finForm').classList.toggle('kind-chi', $('fKind').value !== 'thu'); }
+      function paintFinKind() { $('fCatWrap').hidden = $('fLuaWrap').hidden = $('fKind').value !== 'chi'; fillLuaSel(); $('finForm').classList.toggle('kind-thu', $('fKind').value === 'thu'); $('finForm').classList.toggle('kind-chi', $('fKind').value !== 'thu'); }
       $('fKind').addEventListener('change', paintFinKind);
       $('fDateBtn').addEventListener('click', () => { try { if ($('fDate').showPicker) { $('fDate').showPicker(); return; } } catch (_) { /* dự phòng */ } $('fDate').focus(); $('fDate').click(); });
       function resetFinForm() { finEditRow = 0; $('finForm').reset(); $('fDate').value = serverToday(); $('fKind').disabled = false; $('fCancel').textContent = 'Nhập mới'; $('finFormTitle').textContent = 'Thêm khoản thu / chi'; $('fSave').textContent = 'Lưu vào sổ'; paintFinKind(); }
@@ -4549,6 +4559,7 @@
       $('finForm').addEventListener('submit', async event => {
         event.preventDefault(); if (!isAdmin()) return;
         const kind = $('fKind').value, payload = { action: finEditRow ? 'finEdit' : 'finAdd', kind, date: $('fDate').value, text: $('fText').value, amount: Number($('fAmount').value), cat: kind === 'chi' ? $('fCat').value : '' };
+        if (kind === 'chi') payload.lua = $('fLua').value || '';
         if ($('fPass').checked) {   // khoản chuyển nhầm / hoàn lại: chi → mục riêng; thu → thêm chữ "(hoàn lại)" vào nội dung (cột thu không có mục)
           if (kind === 'chi') payload.cat = PASS_CAT;
           else if (!/ho[àa]n/i.test(payload.text)) payload.text = (payload.text + ' (hoàn lại)').slice(0, 200);
@@ -4557,7 +4568,7 @@
         $('fSave').disabled = true;
         if (!finEditRow) {   // thêm mới: hiện ngay trong danh sách, không chờ Sheet ghi xong (lỗi thì gỡ lại và trả nội dung vào ô nhập)
           const tmp = -Date.now(), d = payload.date, kept = { date: payload.date, text: payload.text, amount: $('fAmount').value, cat: payload.cat };
-          fin[kind] = (fin[kind] || []).concat({ row: tmp, date: d, dateText: d.split('-').reverse().join('/'), text: payload.text, amount: Math.round(payload.amount) || 0, cat: payload.cat });
+          fin[kind] = (fin[kind] || []).concat({ row: tmp, date: d, dateText: d.split('-').reverse().join('/'), text: payload.text, amount: Math.round(payload.amount) || 0, cat: payload.cat, lua: payload.lua || '' });
           finKind = kind; $('finKind').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === kind)); resetFinForm(); renderAlt();
           const r0 = await finCall(payload, $('finMsg'), 'Đã thêm vào sổ.', tmp);
           if (r0) showToast('Đã thêm khoản ' + (kind === 'thu' ? 'thu' : 'chi') + ' vào sổ.');
@@ -4574,7 +4585,7 @@
         const row = Number(btn.dataset.r), item = (finKind === 'chi' ? fin.chi : fin.thu).find(x => x.row === row); if (!item) return;
         if (btn.dataset.fa === 'edit') {
           finEditRow = row; $('fKind').value = finKind; $('fKind').disabled = true; paintFinKind();
-          $('fDate').value = item.date || ''; $('fAmount').value = item.amount; $('fText').value = item.text; $('fCat').value = item.cat === PASS_CAT ? '' : (item.cat || ''); $('fPass').checked = item.cat === PASS_CAT || (finKind === 'thu' && /\(ho[àa]n l[ạa]i\)/i.test(item.text || ''));
+          $('fDate').value = item.date || ''; $('fAmount').value = item.amount; $('fText').value = item.text; $('fCat').value = item.cat === PASS_CAT ? '' : (item.cat || ''); fillLuaSel(); $('fLua').value = item.lua || ''; $('fPass').checked = item.cat === PASS_CAT || (finKind === 'thu' && /\(ho[àa]n l[ạa]i\)/i.test(item.text || ''));
           $('fCancel').textContent = 'Hủy sửa'; $('finFormTitle').textContent = `Sửa khoản (dòng ${row} trong Sheet)`; $('fSave').textContent = 'Cập nhật';
           openFinForm(true); $('finForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
         }
@@ -5110,6 +5121,26 @@
       function farmLuas(code) { const c = code || FK; return CAT.luas.filter(l => l.farm === c).sort((a, b) => a.start.localeCompare(b.start)); }
       function curLua(code) { const t = serverToday(), ls = farmLuas(code); return ls.find(l => l.start <= t && (!l.end || l.end >= t)) || ls[ls.length - 1] || null; }
       function luaLabel(l) { return `${l.name} (${dmy(l.start)} – ${l.end ? dmy(l.end) : 'nay'})`; }
+      // Lứa của một ngày: đang nuôi ngày đó; ngày trống chuồng / trước lứa đầu → lứa KẾ TIẾP (chi phí chuẩn bị lứa mới);
+      // sau lứa cuối đã kết thúc mà chưa có lứa mới → lứa cuối (chi phí kết thúc lứa). Khoản chi gán tay ở cột E thì theo gán tay.
+      function luaByDate(d, code) {
+        const ls = farmLuas(code); if (!ls.length || !d) return '';
+        const cur = ls.find(l => l.start <= d && (!l.end || l.end >= d)); if (cur) return cur.code;
+        const next = ls.find(l => l.start > d); return (next || ls[ls.length - 1]).code;
+      }
+      function luaOfChi(r) {
+        if (r.lua === 'CHUNG') return '';
+        if (r.lua) return r.lua;
+        if (TC_LIFE_R(r) > 0) return '';   // tài sản / đầu tư: dùng chung, chia vào lứa qua khấu hao theo ngày
+        return r.date && !r.future ? luaByDate(r.date) : '';
+      }
+      function luaOfRow(r) { return 'cat' in r ? luaOfChi(r) : (r.date && !r.future ? luaByDate(r.date) : ''); }
+      function luaName(code) { if (code === 'CHUNG') return 'Chung'; const l = CAT.luas.find(x => x.code === code); return l ? l.name : code; }
+      function fillLuaSel() {
+        const sel = $('fLua'); if (!sel) return; const v = sel.value;
+        sel.innerHTML = '<option value="">Tự động theo ngày</option>' + farmLuas().map(l => `<option value="${escapeHtml(l.code)}">${escapeHtml(l.name)}</option>`).join('') + '<option value="CHUNG">Chung – không tính vào lứa nào</option>';
+        sel.value = [...sel.options].some(o => o.value === v) ? v : '';
+      }
       function catSet(c) {
         CAT = { farms: c.farms || [], luas: c.luas || [] };
         try { localStorage.setItem(CAT_KEY, JSON.stringify(CAT)); } catch (_) { /* bỏ qua */ }
@@ -5120,7 +5151,7 @@
         $('farmTitle').textContent = f ? f.name + (l ? ' · ' + l.name + (l.end ? ' (đã kết thúc)' : ' (đang nuôi)') : '') : '';
         const sel = $('farmSel');
         sel.innerHTML = (CAT.farms.length ? CAT.farms : [{ code: FK, name: FK }]).map(x => `<option value="${escapeHtml(x.code)}">${escapeHtml(x.code + ' · ' + x.name)}</option>`).join('');
-        sel.value = FK;
+        sel.value = FK; fillLuaSel();
         if (!$('catModal').hidden) catRender();
       }
       $('farmSel').addEventListener('change', () => {
@@ -5135,18 +5166,20 @@
         $('catFarmName').textContent = f ? f.name : FK;
         $('catFarms').innerHTML = CAT.farms.map(x => `<tr${x.code === FK ? ' class="row-today"' : ''}><td><b>${escapeHtml(x.code)}</b></td><td>${escapeHtml(x.name)}</td><td class="hide-s">${escapeHtml(x.addr || '')}</td><td class="hide-s">${escapeHtml(x.mgr || '')}</td><td class="admin-only">${adm ? `<button type="button" class="link-btn" data-cf="${escapeHtml(x.code)}">Sửa</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5">Chưa có trại nào. Quản trị chạy hàm khoiTaoV2 trong Apps Script.</td></tr>';
         const ls = farmLuas();
-        $('catLuas').innerHTML = ls.map(l => `<tr><td><b>${escapeHtml(l.name)}</b><br><small>${escapeHtml(l.code)}</small></td><td>${dmy(l.start)}${l.startEnd ? '–' + dmy(l.startEnd).slice(0, 5) : ''}</td><td class="hide-s">${dmy(l.lay)}</td><td>${l.end ? dmy(l.end) : '<i>đang nuôi</i>'}</td><td class="number">${l.birds ? numberFormat.format(l.birds) : ''}</td><td class="hide-s">${escapeHtml(l.breed || '')}</td><td class="admin-only">${adm ? `<button type="button" class="link-btn" data-cl="${escapeHtml(l.code)}">Sửa</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="7">Chưa khai báo lứa nào.</td></tr>';
+        $('catLuas').innerHTML = ls.map(l => `<tr><td><b>${escapeHtml(l.name)}</b><br><small>${escapeHtml(l.code)}</small></td><td>${dmy(l.start)}${l.startEnd ? '–' + dmy(l.startEnd).slice(0, 5) : ''}</td><td class="hide-s">${dmy(l.lay)}</td><td>${l.end ? dmy(l.end) : '<i>đang nuôi</i>'}</td><td class="number">${l.birds ? numberFormat.format(l.birds) : ''}</td><td class="hide-s">${escapeHtml(l.breed || '')}</td><td class="admin-only">${adm ? `<button type="button" class="link-btn" data-cl="${escapeHtml(l.code)}">Sửa</button>${l.end ? '' : ` <button type="button" class="link-btn" data-ce="${escapeHtml(l.code)}">Kết thúc lứa</button>`}` : ''}</td></tr>`).join('') || '<tr><td colspan="7">Chưa khai báo lứa nào.</td></tr>';
       }
       const CAT_FARM_F = [['code', 'Mã trại (vd QN2)', 'text'], ['name', 'Tên trại', 'text'], ['addr', 'Địa chỉ', 'text'], ['mgr', 'Người phụ trách', 'text'], ['note', 'Ghi chú', 'text', 1]];
       const CAT_LUA_F = [['code', 'Mã lứa (vd QN1-L2)', 'text'], ['name', 'Tên lứa', 'text'], ['breed', 'Giống', 'text'], ['start', 'Ngày nhập gà (bắt đầu lứa)', 'date'], ['startEnd', 'Nhập xong', 'date'], ['age', 'Tuổi khi nhập (tuần)', 'number'], ['birds', 'Số gà nhập', 'number'], ['price', 'Giá mua/con (đ)', 'number'], ['lay', 'Ngày đẻ đầu', 'date'], ['end', 'Ngày kết thúc lứa', 'date'], ['cullN', 'Gà loại bán (con)', 'number'], ['cullKg', 'Gà loại (kg)', 'number'], ['cullMoney', 'Tiền bán gà loại (đ)', 'number'], ['note', 'Ghi chú', 'text', 1]];
-      function catFormOpen(kind, row) {
-        catEdit = { kind, row }; const F = kind === 'farm' ? CAT_FARM_F : CAT_LUA_F, isNew = !row;
+      function catFormOpen(kind, row, ending) {
+        catEdit = { kind, row, ending }; const F = kind === 'farm' ? CAT_FARM_F : CAT_LUA_F, isNew = !row;
         if (isNew && kind === 'lua') { const ls = farmLuas(), n = ls.length + 1; row = { code: `${FK}-L${n}`, name: `Lứa ${n}`, breed: (ls[ls.length - 1] || {}).breed || '' }; }
         row = row || {};
         $('catForm').innerHTML = `<h3 class="cat-wide" style="margin:0">${kind === 'farm' ? (isNew ? 'Thêm trại' : 'Sửa trại ' + escapeHtml(row.code)) : (isNew ? 'Thêm lứa cho ' + escapeHtml(FK) : 'Sửa ' + escapeHtml(row.name || row.code))}</h3>` +
           F.map(([k, lab, t, wide]) => `<label class="${wide ? 'cat-wide' : ''}">${lab}<input name="${k}" type="${t}" value="${escapeHtml(row[k] == null ? '' : String(row[k]))}"${k === 'code' && !isNew ? ' readonly' : ''}${t === 'number' ? ' inputmode="decimal" step="any" min="0"' : ''}></label>`).join('') +
           `<div class="cat-act"><button type="submit" class="button button-primary">Lưu</button><button type="button" class="button button-secondary" data-cx="1">Huỷ</button>${kind === 'lua' && !isNew ? '<button type="button" class="button button-plain" data-cdel="1">Xoá lứa</button>' : ''}</div>` +
+          (ending ? '<label class="cat-wide" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="catCullRec" checked style="width:auto"> Ghi tiền bán gà loại vào sổ thu (nếu có số tiền)</label><p class="alt-note cat-wide" style="margin:0">Kết thúc lứa: nhập ngày kết thúc và số gà loại bán. Sau ngày này, chi phí trống chuồng tự tính vào lứa kế tiếp (chuẩn bị lứa mới); khoản kết thúc lứa cũ (bắt gà, chở gà, dọn phân) thì chọn lứa cũ ở ô "Tính vào lứa" khi nhập chi.</p>' : '') +
           (kind === 'farm' && isNew ? '<p class="alt-note cat-wide" style="margin:0">Máy chủ tự tạo các tab Số liệu / Xuất hàng / Thu chi của trại mới (theo mẫu trại đầu tiên).</p>' : '');
+        if (ending) { const e = $('catForm').querySelector('input[name=end]'); if (e && !e.value) e.value = serverToday(); }
         $('catForm').hidden = false; $('catMsg').textContent = '';
         const first = $('catForm').querySelector('input:not([readonly])'); if (first) first.focus();
       }
@@ -5161,14 +5194,20 @@
         const v = {}; $('catForm').querySelectorAll('input[name]').forEach(i => { v[i.name] = i.type === 'number' ? (i.value === '' ? '' : Number(i.value)) : i.value.trim(); });
         if (!v.code) { $('catMsg').textContent = 'Cần nhập mã.'; return; }
         if (catEdit.kind === 'farm') catSend({ farmRow: v }, 'Đã lưu trại ' + v.code + '.');
-        else { if (!v.start) { $('catMsg').textContent = 'Cần ngày nhập gà.'; return; } catSend({ luaRow: { ...v, farm: FK } }, 'Đã lưu ' + (v.name || v.code) + '.'); }
+        else {
+          if (!v.start) { $('catMsg').textContent = 'Cần ngày nhập gà.'; return; }
+          const rec = catEdit.ending && $('catCullRec') && $('catCullRec').checked && v.cullMoney > 0 && v.end;
+          catSend({ luaRow: { ...v, farm: FK } }, 'Đã lưu ' + (v.name || v.code) + '.').then(() => {
+            if (rec && $('catForm').hidden) finCall({ action: 'finAdd', kind: 'thu', date: v.end, text: `Bán gà loại ${v.name || v.code}${v.cullN ? ' (' + numberFormat.format(v.cullN) + ' con' + (v.cullKg ? ', ' + numberFormat.format(v.cullKg) + ' kg' : '') + ')' : ''}`, amount: v.cullMoney }, $('catMsg'), 'Đã kết thúc lứa và ghi tiền bán gà loại vào sổ thu.');
+          });
+        }
       });
       $('catForm').addEventListener('click', ev => {
         if (ev.target.closest('[data-cx]')) { $('catForm').hidden = true; catEdit = null; }
         if (ev.target.closest('[data-cdel]') && catEdit && catEdit.row && confirm('Xoá ' + (catEdit.row.name || catEdit.row.code) + ' khỏi danh mục? (Không xoá số liệu ngày, thu chi.)')) catSend({ luaDel: catEdit.row.code }, 'Đã xoá lứa.');
       });
       $('catFarms').addEventListener('click', ev => { const b = ev.target.closest('[data-cf]'); if (b) catFormOpen('farm', farmOf(b.dataset.cf)); });
-      $('catLuas').addEventListener('click', ev => { const b = ev.target.closest('[data-cl]'); if (b) catFormOpen('lua', CAT.luas.find(l => l.code === b.dataset.cl)); });
+      $('catLuas').addEventListener('click', ev => { const b = ev.target.closest('[data-cl]'), e = ev.target.closest('[data-ce]'); if (b) catFormOpen('lua', CAT.luas.find(l => l.code === b.dataset.cl)); if (e) catFormOpen('lua', CAT.luas.find(l => l.code === e.dataset.ce), true); });
       $('catFarmAdd').addEventListener('click', () => catFormOpen('farm', null));
       $('catLuaAdd').addEventListener('click', () => catFormOpen('lua', null));
       function catClose() { $('catModal').hidden = true; $('catForm').hidden = true; catEdit = null; }
@@ -5177,6 +5216,7 @@
       $('catModal').addEventListener('click', ev => { if (ev.target === $('catModal')) catClose(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('catModal').hidden) catClose(); });
       renderFarmUi();
+      window.__v2 = { computedRecords, luaByDate, luaOfChi };   // cho kiểm thử
 
       function isAdmin() { return sync.role === 'admin'; }
       function canSeeLog() { return sync.role === 'admin' && !sync.mgr; }
