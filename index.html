@@ -1266,7 +1266,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z4<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z5<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2417,7 +2417,7 @@
         if (!isAdmin() && !isEntry()) return;
         const row = isEntry() ? subs.find(item => item.date === date) : state.records.find(item => item.date === date); if (!row) return;
         openForm(true); editingDate = date; els.date.value = row.date; els.white.value = row.whiteEggs; els.red.value = row.redEggs; els.broken.value = row.brokenEggs; els.deaths.value = row.deaths; els.notes.value = row.notes;
-        els.save.textContent = 'Cập nhật số liệu'; els.editNotice.classList.add('show'); updateLockUi(); els.date.focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
+        els.save.textContent = 'Cập nhật số liệu'; els.editNotice.classList.add('show'); updateLockUi(); if (!TOUCH()) els.date.focus(); window.scrollTo({ top: 0, behavior: 'smooth' });
       }
       function removeRecord(date) {
         if (!isAdmin()) return;
@@ -2479,6 +2479,8 @@
       const moneyShort = n => { const a = Math.abs(n), s = n < 0 ? '−' : ''; const f = (v, d) => v.toFixed(d).replace('.', ',').replace(/,0+$/, '').replace(/(,\d)0$/, '$1'); return a >= 1e9 ? s + f(a / 1e9, 2) + ' tỷ' : a >= 1e6 ? s + f(a / 1e6, 1) + ' triệu' : s + numberFormat.format(a) + ' đ'; };
       const moneyFull = n => (n < 0 ? '−' : '') + numberFormat.format(Math.round(Math.abs(n))) + ' đ';   // số chuẩn đến hàng đơn vị
       const dmy = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? iso.slice(8) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : (iso || '');
+      // bản z5: màn cảm ứng không tự đặt con trỏ vào ô khi mở popup (bàn phím bật lên che thông tin) – người dùng tự bấm ô cần sửa
+      function TOUCH() { try { return window.matchMedia('(pointer: coarse)').matches || window.matchMedia('(hover: none)').matches; } catch (_) { return false; } }
       const dmyS = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso || '') ? `${iso.slice(8)}/${iso.slice(5, 7)}<span class="hide-s">/${iso.slice(0, 4)}</span>` : escapeHtml(iso || '');
       const dm = iso => iso.slice(8) + '/' + iso.slice(5, 7);
       const ymKey = iso => iso.slice(0, 7);
@@ -3819,7 +3821,7 @@
       $('tcCfgBody').addEventListener('change', e => { if (e.target.dataset.cfg === 'key') renderTcCfg(); });
       $('tcCfgBody').addEventListener('click', e => { const m = e.target.closest('[data-cfg=fmode]'); if (m && tcCfgDraft) { const g = m.dataset.g; if (tcCfgDraft.salvF[g]) delete tcCfgDraft.salvF[g]; else { tcCfgDraft.salvF[g] = { p: 0, w: 0, n: 0 }; delete tcCfgDraft.salv[g]; } renderTcCfg(); const inp = $('tcCfgBody').querySelector(`.sv-f[data-g="${CSS.escape(g)}"] input`); if (inp) inp.focus(); return; }
         const b = e.target.closest('[data-cfg=del]'); if (!b || !tcCfgDraft) return; tcCfgDraft.texts.splice(+b.closest('tr').dataset.i, 1); renderTcCfg(); });
-      $('tcCfgAdd').addEventListener('click', () => { if (!tcCfgDraft) tcCfgDraft = tcCfgDraftFrom(); tcCfgDraft.texts.push({ key: '', months: 36 }); renderTcCfg(); const ins = $('tcCfgTexts').querySelectorAll('input[data-cfg=key]'); if (ins.length) ins[ins.length - 1].focus(); });
+      $('tcCfgAdd').addEventListener('click', () => { if (!tcCfgDraft) tcCfgDraft = tcCfgDraftFrom(); tcCfgDraft.texts.push({ key: '', months: 36 }); renderTcCfg(); const ins = $('tcCfgTexts').querySelectorAll('input[data-cfg=key]'); if (ins.length && !TOUCH()) ins[ins.length - 1].focus(); });
       $('tcCfgReset').addEventListener('click', () => { if (!window.confirm('Đưa thời gian khấu hao về mặc định (xây dựng 8 năm, điện mặt trời 4 năm, gà hậu bị 18 tháng, giấy phép môi trường 8 năm, OCOP 3 năm)?')) return; tcCfgDraft = { preCap: false, cats: {}, salv: {}, salvF: {}, texts: TC_DEF_TEXTS.map(t => ({ ...t })) }; renderTcCfg(); altMsg($('tcCfgMsg'), 'Đã đưa về mặc định trên màn hình. Bấm "Lưu cài đặt" để áp dụng.'); });
       $('tcCfgSave').addEventListener('click', async () => {
         if (!tcCfgDraft || !isAdmin()) return;
@@ -4701,7 +4703,7 @@
         $('revDate').value = end; const full = had.length && left <= 0; $('revAmount').value = full ? '' : (had.length ? left : money); revCur._full = full;
         $('revText').value = `Bán trứng ${name} (${dm(r.from)}-${dm(end)})`;
         $('revNote').textContent = had.length ? `Sổ thu đã có ${had.length} khoản ghi cho đợt này, tổng ${revNum(hadSum)} đ. ${left > 0 ? 'Số tiền gợi ý là phần còn lại ' + revNum(left) + ' đ.' : 'ĐỢT NÀY ĐÃ THU ĐỦ. Chỉ nhập số tiền nếu thật sự có khoản thu mới (thu thừa / thu trước), kẻo ghi trùng.'}` : '';
-        altMsg($('revMsg'), ''); $('revSave').disabled = false; $('revModal').hidden = false; $('revAmount').focus();
+        altMsg($('revMsg'), ''); $('revSave').disabled = false; $('revModal').hidden = false; if (!TOUCH()) $('revAmount').focus();
       }
       let revCur = null;
       const closeRev = () => { $('revModal').hidden = true; revCur = null; };
@@ -4762,7 +4764,7 @@
       $('periodBody').addEventListener('input', event => { const tr = event.target.closest('tr.per-edit'); if (tr && event.target.matches('.pf, .pt')) previewPeriod(tr); });
       $('periodBody').addEventListener('change', event => { const tr = event.target.closest('tr.per-edit'); if (tr && event.target.matches('.pf, .pt')) previewPeriod(tr); });
       $('periodPager').addEventListener('click', event => { const b = event.target.closest('button[data-p]'); if (!b) return; periodEdit = null; periodPage = pageMove(Number($('periodPager').dataset.cur) || 1, Number($('periodPager').dataset.pages) || 1, b.dataset.p); renderSales(); });
-      $('periodAddBtn').addEventListener('click', () => { if (!isAdmin()) return; periodEdit = 0; periodPage = 1; altMsg($('periodMsg'), ''); renderSales(); const f = document.querySelector('#periodBody .per-edit .pn'); if (f) f.focus(); });
+      $('periodAddBtn').addEventListener('click', () => { if (!isAdmin()) return; periodEdit = 0; periodPage = 1; altMsg($('periodMsg'), ''); renderSales(); const f = document.querySelector('#periodBody .per-edit .pn'); if (f && !TOUCH()) f.focus(); });
       $('periodBody').addEventListener('click', async event => {
         const btn = event.target.closest('button[data-pa]'); if (!btn || !isAdmin()) return;
         const tr = btn.closest('tr'), row = Number(tr.dataset.row);
@@ -4822,7 +4824,7 @@
           `<label>Giá trứng đỏ (đ/quả)<input type="text" id="seRedPrice" inputmode="numeric" autocomplete="off" value="${r.redPrice || ''}"></label>` +
           `<label class="rev-wide">Trứng vỡ (quả)<input type="text" id="seBroken" inputmode="numeric" autocomplete="off" value="${r.broken || ''}"></label>`;
         ['seSave', 'seDel'].forEach(id => { $(id).dataset.d = date; }); $('seErr').hidden = true;
-        seTotalShow(); $('seModal').hidden = false; $('sePrice').focus(); $('sePrice').select();
+        seTotalShow(); $('seModal').hidden = false; if (!TOUCH()) { $('sePrice').focus(); $('sePrice').select(); }
       }
       $('seFields').addEventListener('input', seTotalShow);
       $('seClose').addEventListener('click', closeSe);
@@ -5702,7 +5704,7 @@
           (kind === 'farm' && isNew ? '<p class="alt-note cat-wide" style="margin:0">Máy chủ tự tạo các tab Số liệu / Xuất hàng / Thu chi của trại mới (theo mẫu trại đầu tiên).</p>' : '');
         if (ending) { const e = $('catForm').querySelector('input[name=end]'); if (e && !e.value) e.value = serverToday(); }
         $('catForm').hidden = false; $('catMsg').textContent = '';
-        const first = $('catForm').querySelector('input:not([readonly])'); if (first) first.focus();
+        const first = $('catForm').querySelector('input:not([readonly])'); if (first && !TOUCH()) first.focus();
       }
       async function catSend(payload, okText) {
         $('catMsg').textContent = 'Đang lưu…';
@@ -5972,7 +5974,7 @@
       // ----- đổi mật khẩu (mọi người) & quản lý tài khoản (quản trị) -----
       const ROLE_OPTS = [['admin', 'Quản trị'], ['mgr', 'Quản lý'], ['viewer', 'Chỉ xem'], ['entry', 'Nhập liệu']];
       const roleSel = v => ROLE_OPTS.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('');
-      function pwOpenModal(isDef) { $('pwSub').textContent = sync.name ? 'Tài khoản: ' + sync.name : ''; $('pwDef').hidden = !isDef; $('pwNew').value = ''; $('pwNew2').value = ''; altMsg($('pwMsg'), ''); $('pwSave').disabled = false; $('pwModal').hidden = false; setMenu(false); setTimeout(() => $('pwNew').focus(), 50); }
+      function pwOpenModal(isDef) { $('pwSub').textContent = sync.name ? 'Tài khoản: ' + sync.name : ''; $('pwDef').hidden = !isDef; $('pwNew').value = ''; $('pwNew2').value = ''; altMsg($('pwMsg'), ''); $('pwSave').disabled = false; $('pwModal').hidden = false; setMenu(false); if (!TOUCH()) setTimeout(() => $('pwNew').focus(), 50); }
       const pwClose = () => { $('pwModal').hidden = true; };
       $('pwOpen').addEventListener('click', () => { if (sync.role) pwOpenModal(!!sync.def); });
       $('pwClose').addEventListener('click', pwClose); $('pwCancel').addEventListener('click', pwClose);
