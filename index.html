@@ -949,28 +949,36 @@
        │ Trắng 36.800 (122,7 dây)  Đỏ 405 (1,4 dây) │
        │ Vỡ 65 · Huỷ 0 · Chết 0 · Còn 38.756        │
        └ ghi chú … ───────────────── Sửa  Xóa ┘ */
-    .day-del { color: #c0392b !important; }
+    .day-del { color: #c0392b !important; } .history-card tbody tr.h-head { display: none; } .history-card td .h-n { font-weight: inherit; }
     @media (max-width: 960px) {
       .history-card .table-wrap { overflow: visible; border: 0; background: none; }
       .history-card table, .history-card tbody { display: block; width: 100%; min-width: 0 !important; }
       .history-card tbody { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
       .history-card thead { display: none; }
-      .history-card tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; padding: 9px 12px 9px 16px; border-bottom: 1px solid var(--line); background: var(--z1); box-shadow: var(--zbar); cursor: pointer; }
+      .history-card tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 9px; padding: 9px 8px 9px 13px; border-bottom: 1px solid var(--line); background: var(--z1); box-shadow: var(--zbar); cursor: pointer; }
       .history-card tbody tr::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
       .history-card tbody tr:nth-child(even) { background: var(--z2); } .history-card tbody tr:last-child { border-bottom: 0; }
       .history-card tbody td { display: none; border: 0 !important; padding: 0 !important; text-align: left; white-space: nowrap; background: none !important; font-variant-numeric: tabular-nums; order: 4; font-weight: 800; font-size: .9rem; }
       .history-card td.h-date { display: block; order: 1; flex: 1 1 auto; font-size: 1rem; } .history-card td.h-date .h-yr { display: none; }
       .history-card td.h-rate { display: block; order: 2; text-align: right; font-size: 1rem; color: #1f7a45; } .history-card td.h-rate.h-low { color: #c0392b; }
       .history-card td.h-w, .history-card td.h-r { display: block; }
+      .history-card tbody td.h-w { background: radial-gradient(circle, #d9a800 3.1px, transparent 3.6px) no-repeat 0 55% / 7px 7px !important; padding-left: 10px !important; } .history-card tbody td.h-r { background: radial-gradient(circle, #c8372d 3.1px, transparent 3.6px) no-repeat 0 55% / 7px 7px !important; padding-left: 10px !important; }
       .history-card td.h-w::before, .history-card td.h-r::before, .history-card td.h-s::before { content: attr(data-l) " "; font-weight: 500; font-size: .84em; color: var(--muted); }
-      .history-card td.h-w .day-odd, .history-card td.h-r .day-odd { display: inline; margin-left: 4px; font-size: .74rem; font-weight: 500; color: var(--muted); }
+      .history-card td.h-w .day-odd, .history-card td.h-r .day-odd { display: inline; margin-left: 3px; font-size: .7rem; font-weight: 500; color: var(--muted); }
       .history-card td.h-bad { color: #c0392b; }
+      .history-card td.h-date .h-wd { display: none; }
+      .history-card tbody tr.h-head { display: none; }
       @media (min-width: 600px) {
-        .history-card td.h-date .h-yr { display: inline; }
-        .history-card td.h-age { display: block; order: 1; flex: 1 1 auto; font-weight: 500; color: var(--muted); font-size: .86rem; } .history-card td.h-date { flex: 0 0 auto; }
-        .history-card tbody tr::before { content: ""; order: 5; flex-basis: 100%; height: 0; }
-        .history-card td.h-s { display: block; order: 6; font-size: .84rem; font-weight: 700; }
+        .history-card tbody tr { display: grid; grid-template-columns: 5.4em minmax(0, 1.7fr) minmax(0, 1.2fr) minmax(0, .7fr) minmax(0, .6fr) minmax(0, .7fr) minmax(0, 1.1fr) 3.7em; column-gap: 10px; align-items: baseline; }
+        .history-card tbody tr.h-head { display: grid; background: #fff; box-shadow: none; cursor: default; padding-top: 8px; padding-bottom: 8px; }
+        .history-card tbody tr.h-head td { display: block; font-size: .74rem; font-weight: 700; color: var(--muted); text-align: right; } .history-card tbody tr.h-head td:first-child { text-align: left; }
+        .history-card tbody tr.h-head td.h-w, .history-card tbody tr.h-head td.h-r { text-align: left; }
+        .history-card tbody tr::before, .history-card tbody tr::after { display: none; }
+        .history-card td.h-date .h-wd { display: inline; margin-left: 5px; font-size: .74rem; font-weight: 500; color: var(--muted); }
+        .history-card td.h-date { grid-column: 1; } .history-card td.h-w { grid-column: 2; } .history-card td.h-r { grid-column: 3; } .history-card td.h-rate { grid-column: 8; grid-row: 1; }
+        .history-card td.h-s { display: block; text-align: right; } .history-card td.h-w::before, .history-card td.h-r::before, .history-card td.h-s::before { content: none; }
       }
+      @media (min-width: 600px) and (max-width: 819px) { .history-card tbody td.h-w .day-odd, .history-card tbody td.h-r .day-odd { display: block; margin-left: 0; text-align: left; } .history-card tbody td.h-w, .history-card tbody td.h-r { background-position: 0 .55em !important; } }
       .history-card td.empty-row { grid-column: 1 / -1; }
     }
     /* Lịch sử nhập liệu: số trứng căn phải thẳng cột với tiêu đề, số dây xuống dòng ngay dưới (nhỏ, căn phải) – thẳng hàng cả trên điện thoại */
@@ -1285,7 +1293,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z8<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z9<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2284,12 +2292,12 @@
         els.recordCount.textContent = display.length ? `${numberFormat.format(display.length)} bản ghi đã lưu · đang xem ${from + 1}–${from + pageRows.length}` : 'Chưa có bản ghi';
         renderPager(pageCount);
         if (!display.length) { els.history.innerHTML = '<tr><td class="empty-row" colspan="11">Chưa có số liệu hằng ngày.</td></tr>'; return; }
-        els.history.innerHTML = pageRows.map(row => `
+        els.history.innerHTML = '<tr class="h-head" aria-hidden="true"><td class="h-date">Ngày</td><td class="h-w">Trắng</td><td class="h-r">Đỏ</td><td class="h-s">Vỡ</td><td class="h-s">Huỷ</td><td class="h-s">Chết</td><td class="h-s">Gà còn</td><td class="h-rate">Đẻ</td></tr>' + pageRows.map(row => `
           <tr class="clickable" data-detail="${row.date}" title="Bấm để xem chi tiết ngày này">
-            <td class="h-date">${formatDate(row.date).slice(0, 5)}<span class="h-yr">${formatDate(row.date).slice(5)}</span></td>
+            <td class="h-date">${formatDate(row.date).slice(0, 5)}<span class="h-yr">${formatDate(row.date).slice(5)}</span><small class="h-wd">${['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(row.date + 'T00:00:00Z').getUTCDay()]}</small></td>
             <td class="h-age" title="${row.ageDays} ngày tuổi">${Math.floor(row.ageDays / 7)} tuần</td>
-            <td class="number day-col h-w" data-l="Trắng">${numberFormat.format(row.whiteEggs)}<small class="day-odd">${dayTxt2(row.whiteEggs)}</small></td>
-            <td class="number day-col h-r" data-l="Đỏ">${numberFormat.format(row.redEggs)}<small class="day-odd">${dayTxt2(row.redEggs)}</small></td>
+            <td class="number day-col h-w" data-l="Trắng"><b class="h-n">${numberFormat.format(row.whiteEggs)}</b><small class="day-odd">${dayTxt2(row.whiteEggs)}</small></td>
+            <td class="number day-col h-r" data-l="Đỏ"><b class="h-n">${numberFormat.format(row.redEggs)}</b><small class="day-odd">${dayTxt2(row.redEggs)}</small></td>
             <td class="number h-s" data-l="Vỡ">${numberFormat.format(row.brokenEggs)}</td>
             <td class="number h-s" data-l="Huỷ">${numberFormat.format(row.huyEggs)}</td>
             <td class="number h-s${row.deaths ? ' h-bad' : ''}" data-l="Gà chết">${numberFormat.format(row.deaths)}</td>
