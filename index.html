@@ -365,6 +365,8 @@
     .pc-wrap text { font-family: inherit; fill: #7a6858; font-size: 11px; }
     .pc-read { background: #fbf6ee; border: 1px solid #f0e2cd; border-radius: 14px; padding: 10px 12px; margin: 4px 0 10px; min-height: 86px; }
     .pc-read .pr-d { font-weight: 800; font-size: .95rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 8px; } .pc-read .pr-d span { font-size: .7rem; font-weight: 700; color: #fff; background: var(--green-800); border-radius: 6px; padding: 1px 6px; } .pc-read .pr-d small { color: var(--muted); font-weight: 600; font-size: .8rem; }
+    .pc-read .pr-c.pr-hist { gap: 4px; align-content: start; } .pc-read .pr-hist .pr-n { white-space: normal; } .pc-read .pr-hn { display: block; font-weight: 600; } .pc-read .pr-h { display: grid; grid-template-columns: 62px auto 1fr; align-items: baseline; gap: 0 8px; font-size: .8rem; } .pc-read .pr-h > span { color: var(--muted); font-weight: 700; } .pc-read .pr-c .pr-h b { font-size: 1rem; } .pc-read .pr-c .pr-h em { font-size: .72rem; }
+    @media (max-width: 620px) { .pc-read .pr-c.pr-hist { grid-column: 1 / -1; } }
     .pc-read .pr-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
     .pc-read .pr-c { background: #fff; border-radius: 10px; padding: 7px 9px; display: grid; gap: 1px; min-width: 0; } .pc-read .pr-n { font-size: .74rem; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .pc-read .pr-n i { display: inline-block; width: 12px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; } .pc-read .pr-n i.dash { height: 0; border-top: 3px dashed; } .pc-read .pr-n i.dot { height: 0; border-top: 3px dotted; }
     .pc-read .pr-c b { font-size: 1.15rem; font-weight: 850; font-variant-numeric: tabular-nums; } .pc-read .pr-c small { color: var(--muted); font-size: .72rem; } .pc-read .pr-c em { font-style: normal; font-size: .72rem; font-weight: 700; } .pc-read em.up { color: #1f9d55; } .pc-read em.down { color: #c0392b; }
@@ -1107,7 +1109,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-h<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-i<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2566,7 +2568,17 @@
           const isLast = best === rows[rows.length - 1];
           let h = cell(C_W, '', 'Trắng', best.price > 0 ? nf(best.price) + ' đ' : '—', best.qty > 0 ? nf(best.qty) + ' quả' : '') + cell(C_R, '', 'Đỏ', best.redPrice > 0 ? nf(best.redPrice) + ' đ' : '—', best.red > 0 ? nf(best.red) + ' quả' : '');
           refSrcs.forEach(o => { const p = refAt(o, best.date); if (p && p.w) h += cell(o.cW, 'dash', escapeHtml(o.src), nf(p.w) + ' đ', mon(p) + (/ước lượng/.test(p.note || '') ? ' · ước lượng' : ''), diff(best.price, p.w)); });
-          prevY.forEach(o => { const b = near(o.pts, best.date); if (b) h += cell(C_LT, 'dot', escapeHtml(o.src) + ' năm trước', nf(b.w) + ' đ', mon({ ...b, date: b.orig }), diff(best.price, b.w)); });
+          // Giá lịch sử theo tháng (nguồn tham khảo đầu tiên, vd Liên Trường): cùng tháng các năm trước + tháng tới các năm trước (tối đa 3 năm có số liệu)
+          prevY.forEach(o => {
+            const ym = (y0, m0) => { const d = new Date(Date.UTC(y0, m0 - 1, 1)); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0'); };
+            const mAvg = k => { const l = priceRef.rows.filter(p => p.src === o.src && p.w > 0 && p.date.slice(0, 7) === k); return l.length ? Math.round(sumBy(l, p => p.w) / l.length) : 0; }, mTxt = k => k.slice(5) + '/' + k.slice(0, 4);
+            const Y0 = +best.date.slice(0, 4), M0 = +best.date.slice(5, 7), nxK = ym(Y0, M0 + 1), nY = +nxK.slice(0, 4), nM = +nxK.slice(5);
+            const same = [1, 2, 3].map(i => ym(Y0 - i, M0)).map(k => ({ k, v: mAvg(k) })).filter(q => q.v);
+            const next = [0, 1, 2, 3].map(i => ym(nY - i, nM)).map(k => ({ k, v: mAvg(k) })).filter(q => q.v).slice(0, 3);
+            const list = (qs, ref) => qs.map((q, i) => `<span class="pr-h"><span>${mTxt(q.k)}</span><b>${nf(q.v)} đ</b>${ref ? ref(q, i) : ''}</span>`).join('');
+            if (same.length) h += `<div class="pr-c pr-hist"><span class="pr-n"><i class="dot" style="color:${C_LT}"></i>Tháng ${M0} các năm trước · ${escapeHtml(o.src)}</span>${list(same, (q, i) => i ? '' : diff(best.price, q.v))}</div>`;
+            if (next.length) h += `<div class="pr-c pr-hist"><span class="pr-n"><i class="dot" style="color:${C_LT}"></i>Tháng tới (tháng ${nM}) các năm trước · ${escapeHtml(o.src)}<small class="pr-hn">↑↓ là tăng/giảm so với tháng ${nM === 1 ? 12 : nM - 1} cùng năm</small></span>${list(next, q => { const pv = mAvg(ym(+q.k.slice(0, 4), nM - 1)); return pv ? `<em class="${q.v >= pv ? 'up' : 'down'}">${q.v >= pv ? '↑' : '↓'} ${nf(Math.abs(q.v - pv))} đ</em>` : ''; })}</div>`;
+          });
           read.innerHTML = `<div class="pr-d">${dmy(best.date)}${isLast ? ' <span>mới nhất</span>' : ''}${best.total ? `<small>Doanh thu ${nf(best.total)} đ</small>` : ''}</div><div class="pr-g">${h}</div>`;
         };
         const pick = ev => { const rc = svg.getBoundingClientRect(), vx = (ev.clientX - rc.left) * W / rc.width; let best = rows[0], bd = 1e9; rows.forEach(r => { const dd = Math.abs(x(r) - vx); if (dd < bd) { bd = dd; best = r; } }); paint(best); };
