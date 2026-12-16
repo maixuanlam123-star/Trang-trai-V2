@@ -1249,7 +1249,7 @@
     .rpt-pos { color: #15803d; } .rpt-neg { color: #c2410c; }
     .rpt-sum td { padding: 6px 8px; font-size: 13px; }
     .rpt-det tbody tr:nth-child(even) { background: #fdfaf6; }
-    .div-slip { margin-top: 18px; } .div-slip-t { width: 100%; border-collapse: collapse; margin-top: 8px; } .div-slip-t td { padding: 7px 4px; vertical-align: top; border-bottom: 1px dotted #bbb; } .div-slip-t td:first-child { width: 34%; color: #555; }
+    .div-slip { margin-top: 18px; } .slip-f { margin: 14px 0 6px; } .slip-f p { margin: 0; padding: 8px 0 6px; border-bottom: 1px dotted #aaa; line-height: 1.45; } .slip-f p > span { color: #555; margin-right: 4px; }
     .div-sign4 { flex-wrap: wrap; gap: 10px 4px; } .div-sign4 > div { flex: 1 1 18%; min-width: 92px; font-size: .86em; }
     .div-head { display: flex; align-items: center; gap: 8px; } .div-head .div-tg { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; } .div-head .div-tg h2 { flex: 1 1 auto; min-width: 0; margin: 0; } .div-head .rpt-btn { flex: none; }
     #tcDivCard .div-sub { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; padding: 8px 2px; border-top: 1px solid var(--line); } #tcDivCard .div-sub h3 { flex: 1 1 auto; margin: 0; font-size: 1rem; }
@@ -1559,7 +1559,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z19<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z20<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1758,7 +1758,7 @@
         <div class="table-wrap" style="margin-top:10px"><table class="alt-table tc-table stk stk-w" id="tcQt"></table></div>
         <p class="tc-note alt-note" id="tcQtNote"></p></article>
       <article class="card rep-card" id="tcDivCard" hidden><div class="card-head div-head"><button type="button" class="lab-tg div-tg" data-dt="card" aria-expanded="true"><h2 id="tcDivTitle">Tạm chia lợi nhuận</h2><span class="care-chevron" aria-hidden="true">›</span></button><button type="button" class="rpt-btn tc-noprint" id="tcDivAdd" hidden title="Lập đợt tạm chia lợi nhuận cho cổ đông"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Lập đợt</span></button></div>
-        <div data-dtb="card"><div class="div-kpis" id="tcDivKpis"></div>
+        <div class="div-kpis" id="tcDivKpis"></div><div data-dtb="card">
         <button type="button" class="lab-tg div-sub" data-dt="rounds" aria-expanded="true"><h3 id="tcDivRoundsH">Các đợt tạm chia</h3><span class="care-chevron" aria-hidden="true">›</span></button>
         <div class="table-wrap" data-dtb="rounds"><table class="alt-table tc-table stk stk-w" id="tcDivRounds"></table></div>
         <button type="button" class="lab-tg div-sub" data-dt="hold" aria-expanded="true"><h3 id="tcDivHoldH">Từng người góp vốn</h3><span class="care-chevron" aria-hidden="true">›</span></button>
@@ -2221,7 +2221,7 @@
       setInterval(() => { if (!document.hidden) checkAppUpdate(); }, 180000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) checkAppUpdate(); });
       setTimeout(checkAppUpdate, 4000);
-      const showSrv = v => { try { const e = document.querySelector('#srvVer'); if (!e) return; e.textContent = v ? ' · Máy chủ ' + String(v).slice(0, 20) : ' · MÁY CHỦ BẢN CŨ – cần dán Code.gs mới vào Apps Script'; e.style.color = v ? '' : '#b42318'; e.style.fontWeight = v ? '' : '700'; } catch (_) { /* bỏ qua */ } };   // máy chủ không báo số bản = Code.gs trước 24/11   // bản Code.gs máy chủ đang chạy
+      let SRV_VER = ''; const showSrv = v => { SRV_VER = String(v || ''); try { const e = document.querySelector('#srvVer'); if (!e) return; e.textContent = v ? ' · Máy chủ ' + String(v).slice(0, 20) : ' · MÁY CHỦ BẢN CŨ – cần dán Code.gs mới vào Apps Script'; e.style.color = v ? '' : '#b42318'; e.style.fontWeight = v ? '' : '700'; } catch (_) { /* bỏ qua */ } };   // máy chủ không báo số bản = Code.gs trước 24/11   // bản Code.gs máy chủ đang chạy
       const dayTxt = n => `(${(Math.round(n / 300 * 10) / 10).toLocaleString('vi-VN')} dây)`;   // quy ra dây: 1 dây = 300 quả
       const dayTxt2 = n => `${(Math.round(n / 300 * 10) / 10).toLocaleString('vi-VN')} dây`;   // bản không ngoặc (dòng phụ dưới con số)
       function formatDate(date) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date); return m ? m[3] + '/' + m[2] + '/' + m[1] : dateFormat.format(parseDate(date)); }
@@ -3765,7 +3765,7 @@
           <tr class="tc-sum" data-tx="inAll"><td>Tổng tiền vào</td><td class="number tc-pos">${mf(inSum)}</td></tr>
           <tr class="tc-sec"><td colspan="2">Tiền ra</td></tr>
           <tr data-tx="opexCash"><td class="tc-ind">Chi phí vận hành</td><td class="number">${mf(C.opexCash)}</td></tr>
-          <tr data-tx="inv"><td class="tc-ind">Chi đầu tư</td><td class="number">${mf(C.invest)}</td></tr>${C.loanPay ? `<tr data-tx="loanPay"><td class="tc-ind">Trả nợ gốc vay</td><td class="number">${mf(C.loanPay)}</td></tr>` : ''}${C.refund ? `<tr data-tx="refund"><td class="tc-ind">Hoàn trả tiền góp thừa<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.refund)}</td></tr>` : ''}${C.div ? `<tr data-tx="div"><td class="tc-ind">Tạm chia lợi nhuận<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.div)}</td></tr>` : ''}${C.passOut ? `<tr data-tx="chk:pass"><td class="tc-ind">Chuyển nhầm (đã được trả về)<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.passOut)}</td></tr>` : ''}
+          <tr data-tx="inv"><td class="tc-ind">Chi đầu tư</td><td class="number">${mf(C.invest)}</td></tr>${C.loanPay ? `<tr data-tx="loanPay"><td class="tc-ind">Trả nợ gốc vay</td><td class="number">${mf(C.loanPay)}</td></tr>` : ''}${C.refund ? `<tr data-tx="refund"><td class="tc-ind">Hoàn trả tiền góp thừa<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.refund)}</td></tr>` : ''}${C.div ? divGroups((M.divs || []).filter(r => txInR(r, R.from, R.to, R.all))).map(g => `<tr data-tx="div:${escapeHtml(g.key)}"><td class="tc-ind">Tạm chia lợi nhuận ${escapeHtml(g.key.replace(/^Đợt/, 'đợt'))}<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(g.amount)}</td></tr>`).join('') : ''}${C.passOut ? `<tr data-tx="chk:pass"><td class="tc-ind">Chuyển nhầm (đã được trả về)<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.passOut)}</td></tr>` : ''}
           <tr class="tc-sum" data-tx="outAll"><td>Tổng tiền ra</td><td class="number tc-neg">${mf(outSum)}</td></tr>
           <tr class="tc-sum" data-tx="flow"><td>Lưu chuyển trong kỳ</td><td class="number ${sign(inSum - outSum)}">${mf(inSum - outSum)}</td></tr>
           <tr class="tc-big" data-tx="cashEnd"><td>Tồn quỹ cuối kỳ</td><td class="number ${sign(open + inSum - outSum)}">${mf(open + inSum - outSum)}</td></tr></tbody>`;
@@ -3844,7 +3844,7 @@
           v: part === 'w' ? r.wMoney : part === 'r' ? r.rMoney : r.total }));
         const opIn = M.opex.filter(r => r._pd ? r._pd >= R.from && r._pd <= R.to : txInR(r, R.from, R.to, R.all)), opCashIn = M.opex.filter(r => txInR(r, R.from, R.to, R.all));
         const invIn = M.chi.filter(r => TC_LIFE_R(r) > 0 && txInR(r, R.from, R.to, R.all));
-        const refIn = M.refunds.filter(r => txInR(r, R.from, R.to, R.all)), divIn = (M.divs || []).filter(r => txInR(r, R.from, R.to, R.all));
+        const refIn = M.refunds.filter(r => txInR(r, R.from, R.to, R.all)), divIn = (M.divs || []).filter(r => txInR(r, R.from, R.to, R.all) && (!/^div:/.test(key) || divKeyOf(r) === key.slice(4)));
         const thIn = M.thu.filter(r => txInR(r, R.from, R.to, R.all));
         const depOf = (x, a, b) => { const lo = Math.max(x.d0, dayN(a)), hi = Math.min(x.d0 + x.lifeDays, dayN(b) + 1), dd = hi > lo ? hi - lo : 0; return { dd, v: x.base * dd / x.lifeDays }; };
         const depRows = g => M.assets.filter(x => !g || x.group === g).map(x => ({ x, ...depOf(x, R.from, R.to) })).filter(o => Math.abs(o.v) > 0.5).sort((p, q) => String(p.x.date || '9999').localeCompare(String(q.x.date || '9999')) || q.v - p.v)
@@ -3886,7 +3886,7 @@
           case 'inAll': return { t: 'Tổng tiền vào', why: 'Toàn bộ các khoản trong Sổ thu trong kỳ – khớp "TỔNG THU" của Google Sheet. Gồm cả các khoản <b>không phải thu nhập</b> (vốn góp, góp chung đầu tư, tiền chi phí được hoàn lại, tiền chuyển nhầm được trả về…); các khoản này không tính vào lợi nhuận.', calc: [ln('Thu bán trứng', C.egg, '+'), ln('Vốn góp (gồm tiền góp thừa)', C.von, '+'), ...(C.gopdt ? [ln(gopLabelOf(), C.gopdt, '+')] : []), ...(C.tl ? [ln('Bán gà loại', C.tl, '+')] : []), ...(C.vay ? [ln('Tiền vay', C.vay, '+')] : []), ...(C.hoancp ? [ln('Chi phí được hoàn lại', C.hoancp, '+')] : []), ...['lai', 'phan', 'khac'].filter(k => C.khacSub[k]).map(k => ln(KHAC_SUB_VN[k], C.khacSub[k], '+')), ...(C.passIn ? [ln('Tiền chuyển nhầm được trả về', C.passIn, '+')] : []), ln('Tổng tiền vào', X.inSum, '=', 1)], lt: 'Các khoản thu', cols: thuCols, rows: thuRows(thIn.concat(M.passPairs.filter(o => o.t && txInR(o.t, R.from, R.to, R.all)).map(o => ({ ...o.t, kind: 'khac' })))) };
           case 'inv': return { t: 'Chi đầu tư', why: 'Tiền đã trả ra trong kỳ cho các khoản có khấu hao (theo thẻ "Cài đặt khấu hao"). Khác với khấu hao (là phần hao mòn được tính vào chi phí).', calc: [ln('Chi đầu tư', C.invest, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(invIn) };
           case 'outAll': return { t: 'Tổng tiền ra', why: 'Toàn bộ các khoản trong Sổ chi trong kỳ – khớp "TỔNG CHI" của Google Sheet. Gồm cả các khoản <b>không phải chi phí</b> (chi đầu tư, trả nợ gốc vay, hoàn trả tiền góp thừa, chuyển nhầm…).', calc: [ln('Chi phí vận hành', C.opexCash, '+'), ln('Chi đầu tư', C.invest, '+'), ...(C.loanPay ? [ln('Trả nợ gốc vay', C.loanPay, '+')] : []), ...(C.refund ? [ln('Hoàn trả tiền góp thừa', C.refund, '+')] : []), ...(C.passOut ? [ln('Chuyển nhầm (đã được trả về)', C.passOut, '+')] : []), ln('Tổng tiền ra', X.outSum, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(opCashIn.concat(invIn, M.loanPays.filter(r => txInR(r, R.from, R.to, R.all)), refIn, M.passPairs.filter(o => txInR(o.c, R.from, R.to, R.all)).map(o => o.c))) };
-          case 'div': return { t: 'Tạm chia lợi nhuận cho cổ đông', why: 'Tiền chia cho cổ đông theo tỷ lệ vốn khi lứa còn đang nuôi (tạm ứng lợi nhuận). Đây <b>không phải chi phí</b> nên không trừ vào lợi nhuận; là phân phối vốn chủ sở hữu: làm giảm tồn quỹ và giảm lợi nhuận chưa chia. Phần chia vượt lãi tạm tính của lứa được coi là hoàn vốn. Cuối lứa quyết toán trừ lại số đã tạm chia. App nhận ra khoản này khi mục chi là "Tạm chia lợi nhuận" hoặc nội dung có chữ "tạm chia / chia lãi / chia lợi nhuận / cổ tức".', calc: [ln('Tạm chia lợi nhuận', C.div, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(divIn) };
+          case 'div': return { t: 'Tạm chia lợi nhuận' + (arg ? ' ' + arg.replace(/^Đợt/, 'đợt') : ''), why: 'Tiền chia cho cổ đông theo tỷ lệ vốn khi lứa còn đang nuôi (tạm ứng lợi nhuận). Đây <b>không phải chi phí</b> nên không trừ vào lợi nhuận; là phân phối vốn chủ sở hữu: làm giảm tồn quỹ và giảm lợi nhuận chưa chia. Phần chia vượt lãi tạm tính của lứa được coi là hoàn vốn. Cuối lứa quyết toán trừ lại số đã tạm chia. App nhận ra khoản này khi mục chi là "Tạm chia lợi nhuận" hoặc nội dung có chữ "tạm chia / chia lãi / chia lợi nhuận / cổ tức".', calc: [ln('Tạm chia lợi nhuận', sumBy(divIn, r => r.amount), '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(divIn) };
           case 'refund': return { t: 'Hoàn trả vốn góp', why: 'Tiền trả lại cho người góp vốn (ví dụ góp thừa). Đây <b>không phải chi phí</b> nên không trừ vào lợi nhuận; chỉ làm giảm tồn quỹ và giảm số vốn góp thực tế. App nhận ra khoản này khi nội dung có chữ "hoàn / trả lại / rút" kèm tên người góp, hoặc ghi "hoàn vốn / trả vốn / rút vốn".', calc: [ln('Hoàn trả vốn góp', C.refund, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(refIn) };
           case 'flow': return { t: 'Lưu chuyển trong kỳ', why: 'Tiền vào trừ tiền ra trong kỳ: dương là quỹ tăng, âm là quỹ giảm.', calc: [ln('Tổng tiền vào', X.inSum, '+'), ln('Tổng tiền ra', X.outSum, '−'), ln('Lưu chuyển', X.inSum - X.outSum, '=', 1)] };
           case 'cashEnd': return { t: 'Tồn quỹ cuối kỳ', why: 'Số tiền theo sổ thu chi lẽ ra đang còn (tiền mặt + ngân hàng) đến ' + dmy(R.to) + '. Khi chọn "Toàn bộ", số này bằng ô "Còn lại (thu − chi)" ở trang Thu chi.',
@@ -4894,7 +4894,7 @@
       // - Máy chủ trả lời rõ (ghi xong / từ chối): bỏ mã; lần bấm sau là ý định mới, mã mới.
       // - Đang lưu mà bấm lần nữa đúng nội dung đó: hỏi lại (ghi thêm một khoản thật giống hệt, hay chờ lần đang lưu).
       // - Tải lại trang / mất mạng giữa chừng: lần mở app sau, các thao tác chưa có kết quả được gửi lại với ĐÚNG mã cũ (máy chủ lưu mã bền vững nên không ghi trùng).
-      const OUTBOX_KEY = 'trai-v2-outbox-' + FK, OP_RE = /^(finAdd|finEdit|finClear|periodSet|periodClear)$/;
+      const OUTBOX_KEY = 'trai-v2-outbox-' + FK, OP_RE = /^(finAdd|finAddMany|finEdit|finClear|periodSet|periodClear)$/;
       const opState = new Map();   // nội dung → { id, busy }
       function outboxRead() { try { const l = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (_) { return []; } }
       // Kiểm toán 03: KHÔNG tự bỏ thao tác chưa xác nhận. Đầy (OUTBOX_MAX) hoặc không lưu được vào máy → báo rõ và KHÔNG gửi thao tác mới.
@@ -5888,7 +5888,9 @@
       function luaShares(l) {   // [{name, pct}] – ô "Tỷ lệ vốn lứa" của lứa, trống thì theo bảng góp vốn (THU CHI cột I–L)
         const own = String(l && l.shares || '').split(/[;\n]+/).map(x => { const m = /^\s*(.+?)\s*[:=]\s*([\d.,]+)\s*%?\s*$/.exec(x); return m ? { name: m[1], pct: Number(m[2].replace(',', '.')) } : null; }).filter(x => x && x.pct > 0);
         if (own.length) return { list: own, own: true };
-        return { list: (fin.holders || []).filter(h => h.pct > 0).map(h => ({ name: h.name, pct: h.pct })), own: false };
+        // z20: tỷ lệ tính từ SỐ VỐN GÓP THỰC (cột TỔNG GÓP), không từ % đã làm tròn 2 số lẻ (60,48% + … = 100,01% làm lệch tiền chia)
+        const hs = (fin.holders || []).filter(h => h.pct > 0), tg = sumBy(hs, h => Number(h.total) > 0 ? Number(h.total) : 0), exact = tg > 0 && hs.every(h => Number(h.total) > 0 && Math.abs(Number(h.total) / tg * 100 - h.pct) < 0.006);   // chỉ dùng số vốn khi khớp % đã ghi (lệch do làm tròn 2 số lẻ)
+        return { list: hs.map(h => ({ name: h.name, pct: exact ? Number(h.total) / tg * 100 : h.pct })), own: false };
       }
       // ===== z19: Tạm chia lợi nhuận trong lứa =====
       // Kế toán: tạm chia = phân phối lợi nhuận cho chủ sở hữu (Nợ 421 / Có 111-112), KHÔNG phải chi phí → không trừ vào lãi lứa, chỉ giảm tồn quỹ
@@ -5896,6 +5898,8 @@
       // (giảm vốn góp của người nhận). Cuối lứa: phần còn được nhận = lãi lứa × tỷ lệ − đã tạm chia.
       const nameKey = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
       const tcCashOf = X0 => (X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn) - (X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut);
+      const divKeyOf = r => { const m = /đ[ợo]t\s*(\d+)/i.exec(String(r.text || '').normalize('NFC')); return m ? 'Đợt ' + m[1] : 'Ngày ' + (r.date ? dmy(r.date) : '—'); };
+      function divGroups(rows) { const out = []; rows.forEach(r => { const k = divKeyOf(r); let g = out.find(x => x.key === k); if (!g) out.push(g = { key: k, date: r.date || '', amount: 0 }); g.amount += r.amount; if (r.date && (!g.date || r.date < g.date)) g.date = r.date; }); return out.sort((x, y) => String(x.date || '9').localeCompare(String(y.date || '9'))); }
       function divCalc(M, l) {
         const rg = periodRange({ mode: 'lua', key: l.code }); if (!rg) return null;
         const a = rg.from < '1900' ? M.start : rg.from, b = rg.to > M.today ? M.today : rg.to;
@@ -5929,10 +5933,12 @@
         $('tcDivRoundsH').textContent = `Các đợt tạm chia (${d.rounds.length})`; $('tcDivHoldH').textContent = `Từng người góp vốn (${d.hold.length})`;
         $('tcDivNote').textContent = 'Tạm chia là phân phối lợi nhuận cho người góp vốn, không phải chi phí: không làm giảm lãi của lứa, chỉ giảm tồn quỹ và lợi nhuận chưa chia. Phần lãi của các đợt tính theo thứ tự ngày trong giới hạn lãi tạm tính hiện tại; phần chia vượt lãi là hoàn vốn (giảm vốn góp của người nhận).' + (l.end ? '' : ' Lãi tạm tính còn thay đổi đến khi kết thúc lứa; quyết toán cuối lứa sẽ trừ số đã tạm chia.') + ` Tỷ lệ chia theo ${d.own ? 'ô "Tỷ lệ vốn lứa"' : '% góp vốn'}.`;
       }
-      function divAlloc(total, hold) {   // chia theo tỷ lệ, làm tròn 1.000 đ; phần lẻ dồn cho người tỷ lệ lớn nhất → tổng đúng bằng số tiền
-        const a = hold.map(h => ({ name: h.name, pct: h.pct, amt: Math.floor(total * h.pct / 1000) * 1000 }));
-        const big = a.slice().sort((x, y) => y.pct - x.pct)[0]; if (big) big.amt += total - sumBy(a, x => x.amt);
-        return a;
+      function divAlloc(total, hold) {   // chia theo tỷ lệ vốn thực, làm tròn 1.000 đ theo phần dư lớn nhất → mỗi người lệch < 1.000 đ, tổng đúng bằng số tiền
+        const U = 1000, a = hold.map(h => { const x = total * h.pct; return { name: h.name, pct: h.pct, amt: Math.floor(x / U) * U, rem: x - Math.floor(x / U) * U }; });
+        let left = total - sumBy(a, x => x.amt);
+        a.slice().sort((x, y) => y.rem - x.rem || y.pct - x.pct).forEach(x => { if (left >= U) { x.amt += U; left -= U; } });
+        if (left && a.length) a.slice().sort((x, y) => y.pct - x.pct)[0].amt += left;   // tổng không chia hết 1.000 đ: phần lẻ cho người tỷ lệ lớn nhất
+        return a.map(({ rem, ...x }) => x);
       }
       function divPopHtml() {
         const c = divCtx; if (!c) return '<p class="alt-note">Chưa chọn lứa.</p>';
@@ -5960,6 +5966,14 @@
         const rows = divAlloc(total, c.d.hold).filter(x => x.amt > 0);
         if (!window.confirm(`Ghi ${rows.length} phiếu chi "${DIV_CAT} ${name}" ngày ${dmy(date)}, tổng ${moneyFull(total)}, vào Sổ thu chi?`)) return;
         c.busy = true; c.form = { date, name }; $('divGo').disabled = true;
+        // z20: máy chủ từ 16/12/2026-h ghi cả đợt trong MỘT yêu cầu (nhanh, đủ hoặc không dòng nào, gửi lại không trùng)
+        const vOf = v => { const m = /^(\d+)\/(\d+)\/(\d+)-([a-z]+)$/.exec(v || ''); return m ? `${m[3]}${m[2].padStart(2, '0')}${m[1].padStart(2, '0')}${m[4].padStart(2, ' ')}` : ''; };
+        if (vOf(SRV_VER) >= vOf('16/12/2026-h') || window.__demoServer) {
+          const r = await finCall({ action: 'finAddMany', kind: 'chi', rows: rows.map(x => ({ date, text: `${DIV_CAT} ${name} – ${x.name}`, amount: x.amt, cat: DIV_CAT, lua: c.l.code })) }, $('divMsg'), `Đang ghi ${rows.length} phiếu…`);
+          c.busy = false;
+          if (!r) { divPreview(); altMsg($('divMsg'), `Chưa ghi được đợt này (không phiếu nào được ghi). ${$('divMsg').textContent} Bấm Ghi lại – không bị ghi trùng.`, true); return; }
+          c.done = new Set(); c.key = ''; c.form = null; popClose(); showToast(`Đã ghi ${name}: ${rows.length} phiếu chi tạm chia lợi nhuận, tổng ${moneyFull(total)}.`); loadFin(true); return;
+        }
         let n = 0;
         for (const x of rows) {
           if (c.done.has(x.name)) { n++; continue; }
@@ -6000,9 +6014,8 @@
           <div class="rpt-sign"><div><b>Người lập biểu</b><br><i>(Ký, ghi rõ họ tên)</i></div><div><b>Kế toán</b><br><i>(Ký, ghi rõ họ tên)</i></div><div><b>Chủ trại</b><br><i>(Ký, ghi rõ họ tên)</i></div></div>
           <p class="rpt-foot rpt-mu">Tạm chia lợi nhuận là phân phối lợi nhuận cho người góp vốn theo tỷ lệ vốn lứa, không phải chi phí. Số liệu lấy từ Sổ thu chi (mục "Tạm chia lợi nhuận").</p></div>`;
         const slip = r => `<div class="rpt-page div-slip">${head}<h1>PHIẾU CHI</h1><p class="rpt-sub">Ngày ${D.date ? dmy(D.date) : '—'} · Số: TC${slug ? slug.padStart(2, '0') : ''}-${String(r.no).padStart(2, '0')}</p>
-          <table class="div-slip-t"><tbody><tr><td>Họ và tên người nhận tiền:</td><td><b>${e(r.name)}</b></td></tr><tr><td>Lý do chi:</td><td>Tạm chia lợi nhuận ${e(D.lua)} – ${e(D.key)}${r.pct != null ? ` (tỷ lệ vốn lứa ${pc(r.pct)})` : ''}</td></tr><tr><td>Số tiền:</td><td><b>${mf(r.amount)}</b></td></tr><tr><td>Viết bằng chữ:</td><td><i>${vnWords(r.amount)}.</i></td></tr><tr><td>Kèm theo:</td><td>Bảng tổng hợp tạm chia lợi nhuận ${e(D.key)}</td></tr></tbody></table>
-          <div class="rpt-sign div-sign4"><div><b>Chủ trại</b><br><i>(Ký, họ tên)</i></div><div><b>Kế toán</b><br><i>(Ký, họ tên)</i></div><div><b>Người lập phiếu</b><br><i>(Ký, họ tên)</i></div><div><b>Thủ quỹ</b><br><i>(Ký, họ tên)</i></div><div><b>Người nhận tiền</b><br><i>(Ký, họ tên)</i></div></div>
-          <p class="rpt-foot rpt-mu">Đã nhận đủ số tiền (viết bằng chữ): ................................................................</p></div>`;
+          <div class="slip-f"><p><span>Họ và tên người nhận tiền:</span> <b>${e(r.name)}</b></p><p><span>Lý do chi:</span> Tạm chia lợi nhuận ${e(D.lua)} – ${e(D.key)}${r.pct != null ? ` (tỷ lệ vốn ${pc(r.pct)})` : ''}</p><p><span>Số tiền:</span> <b>${mf(r.amount)}</b></p><p><span>Viết bằng chữ:</span> <i>${vnWords(r.amount)}.</i></p><p><span>Kèm theo:</span> Bảng tổng hợp tạm chia lợi nhuận ${e(D.key)}</p></div>
+          <div class="rpt-sign div-sign4"><div><b>Chủ trại</b><br><i>(Ký, họ tên)</i></div><div><b>Kế toán</b><br><i>(Ký, họ tên)</i></div><div><b>Người lập phiếu</b><br><i>(Ký, họ tên)</i></div><div><b>Thủ quỹ</b><br><i>(Ký, họ tên)</i></div><div><b>Người nhận tiền</b><br><i>(Ký, họ tên)</i></div></div></div>`;
         return sum + D.rows.map(slip).join('');
       }
       function divRptXlsx(D) {
