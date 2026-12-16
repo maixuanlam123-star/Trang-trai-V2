@@ -473,9 +473,9 @@
     .sl-w i { background: #d9a800; } .sl-r i { background: #c8372d; }
     .sl-l2 s { text-decoration: none; } .sl-l2 em { font-style: normal; }
     @media (min-width: 600px) {
-      .sl-hd, .sl-day { display: grid; grid-template-columns: 5.4em minmax(0, 1.3fr) minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; padding: 10px 12px 10px 16px; }
+      .sl-hd, .sl-day { display: grid; grid-template-columns: 5.4em minmax(0, 1.3fr) minmax(0, 1fr) 8.8em; align-items: baseline; column-gap: 12px; padding: 10px 12px 10px 16px; }
       .sl-hd { font-size: .74rem; font-weight: 700; color: var(--muted); background: #fff; border-bottom: 1px solid var(--line); padding-top: 8px; padding-bottom: 8px; }
-      .sl-hd i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+      .sl-hd span:nth-child(2), .sl-hd span:nth-child(3) { padding-left: 12px; }
       .sl-l2 s { display: none; } .sl-l2 b { font-size: 1rem; font-weight: 800; } .sl-l2 em { display: block; font-size: .78rem; padding-left: 13px; } .sl-l2 em.x0 { display: none; } .sl-l2 i { margin-right: 5px; width: 7px; height: 7px; }
       .sl-hd span:last-child { text-align: right; }
       .sl-l1, .sl-l2 { display: contents; }
@@ -933,12 +933,12 @@
     }
     /* bản z10: màn mở to 600–1099px (Z Fold) – đợt xuất hàng dạng bảng 1 hàng có tiêu đề cột, giống Lịch sử nhập liệu */
     @media (min-width: 600px) and (max-width: 1099px) {
-      #periodCard thead { display: block; } #periodCard thead tr, #periodCard tbody tr:not(.per-edit), #periodCard tfoot tr { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, .75fr) minmax(0, 1.3fr) auto auto; grid-template-areas: "n w r m v a" "g wp rp m v a"; column-gap: 8px; row-gap: 1px; align-items: baseline; padding: 10px 12px 10px 16px; }
-      #periodCard thead tr { grid-template-areas: "n w r m v a"; background: #fff; border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; padding-top: 8px; padding-bottom: 8px; }
+      #periodCard thead { display: block; } #periodCard thead tr, #periodCard tbody tr:not(.per-edit), #periodCard tfoot tr { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr) minmax(0, .7fr) minmax(0, 1.35fr) 8.6em; grid-template-areas: "n w r m a" "g wp rp m a"; column-gap: 8px; row-gap: 1px; align-items: baseline; padding: 10px 12px 10px 16px; }
+      #periodCard thead tr { grid-template-areas: "n w r m a"; background: #fff; border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; padding-top: 8px; padding-bottom: 8px; }
       #periodCard tbody { border-radius: 0 0 14px 14px; }
       #periodCard thead th { display: none; border: 0; padding: 0; background: none; font-size: .74rem; font-weight: 700; color: var(--muted); text-align: left; white-space: nowrap; }
-      #periodCard thead th:nth-child(1) { display: block; grid-area: n; } #periodCard thead th:nth-child(3) { display: block; grid-area: w; } #periodCard thead th:nth-child(5) { display: block; grid-area: r; } #periodCard thead th:nth-child(7) { display: block; grid-area: m; text-align: right; }
-      #periodCard thead th:nth-child(3)::before, #periodCard thead th:nth-child(5)::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; background: #d9a800; } #periodCard thead th:nth-child(5)::before { background: #c8372d; }
+      #periodCard thead th:nth-child(1) { display: block; grid-area: n; } #periodCard thead th:nth-child(3) { display: block; grid-area: w; } #periodCard thead th:nth-child(5) { display: block; grid-area: r; } #periodCard thead th:nth-child(7) { display: block; grid-area: m; text-align: right !important; }
+      #periodCard thead th:nth-child(3), #periodCard thead th:nth-child(5) { padding-left: 12px; }
       #periodCard tr:not(.per-edit) td:nth-child(1) { grid-area: n !important; } #periodCard tr:not(.per-edit) td.per-range { grid-area: g; margin: 0 !important; font-size: .74rem !important; } #periodCard tr:not(.per-edit) td.per-range .hide-s { display: none !important; }
       #periodCard tr:not(.per-edit) td.pm { grid-area: m !important; align-self: center; justify-self: end; } #periodCard tr:not(.per-edit) td.pm::after { content: none !important; } #periodCard tr:not(.per-edit) td.row-act button { padding: 5px 9px !important; font-size: .8rem !important; }
       #periodCard tr:not(.per-edit) td.pw, #periodCard tr:not(.per-edit) td.pwv, #periodCard tr:not(.per-edit) td.pr, #periodCard tr:not(.per-edit) td.prv { display: block !important; padding: 0 !important; }
@@ -946,9 +946,10 @@
       #periodCard tr:not(.per-edit) td.pw { background: radial-gradient(circle, #d9a800 3.1px, transparent 3.6px) no-repeat 0 55% / 7px 7px !important; } #periodCard tr:not(.per-edit) td.pr { background: radial-gradient(circle, #c8372d 3.1px, transparent 3.6px) no-repeat 0 55% / 7px 7px !important; }
       #periodCard tr:not(.per-edit) td.pwv { grid-area: wp; padding-left: 12px !important; font-size: .78rem !important; color: var(--muted); } #periodCard tr:not(.per-edit) td.prv { grid-area: rp; padding-left: 12px !important; font-size: .78rem !important; color: var(--muted); }
       #periodCard tr:not(.per-edit) td.pwv::before, #periodCard tr:not(.per-edit) td.prv::before { content: "TB " !important; font-size: inherit !important; }
-      #periodCard tr:not(.per-edit) td.viewer-only { grid-area: v; margin: 0 !important; align-self: center; } #periodCard tr:not(.per-edit) td.row-act { grid-area: a; margin: 0 !important; align-self: center; }
+      #periodCard tr:not(.per-edit) td.viewer-only { grid-area: a; margin: 0 !important; align-self: center; justify-self: end; } #periodCard tr:not(.per-edit) td.row-act { grid-area: a; margin: 0 !important; align-self: center; justify-self: end; }
       #periodCard tfoot tr { margin-top: 8px; border-radius: 14px; }
     }
+    @media (min-width: 600px) and (max-width: 819px) { #periodCard tbody tr:not(.per-edit), #periodCard tfoot tr { font-size: .9rem; } #periodCard tr:not(.per-edit) td.pm { font-size: .92rem !important; } #periodCard tr:not(.per-edit) td.pw, #periodCard tr:not(.per-edit) td.pr { font-size: .86rem !important; } }
     @media (min-width: 641px) and (max-width: 960px) { #tcView .table-wrap table { font-size: .76rem; } #tcView .table-wrap th, #tcView .table-wrap td { padding-left: 4px; padding-right: 4px; } #tcView .table-wrap td small { white-space: normal; } }
     /* bản z6: Sổ thu chi trên điện thoại – cùng kiểu danh sách: dòng 1 nội dung + số tiền, dòng 2 ngày · mục + Sửa/Xóa */
     @media (max-width: 640px) {
@@ -993,7 +994,7 @@
         .history-card tbody tr { display: grid; grid-template-columns: 5.4em minmax(0, 1.7fr) minmax(0, 1.2fr) minmax(0, .7fr) minmax(0, .6fr) minmax(0, .7fr) minmax(0, 1.1fr) 3.7em; column-gap: 10px; align-items: baseline; }
         .history-card tbody tr.h-head { display: grid; background: #fff; box-shadow: none; cursor: default; padding-top: 8px; padding-bottom: 8px; }
         .history-card tbody tr.h-head td { display: block; font-size: .74rem; font-weight: 700; color: var(--muted); text-align: right; } .history-card tbody tr.h-head td:first-child { text-align: left; }
-        .history-card tbody tr.h-head td.h-w, .history-card tbody tr.h-head td.h-r { text-align: left; }
+        .history-card tbody tr.h-head td.h-w, .history-card tbody tr.h-head td.h-r { text-align: left; background: none !important; }
         .history-card tbody tr::before, .history-card tbody tr::after { display: none; }
         .history-card td.h-date .h-wd { display: inline; margin-left: 5px; font-size: .74rem; font-weight: 500; color: var(--muted); }
         .history-card td.h-date { grid-column: 1; } .history-card td.h-w { grid-column: 2; } .history-card td.h-r { grid-column: 3; } .history-card td.h-rate { grid-column: 8; grid-row: 1; }
@@ -1314,7 +1315,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z10<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z11<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2918,7 +2919,7 @@
           const t = !has ? '<span class="sl-t no">Chưa có số lượng</span>' : r.noPrice ? '<span class="sl-t no">Chưa có giá</span>' : `<span class="sl-t">${nf(r.total)} đ</span>`;
           const l2 = has || r.price || r.redPrice ? `<div class="sl-l2"><span class="sl-w"><i></i><s>Trắng </s><b>${nf(r.qty)}</b> <em class="sl-x${r.price ? '' : ' x0'}">× ${r.price ? nf(r.price) : '—'}${r.price && r.qty ? ` <u>= ${nf(r.wMoney)}</u>` : ''}</em></span><span class="sl-r"><i></i><s>Đỏ </s><b>${nf(r.red)}</b> <em class="sl-x${r.redPrice ? '' : ' x0'}">× ${r.redPrice ? nf(r.redPrice) : '—'}${r.redPrice && r.red ? ` <u>= ${nf(r.rMoney)}</u>` : ''}</em></span></div>` : '';
           return `<button type="button" class="sl-day${r.noPrice || !has ? ' nop' : ''}" data-sd="${r.date}"><div class="sl-l1"><span><b>${r.date.slice(8)}/${r.date.slice(5, 7)}</b><small>${wd}</small></span>${t}</div>${l2}</button>`; };
-        $('salesList').innerHTML = shownG.map(g => `<div class="sl-month">Tháng ${+g.m.slice(5)}/${g.m.slice(0, 4)}<span>${nf(sumBy(g.items, r => r.total))} đ · ${g.items.length} ngày</span></div><div class="sl-grid"><div class="sl-hd" aria-hidden="true"><span>Ngày</span><span class="sl-w"><i></i>Trắng × giá = tiền</span><span class="sl-r"><i></i>Đỏ × giá = tiền</span><span>Thành tiền</span></div>${g.items.map(card).join('')}</div>`).join('') || '<p class="alt-note">Chưa có số liệu xuất hàng.</p>';
+        $('salesList').innerHTML = shownG.map(g => `<div class="sl-month">Tháng ${+g.m.slice(5)}/${g.m.slice(0, 4)}<span>${nf(sumBy(g.items, r => r.total))} đ · ${g.items.length} ngày</span></div><div class="sl-grid"><div class="sl-hd" aria-hidden="true"><span>Ngày</span><span>Trắng × giá = tiền</span><span>Đỏ × giá = tiền</span><span>Thành tiền</span></div>${g.items.map(card).join('')}</div>`).join('') || '<p class="alt-note">Chưa có số liệu xuất hàng.</p>';
         $('salesMore').hidden = groups.length <= shownG.length;
         try { hdSync(); } catch (e) { /* chưa khởi tạo xong */ }
       }
