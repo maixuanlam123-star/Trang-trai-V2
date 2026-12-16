@@ -690,12 +690,47 @@
     .lab-disc { font-size: .78rem; color: var(--muted); margin-top: 10px; }
     /* z16: Xét nghiệm cùng kiểu chung của app – mục luôn mở (tiêu đề + số đếm), thêm kết quả bằng nút ＋ ở đầu trang (popup) */
     #labView > #labIntake { display: none !important; }
+    /* z17: dashboard xét nghiệm */
+    .lab-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+    .lab-kpis .lk { background: var(--z1); border-radius: 12px; padding: 10px 10px 9px; box-shadow: inset 4px 0 0 var(--lk, #1f9d55); display: grid; gap: 1px; min-width: 0; }
+    .lab-kpis .lk b { font-size: 1.45rem; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text, #2b1f17); }
+    .lab-kpis .lk p { margin: 0; display: grid; min-width: 0; } .lab-kpis .lk span { font-size: .78rem; color: var(--muted); font-weight: 650; }
+    .lab-kpis .lk small { font-size: .72rem; color: #b42318; font-weight: 700; }
+    .lab-kpis .warn { --lk: #d9a300; } .lab-kpis .bad { --lk: #d64545; } .lab-kpis .next { --lk: #7a8594; } .lab-kpis .next.late { --lk: #d64545; }
+    @media (max-width: 560px) { .lab-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .lab-kpis .lk { padding: 7px 8px 7px 11px; } .lab-kpis .lk b { font-size: 1.25rem; } .lab-kpis .lk span, .lab-kpis .lk small { line-height: 1.2; } .lab-kpis .lk.next { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; } .lab-kpis .lk.next p { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; } }
+    .lab-bars { margin-top: 14px; display: grid; gap: 0; }
+    .lab-bars .lb-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px; }
+    .lab-bars .lb-h h3 { font-size: .95rem; }
+    .lb-key { font-size: .74rem; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .lb-key i { display: inline-block; width: 0; height: 12px; border-left: 2px dashed #d64545; margin-left: 4px; } .lb-key i.g { border-left: 2px dotted #1f9d55; }
+    .lb-row { display: grid; grid-template-columns: minmax(7.5em, 32%) minmax(0, 1fr) 3.4em 5.2em; grid-template-areas: "n t v s"; align-items: center; gap: 10px; width: 100%; border: 0; font: inherit; color: inherit; text-align: left; padding: 7px 10px; border-radius: 10px; cursor: pointer; background: var(--z1); }
+    .lb-row:nth-child(odd) { background: var(--z2); }
+    .lb-n { grid-area: n; min-width: 0; font-size: .86rem; line-height: 1.25; } .lb-n i { font-style: normal; color: var(--muted); } .lb-n small { font-size: .72rem; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+    .lb-t { grid-area: t; } .lb-v { grid-area: v; } .lb-s { grid-area: s; text-align: right; } .lb-s em { display: inline-block; font-style: normal; font-size: .7rem; font-weight: 750; padding: 1px 7px; border-radius: 999px; background: #fff3c4; color: #7a5200; white-space: nowrap; } .lb-row.bad .lb-s em { background: #fde2e1; color: #b42318; } .lb-row.info .lb-s em { background: #eef0f3; color: #4a5361; }
+    .lb-t { position: relative; height: 12px; border-radius: 6px; background: rgba(0,0,0,.06); }
+    .lb-f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: #1f9d55; }
+    .lb-row.warn .lb-f { background: #d9a300; } .lb-row.bad .lb-f { background: #d64545; } .lb-row.info .lb-f { background: #7a8594; }
+    .lb-m { position: absolute; top: -4px; bottom: -4px; width: 0; border-left: 2px dashed #d64545; } .lb-m.g { border-left: 2px dotted #1f9d55; }
+    .lb-v { text-align: right; font-weight: 750; font-variant-numeric: tabular-nums; font-size: .92rem; line-height: 1.2; }
+    @media (min-width: 601px) and (max-width: 960px) { .lb-row { grid-template-columns: minmax(9em, 40%) minmax(0, 1fr) 3.2em auto; } }
+    @media (max-width: 600px) { .lb-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n s" "t v"; gap: 3px 10px; padding: 6px 10px; } .lb-v { min-width: 2.6em; } .lb-s:empty { display: none; } .lb-row:has(.lb-s:empty) .lb-n { grid-column: 1 / -1; } }
+    .lab-folds { margin-top: 12px; display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 4px; }
+    .lab-folds .lab-more > summary { padding: 9px 2px; }
     #popBody #labIntake { background: none; box-shadow: none; border: 0; padding: 0; margin: 0; }
+    .lab-tg { width: 100%; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+    .lab-tg .care-chevron { flex: none; margin-left: 2px; } .lab-tg[aria-expanded="true"] .care-chevron { transform: rotate(90deg); }
+    .lab-sec .card-head.lab-tg { align-items: center; } .lab-sec .card-head.lab-tg h2 { flex: 1 1 auto; }
+    .lab-sec .card-head.lab-tg[aria-expanded="false"] { margin-bottom: 0; } .lab-adv .card-head.lab-tg[aria-expanded="false"] { margin-bottom: 12px; }
+    .lab-bars .lb-h.lab-tg { align-items: center; } .lab-bars .lb-h.lab-tg h3 { flex: 1 1 auto; } .lab-bars .lb-h.lab-tg .lb-key { order: 0; }
+    .lab-sec .card-head.lab-tg { display: flex; flex-wrap: nowrap; gap: 8px; } .lab-sec .card-head.lab-tg h2 { min-width: 0; } .lab-sec .card-head.lab-tg > span:not(.care-chevron) { white-space: nowrap !important; flex: none; }
+    .lab-sec .card-head.lab-tg .care-chevron, .lab-bars .lb-h.lab-tg .care-chevron { font-size: 1.4rem; color: var(--green-800); line-height: 1; }
+    .lab-bars .lb-h.lab-tg { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; } .lab-bars .lb-h.lab-tg .lb-key { grid-column: 1; grid-row: 2; } .lab-bars .lb-h.lab-tg .care-chevron { grid-column: 2; grid-row: 1 / span 2; }
+    @media (min-width: 601px) { .lab-bars .lb-h.lab-tg { grid-template-columns: minmax(0, 1fr) auto auto; } .lab-bars .lb-h.lab-tg .lb-key { grid-column: 2; grid-row: 1; } .lab-bars .lb-h.lab-tg .care-chevron { grid-column: 3; grid-row: 1; } }
     .lab-sec .card-head { margin-bottom: 12px; } .lab-sec .card-head h2 { min-width: 0; } .lab-sec .card-head span { white-space: nowrap; }
     .lab-adv { padding: 18px; }
     .lab-banner { border-radius: 12px; border: 0; border-left: 4px solid #1f9d55; padding: 11px 14px; gap: 2px; }
     .lab-banner h2 { font-size: 1.02rem; } .lab-banner p { font-size: .84rem; }
-    .lab-banner.warn { border-left-color: #eab308; } .lab-banner.bad { border-left-color: var(--green-800); } .lab-banner.info { border-left-color: #7a8594; }
+    .lab-banner.warn { border-left-color: #eab308; } .lab-banner.bad { border-left-color: #d64545; } .lab-banner.bad h2 { color: #b42318; } .lab-banner.info { border-left-color: #7a8594; }
     .lab-item { border-left-width: 4px; box-shadow: none; background: var(--z1, #fbf6f0); }
     .lab-gtbl table.stk-m tbody tr:nth-child(odd) { background: var(--z2, #f5e6c8); } .lab-gtbl table.stk-m tbody tr { padding: 8px 10px; border-radius: 8px; border-bottom: 0; }
     .lab-gtbl tbody tr:nth-child(even) td, .lab-gtbl tbody tr:nth-child(odd) td { background: none; }
@@ -1453,7 +1488,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z16<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z17<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1707,10 +1742,10 @@
         <p class="help" id="labMsg" hidden></p>
         </div>
       </article>
-      <article class="card rep-card lab-sec" id="labTrendCard"><div class="card-head"><h2>Diễn biến hiệu giá kháng thể</h2><span id="labTrendNote"></span></div>
-        <div id="labTrendFold"><div class="lab-trend" id="labTrend"></div></div></article>
-      <article class="card rep-card lab-sec" id="labListCard"><div class="card-head"><h2>Các kết quả đã lưu</h2><span id="labCount"></span></div>
-        <div id="labListFold">
+      <article class="card rep-card lab-sec" id="labTrendCard"><button type="button" class="card-head lab-tg" data-lt="trend" aria-expanded="true"><h2>Diễn biến hiệu giá kháng thể</h2><span id="labTrendNote"></span><span class="care-chevron" aria-hidden="true">›</span></button>
+        <div id="labTrendFold" data-ltb="trend"><div class="lab-trend" id="labTrend"></div></div></article>
+      <article class="card rep-card lab-sec" id="labListCard"><button type="button" class="card-head lab-tg" data-lt="list" aria-expanded="true"><h2>Các kết quả đã lưu</h2><span id="labCount"></span><span class="care-chevron" aria-hidden="true">›</span></button>
+        <div id="labListFold" data-ltb="list">
         <div class="table-wrap"><table class="alt-table lab-table stk stk-2"><thead><tr><th>Ngày lấy mẫu</th><th>Loại</th><th class="hide-s">Nhà/đàn</th><th class="number hide-s">Tuổi</th><th class="number">Số mẫu</th><th class="number">GMT</th><th class="number hide-s">CV</th><th class="number hide-s">% đạt</th><th>Đánh giá</th><th></th></tr></thead><tbody id="labBody"></tbody></table></div>
         <p class="alt-note" id="labEmpty" hidden>Chưa có kết quả nào.</p>
         <div class="pager" id="labPager"></div>
@@ -4435,7 +4470,14 @@
         return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ hiệu giá kháng thể theo ngày lấy mẫu">${g}</svg><div class="lab-legend">${legend}</div>`;
       }
       let labRzTimer = 0; window.addEventListener('resize', () => { clearTimeout(labRzTimer); labRzTimer = setTimeout(() => { if (curView === 'lab' && lab.loaded) renderLab(); }, 200); });
-      function labApplyFolds() { /* z16: các mục luôn mở, thêm kết quả qua nút ＋ ở đầu trang */ }
+      // z17: bấm tiêu đề để ẩn/hiện từng phần (nhớ trên máy); mặc định Diễn biến thu gọn
+      const LABTG_KEY = 'trai-v2-labtg'; let labTg = { adv: true, bars: true, elisa: true, trend: false, list: true };
+      try { Object.assign(labTg, JSON.parse(localStorage.getItem(LABTG_KEY)) || {}); } catch (_) { /* bỏ qua */ }
+      function labApplyFolds() {
+        document.querySelectorAll('#labView [data-ltb]').forEach(el => { el.hidden = !labTg[el.dataset.ltb]; });
+        document.querySelectorAll('#labView [data-lt]').forEach(b => b.setAttribute('aria-expanded', String(!!labTg[b.dataset.lt])));
+      }
+      $('labView').addEventListener('click', e => { const b = e.target.closest('[data-lt]'); if (!b) return; labTg[b.dataset.lt] = !labTg[b.dataset.lt]; try { localStorage.setItem(LABTG_KEY, JSON.stringify(labTg)); } catch (_) { /* bỏ qua */ } labApplyFolds(); if (b.dataset.lt === 'trend' && labTg.trend && lab.loaded) renderLab(); });
       $('labPager').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; const pages = Math.max(1, Math.ceil(lab.items.length / PAGE)); labPage = pageMove(labPage, pages, b.dataset.p); renderLab(); $('labListCard').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
       function renderLab() {
         if (!$('labAdvice')) return;
@@ -4449,15 +4491,27 @@
         const mainCards = cards.filter(c => c.level === 'bad' || c.level === 'warn'), infoCards = cards.filter(c => !(c.level === 'bad' || c.level === 'warn'));
         const infoCount = infoCards.reduce((n, c) => n + (c.grp && merged[c.grp] && !c.title ? merged[c.grp].length : 1), 0);
         const infoHtml = infoCards.length ? `<details class="lab-more"${mainCards.length || goodRows.length ? '' : ' open'}><summary>Ghi chú thêm (${infoCount}) <small>số mẫu, mũi vaccine, độ đồng đều…</small></summary><div class="lab-items">${infoCards.map(cardHtml).join('')}</div></details>` : '';
-        const goodHtml = goodRows.length ? `<div class="lab-item good lab-good"><h3>Miễn dịch tốt: ${goodRows.length} nhóm</h3><div class="lab-gtbl"><table class="stk stk-m"><thead><tr><th>Bệnh · nhà</th><th>GMT</th><th>CV</th><th>Đạt</th><th>Lấy mẫu</th><th>Từ mũi cuối</th></tr></thead><tbody>${goodRows.map(({ row: g }) => `<tr><td>${escapeHtml(g.name)}</td><td data-l="GMT">${g.elisa ? labGm({ elisa: 1 }, g.gmt) : labF1(g.gmt)}</td><td data-l="CV">${isFinite(g.cv) ? labF1(g.cv) + '%' : '–'}</td><td data-l="Đạt">${isFinite(g.pct) ? Math.round(g.pct) + '%' : '–'}</td><td data-l="Lấy mẫu">${labDm(g.date)}${g.n ? ` <small>(${g.n} mẫu)</small>` : ''}</td><td data-l="Từ mũi cuối">${g.dpv != null ? g.dpv + ' ngày' : '–'}</td></tr>`).join('')}</tbody></table></div><p class="act"><b>Nên làm:</b> Giữ nguyên lịch vaccine hiện tại; lấy mẫu lại đúng hạn để theo dõi kháng thể giảm dần.</p></div>` : '';
-        const itemsHtml = mainCards.map(cardHtml).join('') + goodHtml + infoHtml;
         const labNamesByHouse = names => { const g = new Map(); names.forEach(n => { const m = n.match(/^(.+) \(([^()]+)\)$/), h = m ? m[2] : '', d = m ? m[1] : n; if (!g.has(h)) g.set(h, []); g.get(h).push(d); }); return [...g].map(([h, ds]) => (h ? `<b>${escapeHtml(h)}</b>: ` : '') + escapeHtml(ds.join(', '))).join(' · '); };
         const schedRows = []; adv.schedule.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(sc => {   // gộp các lần lấy mẫu cùng ngày, cùng lý do thành một dòng
           const m = sc.label.match(/^Lấy mẫu lại (.+) \(([^()]+)\)$/), key = m ? sc.date + '|' + m[2] : '', hit = key && schedRows.find(x => x.key === key);
           if (hit) hit.names.push(m[1]); else schedRows.push(m ? { key, date: sc.date, names: [m[1]], why: m[2] } : { date: sc.date, label: sc.label });
         });
         const schedHtml = schedRows.length ? `<h3 class="modal-h" style="margin-top:16px">Lịch gợi ý</h3><div class="lab-sched">${schedRows.map(x => `<div class="${x.date < today ? 'late' : ''}"><b>${dmyS(x.date)}</b><span>${x.names ? `Lấy mẫu lại <small>(${escapeHtml(x.why)})</small>: ${labNamesByHouse(x.names)}` : escapeHtml(x.label)}</span></div>`).join('')}</div>` : '';
-        $('labAdvice').innerHTML = `<article class="card lab-adv lab-sec"><div class="card-head"><h2>Phân tích và hướng xử lý</h2></div><div id="labAdvFold"><div class="lab-banner ${adv.level}"><h2>${escapeHtml(adv.headline)}</h2>${lab.items.length ? `<p>Đối chiếu với tỷ lệ đẻ và gà chết nhập hằng ngày.</p>` : ''}</div>${lab.items.length ? `<div class="lab-items">${itemsHtml}</div>${schedHtml}<p class="lab-disc">Gợi ý tham khảo từ ngưỡng thường dùng (HI: mức 4 là ngưỡng bảo hộ, từ 7 là tốt; CV dưới 20% là đồng đều tốt${lab.items.some(x => labTypeInfo(x.type).elisa) ? '; ELISA: từ 90% mẫu dương tính, CV dưới 30% là tốt, IB ELISA GMT từ 5.000 là tốt' : ''}). Không thay thế bác sĩ thú y; quyết định thuốc và vaccine hãy trao đổi với bác sĩ thú y phụ trách trại.</p>` : ''}</div></article>`;
+        // z17: dashboard – ô số tóm tắt + biểu đồ thanh kháng thể mới nhất theo nhóm (bấm thanh mở phiếu chi tiết); việc cần làm, lịch, ghi chú gọn trong mục ẩn/hiện
+        const LVN = { good: 'Tốt', warn: 'Theo dõi', bad: 'Thấp', info: 'Thiếu số liệu' };
+        const cnt = { good: 0, warn: 0, bad: 0, info: 0 }; adv.groups.forEach(g => { cnt[g.assess.level] = (cnt[g.assess.level] || 0) + 1; });
+        const nextS = schedRows.find(x => x.date >= today) || schedRows[schedRows.length - 1], lateN = schedRows.filter(x => x.date < today).length;
+        const kpi = (cls, val, lab, sub) => `<div class="lk ${cls}"><b>${val}</b><p><span>${lab}</span>${sub ? `<small>${sub}</small>` : ''}</p></div>`;
+        const kpiHtml = `<div class="lab-kpis">${kpi('good', cnt.good, 'nhóm tốt')}${kpi('warn', cnt.warn, 'nhóm theo dõi')}${kpi('bad', cnt.bad, 'nhóm thấp')}${kpi('next' + (lateN ? ' late' : ''), nextS ? dmyS(nextS.date).slice(0, 5) : '–', 'lấy mẫu tới', lateN ? lateN + ' lịch quá hạn' : '')}</div>`;
+        const barRows = (list, el) => list.map(g => { const T = labTypeInfo(g.type), a = g.assess, v = el ? a.pctOk : a.gmt, mx = el ? 100 : 12, w = isFinite(v) ? Math.max(2, Math.min(100, v / mx * 100)) : 0;
+          return `<button type="button" class="lb-row ${a.level}" data-lxg="${escapeHtml(g.latest.id || '')}"><span class="lb-n"><b>${escapeHtml(T.short)}</b>${g.house ? ` <i>${escapeHtml(g.house)}</i>` : ''}<small>${labDm(g.latest.sampleDate)}</small></span><span class="lb-s">${a.level !== 'good' ? `<em>${LVN[a.level]}</em>` : ''}</span><span class="lb-t"><span class="lb-f" style="width:${w.toFixed(1)}%"></span>${el ? '<i class="lb-m g" style="left:90%"></i>' : `<i class="lb-m r" style="left:${(T.min / 12 * 100).toFixed(1)}%"></i><i class="lb-m g" style="left:${(T.good / 12 * 100).toFixed(1)}%"></i>`}</span><span class="lb-v">${el ? (isFinite(v) ? Math.round(v) + '%' : '–') : labGm(T, v)}</span></button>`; }).join('');
+        const byGmt = (x, y) => (LAB_RANK[x.assess.level] - LAB_RANK[y.assess.level]) || ((x.assess.gmt || 0) - (y.assess.gmt || 0));
+        const hiG = adv.groups.filter(g => !labTypeInfo(g.type).elisa).sort(byGmt), elG = adv.groups.filter(g => labTypeInfo(g.type).elisa).sort(byGmt);
+        const chartHtml = (hiG.length ? `<div class="lab-bars" data-ltb="adv"><button type="button" class="lb-h lab-tg" data-lt="bars" aria-expanded="true"><h3>Kháng thể mới nhất (GMT, HI)</h3><span class="lb-key"><i class="r"></i>bảo hộ 4 <i class="g"></i>tốt 7</span><span class="care-chevron" aria-hidden="true">›</span></button><div data-ltb="bars">${barRows(hiG, false)}</div></div>` : '') + (elG.length ? `<div class="lab-bars" data-ltb="adv"><button type="button" class="lb-h lab-tg" data-lt="elisa" aria-expanded="true"><h3>ELISA (% mẫu dương tính)</h3><span class="lb-key"><i class="g"></i>tốt 90%</span><span class="care-chevron" aria-hidden="true">›</span></button><div data-ltb="elisa">${barRows(elG, true)}</div></div>` : '');
+        const todoHtml = mainCards.length ? `<details class="lab-more lab-todo"${mainCards.length <= 2 ? ' open' : ''}><summary>Việc cần làm (${mainCards.length})</summary><div class="lab-items">${mainCards.map(cardHtml).join('')}</div></details>` : '';
+        const schedDet = schedRows.length ? `<details class="lab-more"><summary>Lịch gợi ý (${schedRows.length})${lateN ? ` <small>${lateN} quá hạn</small>` : ''}</summary>${schedHtml.replace(/^<h3[^>]*>Lịch gợi ý<\/h3>/, '')}</details>` : '';
+        const discHtml = `<details class="lab-more"><summary>Ngưỡng tham khảo</summary><p class="lab-disc" style="margin-top:0">Gợi ý tham khảo từ ngưỡng thường dùng (HI: mức 4 là ngưỡng bảo hộ, từ 7 là tốt; CV dưới 20% là đồng đều tốt${lab.items.some(x => labTypeInfo(x.type).elisa) ? '; ELISA: từ 90% mẫu dương tính, CV dưới 30% là tốt, IB ELISA GMT từ 5.000 là tốt' : ''}). Không thay thế bác sĩ thú y; quyết định thuốc và vaccine hãy trao đổi với bác sĩ thú y phụ trách trại.</p></details>`;
+        $('labAdvice').innerHTML = `<article class="card lab-adv lab-sec"><button type="button" class="card-head lab-tg" data-lt="adv" aria-expanded="true"><h2>Phân tích và hướng xử lý</h2><span class="care-chevron" aria-hidden="true">›</span></button><div id="labAdvFold"><div class="lab-banner ${adv.level}"><h2>${escapeHtml(adv.headline)}</h2></div>${lab.items.length ? `<div data-ltb="adv">` + kpiHtml + `</div>` + chartHtml + `<div class="lab-folds" data-ltb="adv">${todoHtml}${schedDet}${infoHtml}${discHtml}</div>` : ''}</div></article>`;
         const groups = adv.groups.map(g => ({ name: labTypeInfo(g.type).short + (g.house ? ' · ' + g.house : ''), list: lab.items.filter(r => (r.type || '?') + '|' + String(r.house || '').toLowerCase().replace(/\s+/g, '') === g.key).sort((a, b) => a.sampleDate.localeCompare(b.sampleDate)) }));
         $('labTrend').innerHTML = labTrendSvg(groups); $('labTrendNote').textContent = groups.length ? groups.length + ' nhóm' : '';
         const rows = lab.items.slice().sort((a, b) => b.sampleDate.localeCompare(a.sampleDate) || String(a.type).localeCompare(String(b.type))), admin = isAdmin();
@@ -4471,6 +4525,7 @@
         }).join('');
         labApplyFolds();
       }
+      $('labAdvice').addEventListener('click', e => { const b = e.target.closest('[data-lxg]'); if (b && b.dataset.lxg) lxOpen(b.dataset.lxg); });
       $('labBody').addEventListener('click', async event => {
         const del = event.target.closest('[data-labdel]');
         if (del) { event.stopPropagation(); if (!isAdmin() || !window.confirm('Xóa kết quả xét nghiệm này khỏi sổ (tab XÉT NGHIỆM)?')) return; const r = await labCall({ action: 'labDel', id: del.dataset.labdel }, $('labListMsg'), 'Đã xóa kết quả.'); if (r) { lab.items = lab.items.filter(x => x.id !== del.dataset.labdel); renderLab(); loadLab(); } return; }
