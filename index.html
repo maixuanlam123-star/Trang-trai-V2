@@ -130,6 +130,14 @@
     .pop-sheet #tcChkToggle { display: none !important; } .pop-sheet #tcChk[hidden] { display: grid !important; }
     body.nav-row .pop-sheet #finForm { display: block !important; margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
     .pop-sheet .fin-fields { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .pop-sheet .fin-fields label:first-child { grid-column: auto !important; }
+    @media (max-width: 520px) {   /* z15: popup thu chi trên điện thoại – đủ chữ, không cắt */
+      .pop-sheet .fin-fields { grid-template-columns: minmax(5.2em, .75fr) minmax(0, 1.25fr) !important; }
+      .pop-sheet .fin-fields > label:nth-child(n+3) { grid-column: 1 / -1 !important; }
+      .pop-sheet .fin-fields select, .pop-sheet .fin-fields input:not([type=checkbox]) { width: 100%; min-width: 0; }
+      .pop-sheet #finForm .form-actions { display: flex; flex-wrap: nowrap; gap: 6px; }
+      .pop-sheet #finForm .form-actions .button { flex: 1 1 auto; min-width: 0; white-space: nowrap; padding-left: 8px; padding-right: 8px; font-size: .84rem; }
+      .pop-sheet #finForm .form-actions .button[hidden] { display: none; }
+    }
     .pop-sheet #finFormToggle { display: none !important; } .pop-sheet #finFormBody[hidden] { display: block !important; } .pop-sheet #finForm #finFormBody { margin-top: 0; }
     /* bản y: popup đợt gọn trong 1 màn hình (dòng thấp, nút nhỏ, phân trang + Thêm đợt cùng hàng) */
     @media (min-width: 700px) {
@@ -187,6 +195,7 @@
     .dashboard-grid .chart-wrap { flex: 1; height: auto; min-height: 440px; }
     .dashboard-grid .chart-wrap canvas { position: absolute; inset: 0; }
     .legend { display: flex; gap: 16px; align-items: center; margin-top: 7px; color: var(--muted); font-size: .8rem; }
+    .legend { flex-wrap: wrap; row-gap: 4px; } .legend .legend-item { white-space: nowrap; }   /* z15: không bẻ đôi "Trứng trắng" */
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .legend-dot { width: 9px; height: 9px; border-radius: 50%; }
     .white-dot { background: #d9a400; }
@@ -194,8 +203,9 @@
     .broken-dot { background: #d97706; }
     .today-summary { display: grid; gap: 1px; background: var(--line); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
     .today-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 16px; min-height: 58px; background: #fff; border-left: 5px solid var(--rc, #9bb0a1); }
-    .today-row span { color: #2f3c33; font-size: 1rem; font-weight: 650; }
-    .today-row strong { font-size: 1.3rem; line-height: 1.2; font-weight: 800; color: var(--rc, #0f2a1b); letter-spacing: -.01em; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .today-row span { color: #2f3c33; font-size: 1rem; font-weight: 650; white-space: nowrap; }
+    .today-row strong { font-size: 1.3rem; line-height: 1.2; font-weight: 800; color: var(--rc, #0f2a1b); letter-spacing: -.01em; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; min-width: 0; } @media (max-width: 420px) { .today-row strong { font-size: 1.12rem; } }
+    .today-summary { container-type: inline-size; } .today-row { padding: 0 clamp(8px, 4cqi, 16px); gap: 8px; } .today-row span { font-size: clamp(.8rem, 5.4cqi, 1rem); } .today-row strong { font-size: clamp(.95rem, 7.4cqi, 1.3rem); white-space: normal; } .today-row strong .day-odd, .today-row strong small { white-space: nowrap; }
     .today-row:nth-child(1) { --rc: #b08400; background: #fffbe8; }
     .today-row:nth-child(2) { --rc: #c0392b; background: #fff1ee; }
     .today-row:nth-child(3) { --rc: #d97706; background: #fff5e6; }
@@ -556,7 +566,12 @@
     .pc-stats .n i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
     .pc-stats small { color: var(--muted); font-weight: 500; display: block; }
     .pc-wrap text { font-size: 11px; }
-    @media (max-width: 620px) { .pc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pc-stats .h:nth-child(n+4), .pc-stats .c4, .pc-stats .c5 { display: none; } }
+    @media (max-width: 620px) {   /* z15: điện thoại – mỗi loại 1 khối: tên + 4 ô (mới nhất, trung bình, cao nhất, thấp nhất), không bỏ cột */
+      .pc-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; } .pc-stats .h { display: none; }
+      .pc-stats .n { grid-column: 1 / -1; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); } .pc-stats .n:first-of-type { border-top: 0; }
+      .pc-stats .c2::before, .pc-stats .c3::before, .pc-stats .c4::before, .pc-stats .c5::before { display: block; color: var(--muted); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+      .pc-stats .c2::before { content: "Mới nhất"; } .pc-stats .c3::before { content: "Trung bình"; } .pc-stats .c4::before { content: "Cao nhất"; } .pc-stats .c5::before { content: "Thấp nhất"; }
+    }
     body.sales-sub-book .sales-rep, body.sales-sub-report .sales-book { display: none !important; }
     .sales-sub { border: 0; background: transparent; color: var(--green-800); font-weight: 750; padding: 10px 18px; border-radius: 10px; font-size: .95rem; }
     .sales-sub.active { background: var(--green-800); color: #fff; box-shadow: 0 5px 12px rgba(var(--acc-rgb),.25); }
@@ -820,6 +835,8 @@
     .k-ext > div { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; align-items: baseline; }
     .k-ext b { color: var(--text, #2b1f17); text-align: right; font-variant-numeric: tabular-nums; font-size: .82rem; }
     .k-ext small { font-size: .72rem; min-width: 34px; text-align: right; }
+    .k-ext > div { grid-template-columns: auto minmax(0, 1fr) auto; } .k-ext b { white-space: nowrap; } .k-ext > div > span, .k-ext > div > s { white-space: nowrap; }
+    @media (max-width: 480px) { .k-ext > div { grid-template-columns: auto minmax(0, 1fr); } .k-ext small { grid-column: 2; } }
     .k-ext span, .k-ext b, .k-ext small { white-space: nowrap; }
     @media (max-width: 620px) { .report-kpis.kpis-4 .kpi { flex-basis: 84%; } .k-ext { font-size: .76rem; } .k-ext b { font-size: .8rem; } }
     .k-ext .up { color: #1f9d55; font-weight: 700; } .k-ext .down { color: var(--green-800); font-weight: 700; }
@@ -1174,7 +1191,8 @@
     .pie-two .donut-legend, .donut-legend { width: 100%; max-width: 100%; min-width: 0; }
     .donut-legend li, .donut-legend li.dn-click { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; margin: 0; }
     .donut-legend li > span { display: flex; align-items: center; min-width: 0; overflow: hidden; }
-    .donut-legend li > span .dn-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .donut-legend li > span .dn-name { min-width: 0; overflow-wrap: anywhere; white-space: normal; }
+    @media (max-width: 420px) { .donut-legend li, .donut-legend li.dn-click { grid-template-columns: minmax(0, 1fr); row-gap: 0; } .donut-legend li > b { justify-self: end; } .donut-legend li > span .dn-name { white-space: nowrap; } }
     .donut-legend li > span .hold-dot { flex: none; }
     .donut-legend li > b { text-align: right; white-space: nowrap; }
     .donut-legend li > b .dn-pct { display: inline-block; min-width: 3.4em; text-align: right; color: #7a6858; font-weight: 700; }
@@ -1236,7 +1254,7 @@
       .range-btns button { flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 4px; font-size: .82rem; white-space: nowrap; border-radius: 9px; }
       .card-head { flex-wrap: wrap; row-gap: 2px; }
       .card-head > h2 { flex: 1 1 auto; min-width: 0; }
-      .card-head > span:not(.alt-note) { white-space: nowrap; }
+      .card-head > span:not(.alt-note) { white-space: normal; min-width: 0; overflow-wrap: anywhere; }
     }
     .rate-wrap { position: relative; height: 320px; margin-top: 6px; touch-action: pan-y; }
     .week-wrap { position: relative; height: 260px; margin-top: 6px; }
@@ -1300,6 +1318,61 @@
     td button.ic-btn:hover, td button.ic-btn:focus-visible { background: rgba(var(--acc-rgb, 31,122,69), .12) !important; color: var(--green-800) !important; }
     td button.ic-del:hover, td button.ic-del:focus-visible { background: #fbe3df !important; color: #c0392b !important; }
     @media (max-width: 599px) { .history-card td .day-odd::before { content: "~ "; } }   /* z14: 34.200 ~ 114 dây */
+    /* z15: số lớn ở ô KPI tự co theo bề rộng ô, không tràn */
+    .report-kpis .kpi { container-type: inline-size; min-width: 0; } .report-kpis .kpi .k-value { font-size: clamp(.9rem, 9.6cqi, 1.7rem); white-space: nowrap; }
+    @media (max-width: 480px) {   /* z15: Tài chính trên Z Fold gập – nhãn không bị bẻ 2–3 dòng, số gọn 1 dòng */
+      #tcView .tc-table td, #tcView .tc-table th { padding-left: 7px; padding-right: 7px; }
+      #tcView .tc-table td:first-child { min-width: 6.4em; }
+      #tcView .tc-table td.number, #tcView .tc-table th.number { font-size: .78rem; white-space: nowrap; }
+      #tcView .tc-table .tc-pct { display: block; margin: 1px 0 0; font-size: .68rem; }
+      #tcView .tc-table tr[data-tx] td:last-child { position: relative; padding-right: 17px; } #tcView .tc-table tr[data-tx] td:last-child::after { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); }
+    }
+    /* z15: bảng báo cáo rộng → trên điện thoại mỗi dòng thành 1 thẻ (cột đầu làm tiêu đề, các cột còn lại "nhãn  số"), không vuốt ngang, không mất cột */
+    @media (max-width: 599px) {
+      table.stk { min-width: 0 !important; width: 100%; } table.stk thead { display: none; } table.stk tbody, table.stk tfoot { display: block; }
+      table.stk tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px 14px; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--z1); box-shadow: var(--zbar); }
+      table.stk tbody tr:nth-child(even) { background: var(--z2); }
+      table.stk td { display: flex !important; justify-content: space-between; align-items: baseline; gap: 6px; padding: 0 !important; border: 0 !important; background: none !important; text-align: right; white-space: nowrap; min-width: 0; font-variant-numeric: tabular-nums; }
+      table.stk td::before { content: attr(data-l); color: var(--muted); font-weight: 500; font-size: .8em; text-align: left; white-space: normal; }
+      table.stk td:first-child { grid-column: 1 / -1; justify-content: flex-start; text-align: left; font-weight: 800; white-space: normal; }
+      table.stk td:first-child::before, table.stk td[colspan]::before, table.stk td:not([data-l])::before, table.stk td[data-l=""]::before { content: none; }
+      table.stk td[colspan] { grid-column: 1 / -1; }
+      table.stk td:empty { display: none !important; }
+      table.stk td.row-act { grid-column: 1 / -1; justify-content: flex-end; }
+      table.stk.stk-2 tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      table.stk td { flex-wrap: wrap; column-gap: 8px; } table.stk td > small, table.stk td > .tc-pct { flex-basis: 100%; text-align: right; margin: 0 !important; }
+      #tcView table.stk tr[data-tx] td:last-child { padding-right: 16px !important; position: relative; }
+      table.stk td:first-child > small { flex-basis: auto; text-align: left; }
+    }
+    @media (max-width: 960px) {
+      table.stk-l { min-width: 0 !important; width: 100%; } table.stk-l thead { display: none; } table.stk-l tbody, table.stk-l tfoot { display: block; }
+      table.stk-l tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px 14px; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--z1); box-shadow: var(--zbar); }
+      table.stk-l tbody tr:nth-child(even) { background: var(--z2); }
+      table.stk-l td { display: flex !important; justify-content: space-between; align-items: baseline; gap: 6px; padding: 0 !important; border: 0 !important; background: none !important; text-align: right; white-space: nowrap; min-width: 0; font-variant-numeric: tabular-nums; }
+      table.stk-l td::before { content: attr(data-l); color: var(--muted); font-weight: 500; font-size: .8em; text-align: left; white-space: normal; }
+      table.stk-l td:first-child { grid-column: 1 / -1; justify-content: flex-start; text-align: left; font-weight: 800; white-space: normal; }
+      table.stk-l td:first-child::before, table.stk-l td[colspan]::before, table.stk-l td:not([data-l])::before, table.stk-l td[data-l=""]::before { content: none; }
+      table.stk-l td[colspan] { grid-column: 1 / -1; }
+      table.stk-l td:empty { display: none !important; }
+      table.stk-l td.row-act { grid-column: 1 / -1; justify-content: flex-end; }
+      table.stk-l.stk-2 tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      table.stk-l td { flex-wrap: wrap; column-gap: 8px; } table.stk-l td > small, table.stk-l td > .tc-pct { flex-basis: 100%; text-align: right; margin: 0 !important; }
+      #tcView table.stk-l tr[data-tx] td:last-child { padding-right: 16px !important; position: relative; }
+      table.stk-l td:first-child > small { flex-basis: auto; text-align: left; }
+    }
+    table.stk td > small, table.stk-l td > small { font-weight: 500; font-size: .8em; }
+    @media (min-width: 600px) and (max-width: 960px) { table.stk-l tr { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; } }
+    @media (min-width: 600px) and (max-width: 960px) {
+      .rep-table th, .rep-table td, #tcMonths th, #tcMonths td, .lab-table th, .lab-table td { padding: 8px 5px; font-size: .78rem; } .rep-table th, #tcMonths th, .lab-table th { white-space: normal; line-height: 1.2; vertical-align: bottom; } #tcMonths th, #tcMonths td, .rep-table td { font-size: .72rem !important; } .rep-table th { font-size: .68rem !important; white-space: normal !important; } .rep-table { min-width: 0 !important; }
+    }
+    @media (max-width: 960px) {
+      table.stk-m { min-width: 0 !important; width: 100%; } table.stk-m thead { display: none; } table.stk-m tbody { display: block; }
+      table.stk-m tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5em, 1fr)); gap: 3px 16px; padding: 8px 2px; border-bottom: 1px solid #eee3d8; }
+      table.stk-m td { display: flex !important; justify-content: space-between; gap: 6px; padding: 0 !important; border: 0 !important; white-space: nowrap; }
+      table.stk-m td::before { content: attr(data-l); color: var(--muted); font-size: .8em; }
+      table.stk-m td:first-child { grid-column: 1 / -1; white-space: normal; } table.stk-m td:first-child::before { content: none; }
+    }
+    @media (max-width: 380px) { .nav-head .nav-page { display: none !important; } }   /* z15: Z Fold gập – tên trang đã có ở thanh dưới đáy, bỏ để không bị cắt chữ */
     td button.ic-btn svg { width: 18px; height: 18px; flex: none; pointer-events: none; }
     td button.ic-btn .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     td.row-act:has(.ic-btn) { white-space: nowrap; }
@@ -1324,7 +1397,7 @@
     <div class="menu-row">
     <button type="button" class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="viewTabs" aria-label="Mở menu chuyển mục"><span class="menu-ico" aria-hidden="true">☰</span><span class="menu-cur" id="menuCurrent">Trang trại</span></button>
     </div>
-    <div class="nav-head" id="navHead"><button type="button" class="farm-btn-top" id="farmBtn" aria-haspopup="dialog" aria-label="Đổi trại"><span id="hdrFarm"></span><span class="cv" aria-hidden="true">▼</span></button><span class="nav-page" id="navPage"></span><button type="button" class="button button-secondary nav-reload" id="allReload">Tải lại</button><button type="button" class="hd-btn bell hd-first" id="bellBtn" aria-label="Cảnh báo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bdg" id="bellCount" hidden></span></button><button type="button" class="hd-btn add" id="addBtn" aria-label="Nhập số liệu" hidden>＋</button><button type="button" class="hd-btn money" id="priceBtn" aria-label="Đặt đơn giá cho nhiều ngày" title="Đặt đơn giá cho nhiều ngày" hidden>₫</button><button type="button" class="hd-btn add" id="batchBtn" aria-label="Xuất hàng theo đợt" title="Xuất hàng theo đợt" hidden>＋</button><button type="button" class="hd-btn add" id="finAddBtn" aria-label="Thêm khoản thu / chi" title="Thêm khoản thu / chi" hidden>＋</button><button type="button" class="hd-btn bell" id="chkBtn" aria-label="Kiểm tra số liệu" title="Kiểm tra số liệu" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bdg" id="chkCount" hidden></span></button></div>
+    <div class="nav-head" id="navHead"><button type="button" class="farm-btn-top" id="farmBtn" aria-haspopup="dialog" aria-label="Đổi trại"><span id="hdrFarm"></span><span class="cv" aria-hidden="true">▼</span></button><span class="nav-page" id="navPage"></span><button type="button" class="button button-secondary nav-reload" id="allReload">Tải lại</button><button type="button" class="hd-btn bell hd-first" id="bellBtn" aria-label="Cảnh báo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bdg" id="bellCount" hidden></span></button><button type="button" class="hd-btn add" id="addBtn" aria-label="Nhập số liệu" hidden>＋</button><button type="button" class="hd-btn money" id="priceBtn" aria-label="Đặt đơn giá cho nhiều ngày" title="Đặt đơn giá cho nhiều ngày" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.4 11.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2l1.6-6.8H6"/></svg></button><button type="button" class="hd-btn add" id="batchBtn" aria-label="Xuất hàng theo đợt" title="Xuất hàng theo đợt" hidden>＋</button><button type="button" class="hd-btn add" id="finAddBtn" aria-label="Thêm khoản thu / chi" title="Thêm khoản thu / chi" hidden>＋</button><button type="button" class="hd-btn bell" id="chkBtn" aria-label="Kiểm tra số liệu" title="Kiểm tra số liệu" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bdg" id="chkCount" hidden></span></button></div>
     <div class="nav-slot" id="navSlot"></div>
     <nav class="view-tabs" id="viewTabs" aria-label="Menu">
       <div class="menu-head"><span class="menu-brand"><span class="menu-logo" aria-hidden="true"><img alt="" data-logo></span><span class="menu-name">Trang trại V2<small>Menu</small></span></span><button type="button" class="menu-close" id="menuClose" aria-label="Đóng menu">✕</button></div>
@@ -1364,7 +1437,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z14<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z15<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1402,7 +1475,7 @@
     </section>
       <article class="card rep-card">
         <div class="card-head"><h2>Thống kê theo tuần tuổi</h2><span>Toàn bộ quá trình, mới nhất ở trên</span></div>
-        <div class="table-wrap"><table class="rep-table"><thead><tr><th>Tuần tuổi</th><th>Giai đoạn</th><th class="number">Số ngày</th><th class="number">TB tỷ lệ đẻ</th><th class="number">So tuần trước</th><th class="number">Tổng trứng</th><th class="number">Gà chết</th></tr></thead><tbody id="weekTable"></tbody></table></div>
+        <div class="table-wrap"><table class="rep-table stk"><thead><tr><th>Tuần tuổi</th><th>Giai đoạn</th><th class="number">Số ngày</th><th class="number">TB tỷ lệ đẻ</th><th class="number">So tuần trước</th><th class="number">Tổng trứng</th><th class="number">Gà chết</th></tr></thead><tbody id="weekTable"></tbody></table></div>
       </article>
       <section class="card care-card" id="flt" aria-label="Lọc ngày theo tỷ lệ đẻ">
         <button type="button" class="care-toggle" id="fltToggle" aria-expanded="false" aria-controls="fltBodyWrap">
@@ -1425,7 +1498,7 @@
           </div>
         </div>
         <div class="flt-sum" id="fltSum"></div>
-        <div class="table-wrap flt-table"><table class="rep-table"><thead><tr><th>Ngày</th><th>Tuần tuổi</th><th class="number">Tỷ lệ đẻ</th><th class="number">Tổng trứng</th><th class="number">Gà chết</th></tr></thead><tbody id="fltBody"></tbody></table></div>
+        <div class="table-wrap flt-table"><table class="rep-table stk"><thead><tr><th>Ngày</th><th>Tuần tuổi</th><th class="number">Tỷ lệ đẻ</th><th class="number">Tổng trứng</th><th class="number">Gà chết</th></tr></thead><tbody id="fltBody"></tbody></table></div>
         </div>
       </section>
     </section>
@@ -1568,14 +1641,14 @@
         <article class="card rep-card"><div class="card-head"><h2>2. Dòng tiền</h2><span id="tcCfNote"></span></div><div class="table-wrap"><table class="alt-table tc-table" id="tcCf"></table></div></article>
       </div>
       <div class="tc-grid">
-        <article class="card rep-card"><div class="card-head"><h2>3. Khấu hao đầu tư và chi phí trả trước</h2><span>Đến cuối kỳ</span></div><div class="table-wrap"><table class="alt-table tc-table" id="tcAs"></table></div><p class="tc-note" id="tcAsNote"></p></article>
+        <article class="card rep-card"><div class="card-head"><h2>3. Khấu hao đầu tư và chi phí trả trước</h2><span>Đến cuối kỳ</span></div><div class="table-wrap"><table class="alt-table tc-table stk" id="tcAs"></table></div><p class="tc-note" id="tcAsNote"></p></article>
         <article class="card rep-card"><div class="card-head"><h2>4. Công nợ phải thu</h2><span id="tcArNote"></span></div><div class="table-wrap"><table class="alt-table tc-table" id="tcAr"></table></div></article>
       </div>
       <article class="card rep-card"><div class="card-head"><h2>5. Chỉ số trang trại</h2><span id="tcIdxNote"></span></div><div class="tc-idx" id="tcIdx"></div></article>
       <article class="card rep-card"><div class="card-head"><h2>6. Theo tháng</h2><span>12 tháng gần nhất</span></div>
         <div class="tc-legend"><span><i class="hold-dot" style="background:#1f9d55"></i>Doanh thu</span><span><i class="hold-dot" style="background:#d04a25"></i>Chi phí (vận hành + khấu hao)</span></div>
         <div id="tcChart"></div>
-        <div class="table-wrap"><table class="alt-table tc-table tc-month" id="tcMonths"></table></div>
+        <div class="table-wrap"><table class="alt-table tc-table tc-month stk" id="tcMonths"></table></div>
         <p class="tc-note">* Khác: khoản trước ngày bắt đầu xuất trứng, khoản thiếu ngày/ngày tương lai, hoặc tháng cũ hơn 12 tháng – để cộng các dòng bằng tổng của kỳ.</p>
       </article>
       <p class="tc-note">Cách tính: doanh thu theo trứng đã xuất (sổ xuất hàng). Khấu hao đều theo ngày, bắt đầu từ ngày chi hoặc từ ngày bắt đầu xuất trứng nếu chi trước đó; thời gian khấu hao từng mục xem và sửa ở thẻ "Cài đặt khấu hao". Mục không khấu hao là chi phí vận hành; khoản mua trước ngày bắt đầu xuất trứng (vd cám mua trữ) tính vào chi phí của ngày bắt đầu xuất trứng. Thu nhập khác (lãi tiền gửi…) được tính vào lợi nhuận; vốn góp, tiền vay, trả nợ gốc vay, hoàn trả vốn và khoản chuyển nhầm được hoàn lại không tính vào lợi nhuận. Lợi nhuận là số trước thuế thu nhập doanh nghiệp. Báo cáo dùng cho quản trị nội bộ.</p>
@@ -1597,9 +1670,9 @@
     <section class="all-view data-only no-entry admin-only" id="allView" aria-label="Tổng hợp các trại">
       <div class="tc-head"><div><h2 class="tc-title">Tổng hợp các trại</h2></div></div>
       <p class="alt-note" id="allMsg" role="status"></p>
-      <article class="card rep-card"><div class="card-head"><h2>1. Theo trại</h2><span class="alt-note">Luỹ kế đến hôm nay</span></div><div class="table-wrap"><table class="alt-table tc-table" id="allFarms"></table></div></article>
-      <article class="card rep-card"><div class="card-head"><h2>2. Theo lứa</h2><span class="alt-note">Doanh thu, chi phí, khấu hao chia theo thời gian lứa</span></div><div class="table-wrap"><table class="alt-table tc-table" id="allLuas"></table></div></article>
-      <article class="card rep-card"><div class="card-head"><h2>3. So sánh lứa</h2><span class="alt-note">Từ số liệu ngày của từng trại</span></div><div class="table-wrap"><table class="alt-table tc-table" id="cmpT"></table></div></article>
+      <article class="card rep-card"><div class="card-head"><h2>1. Theo trại</h2><span class="alt-note">Luỹ kế đến hôm nay</span></div><div class="table-wrap"><table class="alt-table tc-table stk-l" id="allFarms"></table></div></article>
+      <article class="card rep-card"><div class="card-head"><h2>2. Theo lứa</h2><span class="alt-note">Doanh thu, chi phí, khấu hao chia theo thời gian lứa</span></div><div class="table-wrap"><table class="alt-table tc-table stk-l" id="allLuas"></table></div></article>
+      <article class="card rep-card"><div class="card-head"><h2>3. So sánh lứa</h2><span class="alt-note">Từ số liệu ngày của từng trại</span></div><div class="table-wrap"><table class="alt-table tc-table stk-l" id="cmpT"></table></div></article>
       <article class="card rep-card"><div class="card-head"><h2>4. Tỷ lệ đẻ theo tuần tuổi</h2><span class="alt-note">Mỗi đường là một lứa (trung bình của tuần)</span></div><div class="cmp-legend" id="cmpLegend"></div><div class="cmp-chart" id="cmpChart"></div></article>
     </section>
     <section class="lab-view data-only no-entry" id="labView" aria-label="Xét nghiệm">
@@ -1623,7 +1696,7 @@
         <div id="labTrendFold" class="fold-body" hidden><div class="lab-trend" id="labTrend"></div></div></article>
       <article class="card rep-card" id="labListCard"><button type="button" class="care-toggle" data-labfold="list" aria-expanded="false" aria-controls="labListFold"><h2 class="section-title care-heading" style="margin:0">Các kết quả đã lưu</h2><span class="care-age" id="labCount"></span><span class="care-chevron" aria-hidden="true">›</span></button>
         <div id="labListFold" class="fold-body" hidden>
-        <div class="table-wrap"><table class="alt-table lab-table"><thead><tr><th>Ngày lấy mẫu</th><th>Loại</th><th class="hide-s">Nhà/đàn</th><th class="number hide-s">Tuổi</th><th class="number">Số mẫu</th><th class="number">GMT</th><th class="number hide-s">CV</th><th class="number hide-s">% đạt</th><th>Đánh giá</th><th></th></tr></thead><tbody id="labBody"></tbody></table></div>
+        <div class="table-wrap"><table class="alt-table lab-table stk stk-2"><thead><tr><th>Ngày lấy mẫu</th><th>Loại</th><th class="hide-s">Nhà/đàn</th><th class="number hide-s">Tuổi</th><th class="number">Số mẫu</th><th class="number">GMT</th><th class="number hide-s">CV</th><th class="number hide-s">% đạt</th><th>Đánh giá</th><th></th></tr></thead><tbody id="labBody"></tbody></table></div>
         <p class="alt-note" id="labEmpty" hidden>Chưa có kết quả nào.</p>
         <div class="pager" id="labPager"></div>
         <p class="help" id="labListMsg" hidden></p>
@@ -4366,7 +4439,7 @@
         const mainCards = cards.filter(c => c.level === 'bad' || c.level === 'warn'), infoCards = cards.filter(c => !(c.level === 'bad' || c.level === 'warn'));
         const infoCount = infoCards.reduce((n, c) => n + (c.grp && merged[c.grp] && !c.title ? merged[c.grp].length : 1), 0);
         const infoHtml = infoCards.length ? `<details class="lab-more"${mainCards.length || goodRows.length ? '' : ' open'}><summary>Ghi chú thêm (${infoCount}) <small>số mẫu, mũi vaccine, độ đồng đều…</small></summary><div class="lab-items">${infoCards.map(cardHtml).join('')}</div></details>` : '';
-        const goodHtml = goodRows.length ? `<div class="lab-item good lab-good"><h3>Miễn dịch tốt: ${goodRows.length} nhóm</h3><div class="lab-gtbl"><table><thead><tr><th>Bệnh · nhà</th><th>GMT</th><th>CV</th><th>Đạt</th><th>Lấy mẫu</th><th>Từ mũi cuối</th></tr></thead><tbody>${goodRows.map(({ row: g }) => `<tr><td>${escapeHtml(g.name)}</td><td data-l="GMT">${g.elisa ? labGm({ elisa: 1 }, g.gmt) : labF1(g.gmt)}</td><td data-l="CV">${isFinite(g.cv) ? labF1(g.cv) + '%' : '–'}</td><td data-l="Đạt">${isFinite(g.pct) ? Math.round(g.pct) + '%' : '–'}</td><td data-l="Lấy mẫu">${labDm(g.date)}${g.n ? ` <small>(${g.n} mẫu)</small>` : ''}</td><td data-l="Từ mũi cuối">${g.dpv != null ? g.dpv + ' ngày' : '–'}</td></tr>`).join('')}</tbody></table></div><p class="act"><b>Nên làm:</b> Giữ nguyên lịch vaccine hiện tại; lấy mẫu lại đúng hạn để theo dõi kháng thể giảm dần.</p></div>` : '';
+        const goodHtml = goodRows.length ? `<div class="lab-item good lab-good"><h3>Miễn dịch tốt: ${goodRows.length} nhóm</h3><div class="lab-gtbl"><table class="stk stk-m"><thead><tr><th>Bệnh · nhà</th><th>GMT</th><th>CV</th><th>Đạt</th><th>Lấy mẫu</th><th>Từ mũi cuối</th></tr></thead><tbody>${goodRows.map(({ row: g }) => `<tr><td>${escapeHtml(g.name)}</td><td data-l="GMT">${g.elisa ? labGm({ elisa: 1 }, g.gmt) : labF1(g.gmt)}</td><td data-l="CV">${isFinite(g.cv) ? labF1(g.cv) + '%' : '–'}</td><td data-l="Đạt">${isFinite(g.pct) ? Math.round(g.pct) + '%' : '–'}</td><td data-l="Lấy mẫu">${labDm(g.date)}${g.n ? ` <small>(${g.n} mẫu)</small>` : ''}</td><td data-l="Từ mũi cuối">${g.dpv != null ? g.dpv + ' ngày' : '–'}</td></tr>`).join('')}</tbody></table></div><p class="act"><b>Nên làm:</b> Giữ nguyên lịch vaccine hiện tại; lấy mẫu lại đúng hạn để theo dõi kháng thể giảm dần.</p></div>` : '';
         const itemsHtml = mainCards.map(cardHtml).join('') + goodHtml + infoHtml;
         const labNamesByHouse = names => { const g = new Map(); names.forEach(n => { const m = n.match(/^(.+) \(([^()]+)\)$/), h = m ? m[2] : '', d = m ? m[1] : n; if (!g.has(h)) g.set(h, []); g.get(h).push(d); }); return [...g].map(([h, ds]) => (h ? `<b>${escapeHtml(h)}</b>: ` : '') + escapeHtml(ds.join(', '))).join(' · '); };
         const schedRows = []; adv.schedule.slice().sort((a, b) => a.date.localeCompare(b.date)).forEach(sc => {   // gộp các lần lấy mẫu cùng ngày, cùng lý do thành một dòng
@@ -6210,6 +6283,36 @@
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pwaEvt = e; if (window.matchMedia('(pointer: coarse)').matches) $('pwaInstall').hidden = false; });   // chỉ gợi ý cài trên điện thoại/máy tính bảng; máy tính vẫn cài được từ biểu tượng trên thanh địa chỉ
       window.addEventListener('appinstalled', () => { pwaEvt = null; $('pwaInstall').hidden = true; showToast('Đã cài app. Từ nay hãy mở bằng icon \"Trại gà\" trên màn hình chờ.'); });
       $('pwaInstall').addEventListener('click', async () => { if (!pwaEvt) return; pwaEvt.prompt(); try { await pwaEvt.userChoice; } catch (_) { /* bỏ qua */ } pwaEvt = null; $('pwaInstall').hidden = true; });
+    })();
+    // z15: gắn nhãn cột (data-l) cho các bảng .stk để hiện dạng thẻ trên điện thoại
+    (function () {
+      let q = 0;
+      const lab = () => { q = 0; document.querySelectorAll('table.stk, table.stk-l').forEach(t => { const hs = [...t.querySelectorAll('thead tr:last-child th')].map(h => h.textContent.trim()); if (!hs.length) return; t.querySelectorAll('tbody tr, tfoot tr').forEach(tr => { let c = 0; [...tr.children].forEach(td => { const span = +td.getAttribute('colspan') || 1; if (span === 1 && !td.hasAttribute('data-l')) td.setAttribute('data-l', hs[c] || ''); c += span; }); }); }); };
+      const run = () => { lab(); new MutationObserver(() => { if (!q) q = requestAnimationFrame(lab); }).observe(document.body, { childList: true, subtree: true }); };
+      if (document.body) run(); else document.addEventListener('DOMContentLoaded', run);
+    })();
+    // z15: MỌI ô nhập số nguyên (inputmode="numeric") hiện dấu chấm nghìn khi gõ: 21.673.000.
+    // .value vẫn trả về chữ số trơn ("21673000") nên mọi chỗ đọc/ghi cũ giữ nguyên; gán .value = 21673000 sẽ hiện 21.673.000.
+    (function () {
+      const NV = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+      const fmt = v => { const d = String(v == null ? '' : v).replace(/\.\d*$/, m => /^\.\d{1,2}$/.test(m) ? '' : m).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); return d ? d.replace(/\B(?=(\d{3})+(?!\d))/g, '.') : ''; };
+      const grp = el => {
+        if (el._grp || el.type === 'date') return; el._grp = 1;
+        const cur = NV.get.call(el);
+        if (el.type === 'number') { el.removeAttribute('step'); el.removeAttribute('min'); el.removeAttribute('max'); el.type = 'text'; }
+        el.setAttribute('autocomplete', 'off');
+        Object.defineProperty(el, 'value', { configurable: true, get() { return NV.get.call(this).replace(/\D/g, ''); }, set(v) { NV.set.call(this, fmt(v)); } });
+        el.value = cur;
+        el.addEventListener('input', () => {
+          const raw = NV.get.call(el), pos = el.selectionStart == null ? raw.length : el.selectionStart, nd = raw.slice(0, pos).replace(/\D/g, '').length, f = fmt(raw);
+          if (f === raw) return; NV.set.call(el, f);
+          let i = 0, c = 0; while (i < f.length && c < nd) { if (/\d/.test(f[i])) c++; i++; }
+          try { if (document.activeElement === el) el.setSelectionRange(i, i); } catch (e) {}
+        });
+      };
+      const scan = root => { if (!root.querySelectorAll) return; if (root.matches && root.matches('input[inputmode="numeric"]')) grp(root); root.querySelectorAll('input[inputmode="numeric"]').forEach(grp); };
+      const run = () => { scan(document); new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) scan(n); }).observe(document.body, { childList: true, subtree: true }); };
+      if (document.body) run(); else document.addEventListener('DOMContentLoaded', run);
     })();
     // z13: đổi nút chữ "Sửa"/"Xóa" trong các bảng thành icon (bút chì / thùng rác) – chữ vẫn giữ cho trình đọc màn hình
     (function () {
