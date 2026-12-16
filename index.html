@@ -472,17 +472,19 @@
     .sl-l2 i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
     .sl-w i { background: #d9a800; } .sl-r i { background: #c8372d; }
     .sl-l2 s { text-decoration: none; } .sl-l2 em { font-style: normal; }
+    .sl-c { display: none; }
     @media (min-width: 600px) {
-      .sl-hd, .sl-day { display: grid; grid-template-columns: 5.4em minmax(0, 1.3fr) minmax(0, 1fr) 8.8em; align-items: baseline; column-gap: 12px; padding: 10px 12px 10px 16px; }
-      .sl-hd { font-size: .74rem; font-weight: 700; color: var(--muted); background: #fff; border-bottom: 1px solid var(--line); padding-top: 8px; padding-bottom: 8px; }
-      .sl-hd span:nth-child(2), .sl-hd span:nth-child(3) { padding-left: 12px; }
-      .sl-l2 s { display: none; } .sl-l2 b { font-size: 1rem; font-weight: 800; } .sl-l2 em { display: block; font-size: .78rem; padding-left: 13px; } .sl-l2 em.x0 { display: none; } .sl-l2 i { margin-right: 5px; width: 7px; height: 7px; }
-      .sl-hd span:last-child { text-align: right; }
+      .sl-hd, .sl-day { display: grid; grid-template-columns: minmax(4.6em, 1fr) repeat(6, minmax(0, 1fr)) minmax(0, 1.35fr); align-items: baseline; column-gap: 10px; padding: 11px 14px 11px 16px; font-variant-numeric: tabular-nums; }
+      .sl-hd { font-size: .74rem; font-weight: 700; color: #526157; background: #f7efe0; border-bottom: 1px solid var(--line); padding-top: 9px; padding-bottom: 9px; }
+      .sl-hd span { text-align: right; white-space: nowrap; } .sl-hd span:first-child { text-align: left; }
       .sl-l1, .sl-l2 { display: contents; }
-      .sl-l1 > span:first-child { grid-column: 1; grid-row: 1; } .sl-w { grid-column: 2; grid-row: 1; } .sl-r { grid-column: 3; grid-row: 1; }
-      .sl-t { grid-column: 4; grid-row: 1; text-align: right; font-size: 1rem; }
-      .sl-l2 span { font-size: .92rem; color: var(--muted); }
+      .sl-l1 > span:first-child { grid-column: 1; grid-row: 1; white-space: nowrap; }
+      .sl-l2 i, .sl-l2 s, .sl-l2 em { display: none; }
+      .sl-w { grid-column: 2; grid-row: 1; } .sl-wp { grid-column: 3; grid-row: 1; } .sl-wm { grid-column: 4; grid-row: 1; } .sl-r { grid-column: 5; grid-row: 1; } .sl-rp { grid-column: 6; grid-row: 1; } .sl-rm { grid-column: 7; grid-row: 1; }
+      .sl-l2 span { text-align: right; white-space: nowrap; color: var(--ink); font-size: .92rem; } .sl-l2 .sl-c { display: block; } .sl-l2 b { font-weight: 700; font-size: .92rem; }
+      .sl-t { grid-column: 8; grid-row: 1; text-align: right; font-size: .95rem; white-space: nowrap; }
     }
+    @media (min-width: 600px) and (max-width: 899px) { .sl-hd, .sl-day { grid-template-columns: minmax(4.4em, 1fr) minmax(0, 1fr) minmax(0, .8fr) minmax(0, .7fr) minmax(0, .8fr) minmax(0, 1.5fr); } .sl-hd span:nth-child(4), .sl-hd span:nth-child(7), .sl-l2 .sl-wm, .sl-l2 .sl-rm { display: none; } .sl-hd span:nth-child(5) { grid-column: 4; } .sl-hd span:nth-child(6) { grid-column: 5; } .sl-hd span:nth-child(8) { grid-column: 6; } .sl-wp { grid-column: 3; } .sl-r { grid-column: 4; } .sl-rp { grid-column: 5; } .sl-t { grid-column: 6; } .sl-t.no { white-space: normal; font-size: .82rem; } }
     .sd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
     .sd-grid > div { border-radius: 12px; padding: 10px 12px; background: #f6f1ea; }
     .sd-grid s { display: block; text-decoration: none; font-size: .78rem; color: var(--muted); font-weight: 700; }
@@ -734,9 +736,17 @@
     #finForm.kind-chi #fKind { color: var(--green-800); border-color: #e7b9a6; background: #fff6f1; }
     #finForm.kind-thu #fKind { color: #1a7f43; border-color: #a9d9bc; background: #f1fbf4; }
     #finForm #fKind { font-weight: 800; }
-    #finKind button[data-k=chi].on { background: var(--green-700); color: #fff; }
-    #finKind button[data-k=thu].on { background: #1f9d55; color: #fff; }
-    #finKind button[data-k=chi] { color: var(--green-800); } #finKind button[data-k=thu] { color: #1a7f43; }
+    #finKind button[data-k=chi].on { background: #c0392b; color: #fff; }
+    #finKind button[data-k=thu].on { background: #1f7a4a; color: #fff; }
+    #finKind button { color: var(--muted); font-weight: 700; padding-left: 1.1em; padding-right: 1.1em; }
+    #finBody tr.fin-tap { cursor: pointer; } #finBody td.row-act { display: none !important; } #finView .alt-table thead th.admin-only, .fin-book thead th.admin-only { display: none !important; }
+    body.is-admin #periodBody tr:not(.per-edit) { cursor: pointer; } #periodCard #periodBody tr:not(.per-edit) td.row-act button[data-pa=edit] { display: none !important; }
+    .fin-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .fin-sp { flex: 1; }
+    .fin-ib { width: 2.5em; height: 2.5em; flex: 0 0 auto; display: inline-grid; place-items: center; border: 1px solid var(--line); background: #fff; border-radius: 12px; color: var(--ink); cursor: pointer; padding: 0; }
+    .fin-ib.on { border-color: var(--green-800); background: var(--green-100); color: var(--green-800); } .fin-ib[hidden] { display: none; }
+    .fin-srch { margin: 0 0 8px; } .fin-srch input { width: 100%; }
+    #finCatSel, #finCatSel[hidden] { display: none; }
+    .cat-chips { display: flex; flex-wrap: wrap; gap: 8px; } .cat-chips button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 600; cursor: pointer; color: var(--ink); } .cat-chips button.on { background: var(--green-800); border-color: var(--green-800); color: #fff; }
     .alt-table td.amt-chi { color: #c0391b; font-weight: 750; } .alt-table td.amt-thu { color: #1a7f43; font-weight: 750; }
     .pie-two { align-items: stretch; }
     @media (min-width: 901px) { .pie-two { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); } }
@@ -963,7 +973,7 @@
       #finBody td:nth-child(2) { grid-area: t; font-weight: 700; min-width: 0; } #finBody td:nth-child(2) .alt-note { display: none; }
       #finBody td.hide-s { display: block !important; grid-area: c; color: var(--muted); font-size: .82rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #finBody td.hide-s::before { content: "· "; }
       #finBody td.number { grid-area: m; font-weight: 800; text-align: right; }
-      #finBody td.row-act { grid-area: x; justify-self: end; white-space: nowrap; } #finBody td.row-act button { display: inline-block; margin: 0 0 0 4px; min-width: 0; padding: 3px 10px; font-size: .78rem; }
+      #finBody td.row-act { display: none !important; } #finBody tr.fin-tap { cursor: pointer; } #finBody td.hide-s { grid-column: 2 / -1 !important; } #finBody td.row-act button { display: inline-block; margin: 0 0 0 4px; min-width: 0; padding: 3px 10px; font-size: .78rem; }
       #finBody td[colspan] { grid-column: 1 / -1; }
     }
     /* Lịch sử nhập liệu trên ĐIỆN THOẠI: mỗi ngày một thẻ gọn, đủ số liệu, không phải vuốt ngang
@@ -1315,7 +1325,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z11<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z12<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1481,13 +1491,14 @@
         <div class="form-actions">
           <button type="submit" class="button button-primary" id="fSave">Lưu vào sổ</button>
           <button type="button" class="button button-secondary" id="fCancel">Nhập mới</button>
+          <button type="button" class="button button-secondary day-del" id="fDel" hidden>Xóa khoản này</button>
         </div>
         <p class="alt-note" id="finMsg" style="margin-top:8px" hidden></p>
         </div>
       </form>
       <article class="card rep-card fin-book">
-        <div class="card-head"><h2>Sổ thu chi</h2><div class="range-btns" id="finKind" role="group"><button type="button" data-k="chi" class="on">Chi</button><button type="button" data-k="thu">Thu</button></div></div>
-        <div class="alt-tools"><label>Tìm nội dung, số tiền<input id="finQ" placeholder="gõ chữ hoặc số tiền" autocomplete="off"></label><label id="finCatSel">Mục<select id="finCat"></select></label></div>
+        <div class="fin-top"><div class="range-btns" id="finKind" role="group" aria-label="Sổ chi hay sổ thu"><button type="button" data-k="chi" class="on">Chi</button><button type="button" data-k="thu">Thu</button></div><span class="fin-sp"></span><button type="button" class="fin-ib" id="finSrchBtn" aria-label="Tìm kiếm" title="Tìm kiếm" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button type="button" class="fin-ib" id="finCatBtn" aria-label="Lọc theo mục" title="Lọc theo mục"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></button></div>
+        <div class="fin-srch" id="finSrch" hidden><input id="finQ" placeholder="Tìm nội dung hoặc số tiền" autocomplete="off" aria-label="Tìm nội dung hoặc số tiền"></div><label id="finCatSel" hidden>Mục<select id="finCat"></select></label>
         <p class="alt-note" id="finSum" style="margin-bottom:8px"></p>
         <div class="table-wrap fin-wrap"><table class="alt-table"><thead><tr><th>Ngày</th><th>Nội dung</th><th class="hide-s" id="thCat">Mục</th><th class="number">Số tiền</th><th class="admin-only"></th></tr></thead><tbody id="finBody"></tbody></table></div>
         <div class="pager" id="finPager"></div>
@@ -2917,9 +2928,9 @@
         const shownG = groups.slice(0, Math.max(1, salesMonths));
         const card = r => { const has = r.qty > 0 || r.red > 0, wd = WD7[new Date(r.date + 'T00:00:00Z').getUTCDay()];
           const t = !has ? '<span class="sl-t no">Chưa có số lượng</span>' : r.noPrice ? '<span class="sl-t no">Chưa có giá</span>' : `<span class="sl-t">${nf(r.total)} đ</span>`;
-          const l2 = has || r.price || r.redPrice ? `<div class="sl-l2"><span class="sl-w"><i></i><s>Trắng </s><b>${nf(r.qty)}</b> <em class="sl-x${r.price ? '' : ' x0'}">× ${r.price ? nf(r.price) : '—'}${r.price && r.qty ? ` <u>= ${nf(r.wMoney)}</u>` : ''}</em></span><span class="sl-r"><i></i><s>Đỏ </s><b>${nf(r.red)}</b> <em class="sl-x${r.redPrice ? '' : ' x0'}">× ${r.redPrice ? nf(r.redPrice) : '—'}${r.redPrice && r.red ? ` <u>= ${nf(r.rMoney)}</u>` : ''}</em></span></div>` : '';
+          const l2 = has || r.price || r.redPrice ? `<div class="sl-l2"><span class="sl-w"><i></i><s>Trắng </s><b>${nf(r.qty)}</b> <em class="sl-x${r.price ? '' : ' x0'}">× ${r.price ? nf(r.price) : '—'}${r.price && r.qty ? ` <u>= ${nf(r.wMoney)}</u>` : ''}</em></span><span class="sl-r"><i></i><s>Đỏ </s><b>${nf(r.red)}</b> <em class="sl-x${r.redPrice ? '' : ' x0'}">× ${r.redPrice ? nf(r.redPrice) : '—'}${r.redPrice && r.red ? ` <u>= ${nf(r.rMoney)}</u>` : ''}</em></span><span class="sl-c sl-wp">${r.price ? nf(r.price) : '—'}</span><span class="sl-c sl-wm">${r.price && r.qty ? nf(r.wMoney) : '—'}</span><span class="sl-c sl-rp">${r.redPrice ? nf(r.redPrice) : '—'}</span><span class="sl-c sl-rm">${r.redPrice && r.red ? nf(r.rMoney) : '—'}</span></div>` : '';
           return `<button type="button" class="sl-day${r.noPrice || !has ? ' nop' : ''}" data-sd="${r.date}"><div class="sl-l1"><span><b>${r.date.slice(8)}/${r.date.slice(5, 7)}</b><small>${wd}</small></span>${t}</div>${l2}</button>`; };
-        $('salesList').innerHTML = shownG.map(g => `<div class="sl-month">Tháng ${+g.m.slice(5)}/${g.m.slice(0, 4)}<span>${nf(sumBy(g.items, r => r.total))} đ · ${g.items.length} ngày</span></div><div class="sl-grid"><div class="sl-hd" aria-hidden="true"><span>Ngày</span><span>Trắng × giá = tiền</span><span>Đỏ × giá = tiền</span><span>Thành tiền</span></div>${g.items.map(card).join('')}</div>`).join('') || '<p class="alt-note">Chưa có số liệu xuất hàng.</p>';
+        $('salesList').innerHTML = shownG.map(g => `<div class="sl-month">Tháng ${+g.m.slice(5)}/${g.m.slice(0, 4)}<span>${nf(sumBy(g.items, r => r.total))} đ · ${g.items.length} ngày</span></div><div class="sl-grid"><div class="sl-hd" aria-hidden="true"><span>Ngày</span><span>Trứng trắng</span><span>Giá trắng</span><span>Tiền trắng</span><span>Trứng đỏ</span><span>Giá đỏ</span><span>Tiền đỏ</span><span>Thành tiền</span></div>${g.items.map(card).join('')}</div>`).join('') || '<p class="alt-note">Chưa có số liệu xuất hàng.</p>';
         $('salesMore').hidden = groups.length <= shownG.length;
         try { hdSync(); } catch (e) { /* chưa khởi tạo xong */ }
       }
@@ -3348,7 +3359,7 @@
         const cs = [...new Set(chi.map(r => r.cat || '(chưa phân loại)'))].sort();
         $('finCat').innerHTML = '<option value="">Tất cả các mục</option>' + cs.map(c => `<option>${escapeHtml(c)}</option>`).join(''); $('finCat').value = cs.includes(curC) ? curC : '';
         $('catList').innerHTML = cs.filter(c => c !== '(chưa phân loại)').map(c => `<option value="${escapeHtml(c)}">`).join('');
-        $('finCatSel').hidden = finKind !== 'chi'; $('thCat').hidden = finKind !== 'chi';
+        $('finCatSel').hidden = true; $('finCatBtn').hidden = finKind !== 'chi'; $('finCatBtn').classList.toggle('on', finKind === 'chi' && !!$('finCat').value); $('thCat').hidden = finKind !== 'chi';
       }
       let finFiltersFor = '';
       function renderFinTable() {
@@ -3356,7 +3367,7 @@
         const rows = finFiltered(), pages = Math.max(1, Math.ceil(rows.length / PAGE)), admin = isAdmin(), isChi = finKind === 'chi';
         finPage = Math.min(Math.max(1, finPage), pages); const shown = rows.slice((finPage - 1) * PAGE, finPage * PAGE);
         { const rgx = finPRange(); $('finSum').textContent = `${rows.length} khoản · tổng ${vnd(sumBy(rows, r => r.amount))}` + (rgx ? ' · ' + rgx.label : ''); }
-        $('finBody').innerHTML = shown.map(r => `<tr class="${r.future ? 'bad' : ''} ${isChi ? 'k-chi' : 'k-thu'}"><td>${r.date ? dmyS(r.date) : escapeHtml(r.dateText || '—')}${r.future ? ' ⚠' : ''}</td><td>${escapeHtml(r.text)}${isChi && r.lua ? ` <span class="us-tag" title="Gán tay: tính vào ${escapeHtml(luaName(r.lua))}">${escapeHtml(luaName(r.lua))}</span>` : ''}${isChi ? `<div class="alt-note show-s-only">${escapeHtml(r.cat || '')}</div>` : ''}</td>${isChi ? `<td class="hide-s">${escapeHtml(r.cat || '—')}</td>` : ''}<td class="number ${isChi ? 'amt-chi' : 'amt-thu'}">${isChi ? '−' : '+'}${numberFormat.format(r.amount)}</td><td class="row-act admin-only"><button type="button" data-fa="edit" data-r="${r.row}">Sửa</button><button type="button" class="danger" data-fa="del" data-r="${r.row}">Xóa</button></td></tr>`).join('') || `<tr><td colspan="${isChi ? 5 : 4}" class="alt-note">Không có khoản nào.</td></tr>`;
+        $('finBody').innerHTML = shown.map(r => `<tr class="${r.future ? 'bad' : ''} ${isChi ? 'k-chi' : 'k-thu'}${admin ? ' fin-tap' : ''}" data-tr="${r.row}"><td>${r.date ? dmyS(r.date) : escapeHtml(r.dateText || '—')}${r.future ? ' ⚠' : ''}</td><td>${escapeHtml(r.text)}${isChi && r.lua ? ` <span class="us-tag" title="Gán tay: tính vào ${escapeHtml(luaName(r.lua))}">${escapeHtml(luaName(r.lua))}</span>` : ''}${isChi ? `<div class="alt-note show-s-only">${escapeHtml(r.cat || '')}</div>` : ''}</td>${isChi ? `<td class="hide-s">${escapeHtml(r.cat || '—')}</td>` : ''}<td class="number ${isChi ? 'amt-chi' : 'amt-thu'}">${isChi ? '−' : '+'}${numberFormat.format(r.amount)}</td><td class="row-act admin-only"><button type="button" data-fa="edit" data-r="${r.row}">Sửa</button><button type="button" class="danger" data-fa="del" data-r="${r.row}">Xóa</button></td></tr>`).join('') || `<tr><td colspan="${isChi ? 5 : 4}" class="alt-note">Không có khoản nào.</td></tr>`;
         $('finPager').innerHTML = pagerHtml(finPage, pages, rows.length);
       }
       // ================= Báo cáo tài chính =================
@@ -4817,7 +4828,9 @@
       $('periodPager').addEventListener('click', event => { const b = event.target.closest('button[data-p]'); if (!b) return; periodEdit = null; periodPage = pageMove(Number($('periodPager').dataset.cur) || 1, Number($('periodPager').dataset.pages) || 1, b.dataset.p); renderSales(); });
       $('periodAddBtn').addEventListener('click', () => { if (!isAdmin()) return; periodEdit = 0; periodPage = 1; altMsg($('periodMsg'), ''); renderSales(); const f = document.querySelector('#periodBody .per-edit .pn'); if (f && !TOUCH()) f.focus(); });
       $('periodBody').addEventListener('click', async event => {
-        const btn = event.target.closest('button[data-pa]'); if (!btn || !isAdmin()) return;
+        let btn = event.target.closest('button[data-pa]');
+        if (!btn && isAdmin() && !event.target.closest('input, select, textarea, a')) { const tr0 = event.target.closest('tr[data-row]:not(.per-edit)'); if (tr0) btn = tr0.querySelector('button[data-pa=edit]'); }
+        if (!btn || !isAdmin()) return;
         const tr = btn.closest('tr'), row = Number(tr.dataset.row);
         if (row < 0) { showToast('Đợt đang được lưu, đợi vài giây rồi thao tác tiếp.'); return; }
         if (btn.dataset.pa === 'rev') { openRev(row); return; }
@@ -4909,6 +4922,9 @@
       $('salesPager').addEventListener('click', event => { const b = event.target.closest('button[data-p]'); if (!b) return; const pages = Math.max(1, Math.ceil(salesRows().length / PAGE)); salesPage = pageMove(salesPage, pages, b.dataset.p); salesEditDate = ''; renderSales(); $('salesBody').closest('article').scrollIntoView({ block: 'start' }); });
       $('finPager').addEventListener('click', event => { const b = event.target.closest('button[data-p]'); if (!b) return; const pages = Math.max(1, Math.ceil(finFiltered().length / PAGE)); finPage = pageMove(finPage, pages, b.dataset.p); renderFinTable(); $('finBody').closest('article').scrollIntoView({ block: 'start' }); });
       ['finQ', 'finCat'].forEach(id => $(id).addEventListener('input', () => { finPage = 1; renderFinTable(); }));
+      $('finSrchBtn').addEventListener('click', () => { const box = $('finSrch'), open = box.hidden; box.hidden = !open; $('finSrchBtn').classList.toggle('on', open); $('finSrchBtn').setAttribute('aria-expanded', String(open)); if (open) { if (!TOUCH()) $('finQ').focus(); } else if ($('finQ').value) { $('finQ').value = ''; finPage = 1; renderFinTable(); } });
+      $('finCatBtn').addEventListener('click', () => popOpen('cat'));
+      $('popBody').addEventListener('click', e => { const b = e.target.closest('[data-cv]'); if (!b) return; $('finCat').value = b.dataset.cv; finPage = 1; popClose(); renderFinTable(); });
       $('finPMode').addEventListener('click', event => { const b = event.target.closest('button[data-pm]'); if (!b) return; finP.mode = b.dataset.pm; finP.key = ''; if (finP.mode === 'custom' && !finP.from && !finP.to) { finP.to = serverToday(); finP.from = addDaysIso(finP.to, -29); $('finPFrom').value = finP.from; $('finPTo').value = finP.to; } $('finPMode').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); finPage = 1; renderFin(); });
       $('finPSel').addEventListener('change', () => { finP.key = $('finPSel').value; finPage = 1; renderFin(); });
       ['finPFrom', 'finPTo'].forEach(id => $(id).addEventListener('change', () => { finP.from = $('finPFrom').value; finP.to = $('finPTo').value; finPage = 1; renderFin(); }));
@@ -4921,8 +4937,9 @@
       function paintFinKind() { $('fCatWrap').hidden = $('fLuaWrap').hidden = $('fKind').value !== 'chi'; fillLuaSel(); $('finForm').classList.toggle('kind-thu', $('fKind').value === 'thu'); $('finForm').classList.toggle('kind-chi', $('fKind').value !== 'thu'); }
       $('fKind').addEventListener('change', paintFinKind);
       $('fDateBtn').addEventListener('click', () => { try { if ($('fDate').showPicker) { $('fDate').showPicker(); return; } } catch (_) { /* dự phòng */ } $('fDate').focus(); $('fDate').click(); });
-      function resetFinForm() { finEditRow = 0; $('finForm').reset(); $('fDate').value = serverToday(); $('fKind').disabled = false; $('fCancel').textContent = 'Nhập mới'; $('finFormTitle').textContent = 'Thêm khoản thu / chi'; $('fSave').textContent = 'Lưu vào sổ'; paintFinKind(); }
+      function resetFinForm() { finEditRow = 0; $('finForm').reset(); $('fDate').value = serverToday(); $('fKind').disabled = false; $('fCancel').textContent = 'Nhập mới'; $('finFormTitle').textContent = 'Thêm khoản thu / chi'; $('fSave').textContent = 'Lưu vào sổ'; $('fDel').hidden = true; paintFinKind(); }
       $('fCancel').addEventListener('click', () => { resetFinForm(); altMsg($('finMsg'), ''); });
+      $('fDel').addEventListener('click', () => { const r = finEditRow; if (!r) return; const b = document.querySelector(`#finBody button[data-fa=del][data-r="${r}"]`); try { popClose(); } catch (e) { /* bỏ qua */ } resetFinForm(); if (b) b.click(); });
       paintFinKind();
       $('finForm').addEventListener('submit', async event => {
         event.preventDefault(); if (!isAdmin()) return;
@@ -4950,12 +4967,13 @@
         $('fSave').disabled = false;
       });
       $('finBody').addEventListener('click', async event => {
-        const btn = event.target.closest('button[data-fa]'); if (!btn || !isAdmin()) return;
+        let btn = event.target.closest('button[data-fa]'); if (!btn) { const tr = event.target.closest('tr[data-tr]'); if (tr) btn = tr.querySelector('button[data-fa=edit]'); }
+        if (!btn || !isAdmin()) return;
         const row = Number(btn.dataset.r), item = (finKind === 'chi' ? fin.chi : fin.thu).find(x => x.row === row); if (!item) return;
         if (btn.dataset.fa === 'edit') {
           finEditRow = row; $('fKind').value = finKind; $('fKind').disabled = true; paintFinKind();
           $('fDate').value = item.date || ''; $('fAmount').value = item.amount; $('fText').value = item.text; $('fCat').value = item.cat === PASS_CAT ? '' : (item.cat || ''); fillLuaSel(); $('fLua').value = item.lua || ''; $('fPass').checked = item.cat === PASS_CAT || (finKind === 'thu' && /\(ho[àa]n l[ạa]i\)/i.test(item.text || ''));
-          $('fCancel').textContent = 'Hủy sửa'; $('finFormTitle').textContent = `Sửa khoản (dòng ${row} trong Sheet)`; $('fSave').textContent = 'Cập nhật';
+          $('fCancel').textContent = 'Hủy sửa'; $('finFormTitle').textContent = `Sửa khoản (dòng ${row} trong Sheet)`; $('fSave').textContent = 'Cập nhật'; $('fDel').hidden = false;
           openFinForm(true); if (document.body.classList.contains('nav-row')) popOpen('fin'); else $('finForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
         }
         if (!window.confirm(`Xóa khoản "${item.text}" (${numberFormat.format(item.amount)} đ)? Ô trong Sheet sẽ để trống (hàng vẫn giữ để không lệch công thức).`)) return;
@@ -5030,7 +5048,8 @@
         const POP = { chk: () => $('tcChkCard'), fin: () => $('finForm'), input: () => $('entryForm').closest('.entry-layout'), alert: () => $('alertZone'), price: () => $('priceCard'), batch: () => $('periodCard') };
         const TITLE = { chk: 'Kiểm tra số liệu', alert: 'Cảnh báo', price: 'Đặt đơn giá cho nhiều ngày', batch: 'Xuất hàng theo đợt' };
         $('popSheet').classList.toggle('wide', kind === 'batch');
-        if (kind === 'day') { $('popBody').innerHTML = salesDayHtml(arg); $('popTitle').textContent = 'Ngày ' + dmy(arg) + ' (' + WD7[new Date(arg + 'T00:00:00Z').getUTCDay()] + ')'; }
+        if (kind === 'cat') { const sel = $('finCat'); $('popBody').innerHTML = `<div class="cat-chips">${[...sel.options].map(o => `<button type="button" data-cv="${escapeHtml(o.value)}" class="${o.value === sel.value ? 'on' : ''}">${escapeHtml(o.value ? o.textContent : 'Tất cả')}</button>`).join('')}</div>`; $('popTitle').textContent = 'Lọc theo mục chi'; }
+        else if (kind === 'day') { $('popBody').innerHTML = salesDayHtml(arg); $('popTitle').textContent = 'Ngày ' + dmy(arg) + ' (' + WD7[new Date(arg + 'T00:00:00Z').getUTCDay()] + ')'; }
         else {
           const el = POP[kind] && POP[kind](); if (!el) return;
           popPh = document.createComment('pop'); el.parentNode.insertBefore(popPh, el); $('popBody').appendChild(el); popEl = el;
