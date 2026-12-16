@@ -582,7 +582,7 @@
     .fin-sub.active { background: var(--green-800); color: #fff; box-shadow: 0 5px 12px rgba(var(--acc-rgb),.25); }
     body.view-sales .footer, body.view-fin .footer, body.view-lab .footer, body.view-tc .footer, body.view-all .footer, body.view-report .footer { display: none !important; }
     body.fin-sub-book .fin-rep, body.fin-sub-report .fin-book { display: none !important; }
-    #viewTabs { background: #fff; border: 1px solid var(--line); border-radius: 0 18px 18px 0; box-shadow: 0 10px 30px rgba(74,36,20,.22); padding: 14px 12px 18px; width: min(300px, 84vw); position: fixed; left: 0; top: var(--topgap, 0px); bottom: 0; margin: 0; z-index: 60; overflow-y: auto; display: flex; flex-direction: column; align-items: stretch; gap: 2px; flex-wrap: nowrap; transform: translateX(-104%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; }
+    #viewTabs { background: #fff; border: 1px solid var(--line); border-radius: 0 18px 18px 0; box-shadow: 0 10px 30px rgba(74,36,20,.22); padding: 14px 10px 18px; width: min(340px, 92vw); position: fixed; left: 0; top: var(--topgap, 0px); bottom: 0; margin: 0; z-index: 60; overflow-y: auto; display: flex; flex-direction: column; align-items: stretch; gap: 2px; flex-wrap: nowrap; transform: translateX(-104%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; }
     body.menu-open #viewTabs { transform: none; visibility: visible; transition: transform .22s ease; }
     #menuBackdrop { position: fixed; inset: 0; background: rgba(43,31,23,.45); z-index: 55; display: none; }
     body.menu-open #menuBackdrop { display: block; }
@@ -606,6 +606,36 @@
     .farm-btn.on { background: #fff; border-color: var(--green-800); box-shadow: 0 6px 16px rgba(var(--acc-rgb), .12); } .farm-btn.on .fb-code { color: #fff; background: var(--green-800); }
     .farm-btn .fb-ok { margin-left: auto; color: var(--green-800); font-weight: 900; } .farm-btn:not(.on) .fb-ok { visibility: hidden; }
     #viewTabs .view-tab.menu-sub { margin-top: 6px; font-size: .92rem; padding: 9px 12px; } .ms-ico { display: inline-block; width: 22px; color: var(--green-800); }
+    .set-sec { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
+    .set-cur b { font-weight: 650; } .set-cur { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; font-weight: 650; color: var(--muted); white-space: nowrap; } .set-cur i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+    .set-sec .theme-list { padding: 2px 0 6px; grid-template-columns: repeat(auto-fill, minmax(6.6em, 1fr)); } .set-sec .theme-btn { white-space: nowrap; }
+    @media (max-width: 420px) { .set-cur b { display: none; } .set-cur i { width: 16px; height: 16px; } }
+    /* z18: menu đồng bộ – mỗi nhóm là 1 khối bo góc (giống "Trại đang xem"), mỗi việc là 1 dòng: icon · chữ · › */
+    body.nav-row #viewTabs .menu-items .view-tab:not([data-view="all"]) { display: none !important; }
+    .mrow { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 10px 8px 12px; border: 0; border-radius: 0; background: none; font: inherit; font-size: .88rem; font-weight: 700; color: var(--ink, #2b1f17); text-align: left; cursor: pointer; list-style: none; }
+    .mrow::-webkit-details-marker { display: none; }
+    .mrow .mi { width: 1.3em; height: 1.3em; flex: none; color: var(--green-800); }
+    .mrow .mr-l { flex: 1 1 auto; min-width: 0; line-height: 1.25; }
+    .mrow .mr-ch { flex: none; color: var(--muted); font-size: 1.25rem; line-height: 1; transition: transform .15s; }
+    .mrow:hover { background: rgba(var(--acc-rgb), .06); }
+    .mrow-danger, .mrow-danger .mi { color: #b42318; }
+    .mrows { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 10px; }
+    .mrows > .mrow + .mrow { border-top: 1px solid var(--line); }
+    #viewTabs .menu-items { margin: 0 0 12px; padding: 10px; background: rgba(255,255,255,.6); border: 1px solid var(--line); border-radius: 16px; gap: 0; }
+    body.nav-row:not(.is-admin) #viewTabs .menu-items { display: none !important; }
+    #viewTabs .menu-items .mrow.view-tab { font-size: .88rem; border-left: 0; border-radius: 12px; background: #fff; box-shadow: none; color: var(--ink, #2b1f17); padding: 9px 12px; }
+    #viewTabs .menu-items .mrow.view-tab.active { color: var(--green-800); box-shadow: inset 0 0 0 1px var(--green-800); }
+    #viewTabs .farm-pick .mrow { margin-top: 6px; border-radius: 12px; background: #fff; }
+    #viewTabs .menu-items + .sync-card, #viewTabs .sync-card { margin-top: 0 !important; margin-bottom: 12px; padding: 10px; background: rgba(255,255,255,.6); border: 1px solid var(--line); border-radius: 16px; }
+    #viewTabs .sync-card .sync-toggle h2 { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    #viewTabs .sync-card .sync-toggle { padding: 0 4px; gap: 8px; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; } #viewTabs .sync-card .sync-toggle h2 { flex: none; } #viewTabs #syncStatus { font-size: .78rem; text-align: right; } #viewTabs .sync-head-right { min-width: 0; font-size: .82rem; }
+    #viewTabs #syncBody { margin-top: 10px; }
+    #viewTabs .sync-login { margin-top: 10px; }
+    .set-sec { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 0; overflow: hidden; }
+    .set-sec[open] > summary .mr-ch { transform: rotate(90deg); }
+    .set-sec .theme-list { padding: 4px 8px 10px; }
+    .mrow-end { margin-top: 10px; } .mrow-end .mrow { justify-content: flex-start; }
+    .mrow-solo { margin-bottom: 12px; margin-top: 0; background: rgba(255,255,255,.6); border: 1px solid var(--line); border-radius: 16px; }
     .theme-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .theme-btn { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; border: 1px solid transparent; background: transparent; border-radius: 12px; padding: 8px 4px 7px; font-size: .78rem; font-weight: 700; line-height: 1.15; color: var(--ink); cursor: pointer; text-align: center; }
     .theme-btn i { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.75), 0 1px 3px rgba(0,0,0,.18); }
@@ -686,18 +716,18 @@
     @media (max-width: 640px) { .lab-gtbl thead { display: none; } .lab-gtbl table, .lab-gtbl tbody { display: block; width: 100% !important; min-width: 0 !important; } .lab-gtbl tr { display: block; padding: 6px 0; border-bottom: 1px solid #f4ece4; } .lab-gtbl tr:last-child { border-bottom: 0; } .lab-gtbl td { display: inline-block; border: 0; padding: 1px 10px 1px 0; white-space: nowrap; } .lab-gtbl td:first-child { display: block; min-width: 0; } .lab-gtbl td[data-l]::before { content: attr(data-l) ' '; color: var(--muted); font-size: .76rem; } }
     .lab-sched { display: grid; gap: 6px; margin-top: 4px; }
     .lab-sched div { display: grid; grid-template-columns: 92px 1fr; gap: 10px; font-size: .9rem; align-items: baseline; }
-    .lab-sched b { font-variant-numeric: tabular-nums; } .lab-sched .late b { color: var(--green-800); } .lab-sched .late span::after { content: ' · đã quá hạn'; color: var(--green-800); font-weight: 700; }
+    .lab-sched b { font-variant-numeric: tabular-nums; white-space: nowrap; } .lab-sched .late > b { color: #b42318; } .lab-sched .late > span::after { content: ' · đã quá hạn'; color: #b42318; font-weight: 700; }
     .lab-disc { font-size: .78rem; color: var(--muted); margin-top: 10px; }
     /* z16: Xét nghiệm cùng kiểu chung của app – mục luôn mở (tiêu đề + số đếm), thêm kết quả bằng nút ＋ ở đầu trang (popup) */
     #labView > #labIntake { display: none !important; }
     /* z17: dashboard xét nghiệm */
     .lab-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
-    .lab-kpis .lk { background: var(--z1); border-radius: 12px; padding: 10px 10px 9px; box-shadow: inset 4px 0 0 var(--lk, #1f9d55); display: grid; gap: 1px; min-width: 0; }
+    .lab-kpis .lk { display: grid; align-content: start; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; background: var(--z1); border-radius: 12px; padding: 10px 10px 9px; box-shadow: inset 4px 0 0 var(--lk, #1f9d55); display: grid; gap: 1px; min-width: 0; }
     .lab-kpis .lk b { font-size: 1.45rem; line-height: 1.1; font-variant-numeric: tabular-nums; color: var(--text, #2b1f17); }
-    .lab-kpis .lk p { margin: 0; display: grid; min-width: 0; } .lab-kpis .lk span { font-size: .78rem; color: var(--muted); font-weight: 650; }
+    .lab-kpis .lk .lk-t { margin: 0; display: grid; min-width: 0; } .lab-kpis .lk span { font-size: .78rem; color: var(--muted); font-weight: 650; }
     .lab-kpis .lk small { font-size: .72rem; color: #b42318; font-weight: 700; }
     .lab-kpis .warn { --lk: #d9a300; } .lab-kpis .bad { --lk: #d64545; } .lab-kpis .next { --lk: #7a8594; } .lab-kpis .next.late { --lk: #d64545; }
-    @media (max-width: 560px) { .lab-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .lab-kpis .lk { padding: 7px 8px 7px 11px; } .lab-kpis .lk b { font-size: 1.25rem; } .lab-kpis .lk span, .lab-kpis .lk small { line-height: 1.2; } .lab-kpis .lk.next { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; } .lab-kpis .lk.next p { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; } }
+    @media (max-width: 560px) { .lab-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .lab-kpis .lk { padding: 7px 8px 7px 11px; } .lab-kpis .lk b { font-size: 1.25rem; } .lab-kpis .lk span, .lab-kpis .lk small { line-height: 1.2; } .lab-kpis .lk.next { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; } .lab-kpis .lk.next .lk-t { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; } }
     .lab-bars { margin-top: 14px; display: grid; gap: 0; }
     .lab-bars .lb-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; margin-bottom: 6px; }
     .lab-bars .lb-h h3 { font-size: .95rem; }
@@ -705,7 +735,7 @@
     .lb-key i { display: inline-block; width: 0; height: 12px; border-left: 2px dashed #d64545; margin-left: 4px; } .lb-key i.g { border-left: 2px dotted #1f9d55; }
     .lb-row { display: grid; grid-template-columns: minmax(7.5em, 32%) minmax(0, 1fr) 3.4em 5.2em; grid-template-areas: "n t v s"; align-items: center; gap: 10px; width: 100%; border: 0; font: inherit; color: inherit; text-align: left; padding: 7px 10px; border-radius: 10px; cursor: pointer; background: var(--z1); }
     .lb-row:nth-child(odd) { background: var(--z2); }
-    .lb-n { grid-area: n; min-width: 0; font-size: .86rem; line-height: 1.25; } .lb-n i { font-style: normal; color: var(--muted); } .lb-n small { font-size: .72rem; color: var(--muted); margin-left: 6px; white-space: nowrap; }
+    .lb-n { grid-area: n; min-width: 0; font-size: .86rem; line-height: 1.25; } .lb-n i { font-style: normal; color: var(--muted); white-space: nowrap; } .lb-n small { font-size: .72rem; color: var(--muted); margin-left: 6px; white-space: nowrap; }
     .lb-t { grid-area: t; } .lb-v { grid-area: v; } .lb-s { grid-area: s; text-align: right; } .lb-s em { display: inline-block; font-style: normal; font-size: .7rem; font-weight: 750; padding: 1px 7px; border-radius: 999px; background: #fff3c4; color: #7a5200; white-space: nowrap; } .lb-row.bad .lb-s em { background: #fde2e1; color: #b42318; } .lb-row.info .lb-s em { background: #eef0f3; color: #4a5361; }
     .lb-t { position: relative; height: 12px; border-radius: 6px; background: rgba(0,0,0,.06); }
     .lb-f { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: #1f9d55; }
@@ -714,6 +744,8 @@
     .lb-v { text-align: right; font-weight: 750; font-variant-numeric: tabular-nums; font-size: .92rem; line-height: 1.2; }
     @media (min-width: 601px) and (max-width: 960px) { .lb-row { grid-template-columns: minmax(9em, 40%) minmax(0, 1fr) 3.2em auto; } }
     @media (max-width: 600px) { .lb-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n s" "t v"; gap: 3px 10px; padding: 6px 10px; } .lb-v { min-width: 2.6em; } .lb-s:empty { display: none; } .lb-row:has(.lb-s:empty) .lb-n { grid-column: 1 / -1; } }
+    .lab-kpis .lk:active { filter: brightness(.96); } .lab-kpis .lk:focus-visible { outline: 2px solid var(--green-800); outline-offset: 2px; }
+    .lab-pop { margin-top: 0; }
     .lab-folds { margin-top: 12px; display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 4px; }
     .lab-folds .lab-more > summary { padding: 9px 2px; }
     #popBody #labIntake { background: none; box-shadow: none; border: 0; padding: 0; margin: 0; }
@@ -1452,16 +1484,16 @@
     <div class="nav-slot" id="navSlot"></div>
     <nav class="view-tabs" id="viewTabs" aria-label="Menu">
       <div class="menu-head"><span class="menu-brand"><span class="menu-logo" aria-hidden="true"><img alt="" data-logo></span><span class="menu-name">Trang trại V2<small>Menu</small></span></span><button type="button" class="menu-close" id="menuClose" aria-label="Đóng menu">✕</button></div>
-      <div class="menu-sec farm-pick logged-only" id="farmPick"><div class="menu-sec-h">Trại đang xem</div><div class="farm-list" id="farmList" role="group" aria-label="Chọn trại"></div><select id="farmSel" aria-label="Chọn trại" hidden></select><button type="button" class="view-tab menu-sub" id="catOpen"><span class="ms-ico" aria-hidden="true">⚙</span>Trại &amp; Lứa</button></div>
-      <div class="menu-items data-only no-entry">
+      <div class="menu-sec farm-pick logged-only" id="farmPick"><div class="menu-sec-h">Trại đang xem</div><div class="farm-list" id="farmList" role="group" aria-label="Chọn trại"></div><select id="farmSel" aria-label="Chọn trại" hidden></select><button type="button" class="mrow" id="catOpen"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="mr-l">Trại &amp; Lứa</span><span class="mr-ch" aria-hidden="true">›</span></button></div>
+      <div class="menu-items data-only no-entry"><div class="menu-sec-h admin-only mi-h">Báo cáo</div>
       <button type="button" class="view-tab active" data-view="farm" aria-pressed="true">Trang trại</button>
       <button type="button" class="view-tab" data-view="sales" aria-pressed="false">Xuất hàng</button>
       <button type="button" class="view-tab" data-view="fin" aria-pressed="false">Thu chi</button>
       <button type="button" class="view-tab admin-only" data-view="tc" aria-pressed="false">Tài chính</button>
-      <button type="button" class="view-tab admin-only" data-view="all" aria-pressed="false">Tổng hợp các trại</button>
+      <button type="button" class="view-tab admin-only mrow" data-view="all" aria-pressed="false"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7.5 16v-5M12 16V7M16.5 16v-8"/></svg><span class="mr-l">Tổng hợp các trại</span><span class="mr-ch" aria-hidden="true">›</span></button>
       </div>
-      <section class="sync-card" aria-label="Đăng nhập">
-      <div class="card-head sync-toggle" id="syncToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="syncBody"><h2>Đăng nhập</h2><span class="sync-head-right"><span id="syncStatus">Chưa đăng nhập</span><span class="sync-chevron" aria-hidden="true">›</span></span></div>
+      <section class="sync-card" aria-label="Cài đặt">
+      <div class="card-head sync-toggle" id="syncToggle" role="button" tabindex="0" aria-expanded="false" aria-controls="syncBody"><h2>Cài đặt</h2><span class="sync-head-right"><span id="syncStatus">Chưa đăng nhập</span><span class="sync-chevron" aria-hidden="true">›</span></span></div>
       <div id="syncBody" hidden>
       <div class="sync-fields">
         <label id="syncUrlBox" hidden>Địa chỉ Web App (Apps Script)
@@ -1471,24 +1503,28 @@
           <input id="syncToken" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Mật khẩu do quản trị viên cấp">
         </label>
       </div>
-      <div class="form-actions">
+      <div class="form-actions sync-login">
         <button type="button" class="button button-primary" id="syncSaveButton">Đăng nhập</button>
         <button type="button" class="link-btn logged-out-only" id="syncUrlChg" hidden>Đổi địa chỉ máy chủ</button>
-        <button type="button" class="button button-secondary logged-only" id="syncRefreshButton">Làm mới ngay</button>
-        <button type="button" class="button button-secondary admin-only" id="syncAllButton">Gửi toàn bộ dữ liệu</button>
-        <button type="button" class="button button-secondary admin-only" id="accessOpen">Nhật ký đăng nhập</button>
-        <button type="button" class="button button-secondary admin-only" id="usersOpen">Quản lý tài khoản</button>
-        <button type="button" class="button button-secondary admin-only" id="diagOpen">Kiểm tra máy chủ</button>
-        <button type="button" class="button button-secondary logged-only" id="pwOpen">Đổi mật khẩu</button>
-        <button type="button" class="button button-secondary logged-only" id="logoutOthers" title="Máy khác đang đăng nhập tài khoản này phải đăng nhập lại">Đăng xuất các máy khác</button>
-        <button type="button" class="button button-plain logged-only" id="logoutButton">Đăng xuất</button>
+      </div>
+      <div class="mrows logged-only">
+        <button type="button" class="mrow logged-only" id="syncRefreshButton"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="mr-l">Làm mới ngay</span><span class="mr-ch" aria-hidden="true">›</span></button>
+        <button type="button" class="mrow admin-only" id="syncAllButton"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span class="mr-l">Gửi toàn bộ dữ liệu</span><span class="mr-ch" aria-hidden="true">›</span></button>
+        <button type="button" class="mrow admin-only" id="accessOpen"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span class="mr-l">Nhật ký đăng nhập</span><span class="mr-ch" aria-hidden="true">›</span></button>
+        <button type="button" class="mrow admin-only" id="usersOpen"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 6M17.5 14.2a5 5 0 0 1 3 4.8"/></svg><span class="mr-l">Quản lý tài khoản</span><span class="mr-ch" aria-hidden="true">›</span></button>
+        <button type="button" class="mrow admin-only" id="diagOpen"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.8"/><path d="M8 7.25h.01M8 16.75h.01"/></svg><span class="mr-l">Kiểm tra máy chủ</span><span class="mr-ch" aria-hidden="true">›</span></button>
+        <button type="button" class="mrow logged-only" id="pwOpen"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg><span class="mr-l">Đổi mật khẩu</span><span class="mr-ch" aria-hidden="true">›</span></button>
+        <button type="button" class="mrow logged-only" id="logoutOthers" title="Máy khác đang đăng nhập tài khoản này phải đăng nhập lại"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12.5" height="9.5" rx="1.8"/><path d="M6.5 18.5h5.5M9.25 14.5v4"/><rect x="17" y="9" width="4.5" height="10" rx="1.2"/></svg><span class="mr-l">Đăng xuất máy khác</span><span class="mr-ch" aria-hidden="true">›</span></button>
       </div>
       <p class="help" id="syncMessage"></p>
+      <details class="set-sec" id="themePick"><summary class="mrow"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-.9.7-1.6 1.6-1.6h2.1a4 4 0 0 0 4-4.1A7.8 7.8 0 0 0 12 3.5z"/><circle cx="7.6" cy="11" r=".9"/><circle cx="10" cy="7.4" r=".9"/><circle cx="14.4" cy="7.4" r=".9"/></svg><span class="mr-l">Màu giao diện</span><span class="set-cur" id="themeCurName"></span><span class="mr-ch" aria-hidden="true">›</span></summary><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></details>
+      <div class="mrows mrow-end logged-only">
+              <button type="button" class="mrow mrow-danger logged-only" id="logoutButton"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg><span class="mr-l">Đăng xuất</span></button>
+          </div>
       </div>
     </section>
-    <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
-    <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z17<span id="srvVer"></span></p>
+    <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z18<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -4417,7 +4453,7 @@
       // ---------- Xét nghiệm kháng thể (đọc phiếu PDF/ảnh, lưu vào tab XÉT NGHIỆM, phân tích) ----------
       const LAB_KEY = 'trai-v2-lab-' + FK;
       const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', TESS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/tesseract.min.js';
-      let lab = { items: [], loaded: false, error: '' }, labBusy = false, labAgain = false, labDrafts = [], labOpen = {}, labPrev = [], labPage = 1, labFold = { adv: true, intake: false, trend: false, list: true };
+      let labDash = { title: {}, html: {} }, lab = { items: [], loaded: false, error: '' }, labBusy = false, labAgain = false, labDrafts = [], labOpen = {}, labPrev = [], labPage = 1, labFold = { adv: true, intake: false, trend: false, list: true };
       function loadLabCache() { try { const c = JSON.parse(localStorage.getItem(LAB_KEY)); if (c && Array.isArray(c.items)) lab = { ...lab, items: c.items, loaded: true }; } catch (_) { /* bỏ qua */ } }
       function clearLab() { lab = { items: [], loaded: false, error: '' }; labDrafts = []; try { localStorage.removeItem(LAB_KEY); } catch (_) { /* bỏ qua */ } }
       async function loadLab() {
@@ -4501,13 +4537,17 @@
         const LVN = { good: 'Tốt', warn: 'Theo dõi', bad: 'Thấp', info: 'Thiếu số liệu' };
         const cnt = { good: 0, warn: 0, bad: 0, info: 0 }; adv.groups.forEach(g => { cnt[g.assess.level] = (cnt[g.assess.level] || 0) + 1; });
         const nextS = schedRows.find(x => x.date >= today) || schedRows[schedRows.length - 1], lateN = schedRows.filter(x => x.date < today).length;
-        const kpi = (cls, val, lab, sub) => `<div class="lk ${cls}"><b>${val}</b><p><span>${lab}</span>${sub ? `<small>${sub}</small>` : ''}</p></div>`;
-        const kpiHtml = `<div class="lab-kpis">${kpi('good', cnt.good, 'nhóm tốt')}${kpi('warn', cnt.warn, 'nhóm theo dõi')}${kpi('bad', cnt.bad, 'nhóm thấp')}${kpi('next' + (lateN ? ' late' : ''), nextS ? dmyS(nextS.date).slice(0, 5) : '–', 'lấy mẫu tới', lateN ? lateN + ' lịch quá hạn' : '')}</div>`;
+        const kpi = (cls, val, lab, sub) => `<button type="button" class="lk ${cls}" data-lk="${cls.split(' ')[0]}"><b>${val}</b><span class="lk-t"><span>${lab}</span>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+        const kpiHtml = `<div class="lab-kpis">${kpi('good', cnt.good, 'Tốt')}${kpi('warn', cnt.warn, 'Theo dõi')}${kpi('bad', cnt.bad, 'Thấp')}${kpi('next' + (lateN ? ' late' : ''), nextS ? dmyS(nextS.date).slice(0, 5) : '–', 'lấy mẫu tới', lateN ? lateN + ' lịch quá hạn' : '')}</div>`;
         const barRows = (list, el) => list.map(g => { const T = labTypeInfo(g.type), a = g.assess, v = el ? a.pctOk : a.gmt, mx = el ? 100 : 12, w = isFinite(v) ? Math.max(2, Math.min(100, v / mx * 100)) : 0;
           return `<button type="button" class="lb-row ${a.level}" data-lxg="${escapeHtml(g.latest.id || '')}"><span class="lb-n"><b>${escapeHtml(T.short)}</b>${g.house ? ` <i>${escapeHtml(g.house)}</i>` : ''}<small>${labDm(g.latest.sampleDate)}</small></span><span class="lb-s">${a.level !== 'good' ? `<em>${LVN[a.level]}</em>` : ''}</span><span class="lb-t"><span class="lb-f" style="width:${w.toFixed(1)}%"></span>${el ? '<i class="lb-m g" style="left:90%"></i>' : `<i class="lb-m r" style="left:${(T.min / 12 * 100).toFixed(1)}%"></i><i class="lb-m g" style="left:${(T.good / 12 * 100).toFixed(1)}%"></i>`}</span><span class="lb-v">${el ? (isFinite(v) ? Math.round(v) + '%' : '–') : labGm(T, v)}</span></button>`; }).join('');
         const byGmt = (x, y) => (LAB_RANK[x.assess.level] - LAB_RANK[y.assess.level]) || ((x.assess.gmt || 0) - (y.assess.gmt || 0));
         const hiG = adv.groups.filter(g => !labTypeInfo(g.type).elisa).sort(byGmt), elG = adv.groups.filter(g => labTypeInfo(g.type).elisa).sort(byGmt);
         const chartHtml = (hiG.length ? `<div class="lab-bars" data-ltb="adv"><button type="button" class="lb-h lab-tg" data-lt="bars" aria-expanded="true"><h3>Kháng thể mới nhất (GMT, HI)</h3><span class="lb-key"><i class="r"></i>bảo hộ 4 <i class="g"></i>tốt 7</span><span class="care-chevron" aria-hidden="true">›</span></button><div data-ltb="bars">${barRows(hiG, false)}</div></div>` : '') + (elG.length ? `<div class="lab-bars" data-ltb="adv"><button type="button" class="lb-h lab-tg" data-lt="elisa" aria-expanded="true"><h3>ELISA (% mẫu dương tính)</h3><span class="lb-key"><i class="g"></i>tốt 90%</span><span class="care-chevron" aria-hidden="true">›</span></button><div data-ltb="elisa">${barRows(elG, true)}</div></div>` : '');
+        { const lvG = lv => adv.groups.filter(g => g.assess.level === lv), mk = lv => { const hi = lvG(lv).filter(g => !labTypeInfo(g.type).elisa).sort(byGmt), el = lvG(lv).filter(g => labTypeInfo(g.type).elisa).sort(byGmt); return hi.length || el.length ? `<div class="lab-bars lab-pop">${barRows(hi, false)}${barRows(el, true)}</div>` : '<p class="alt-note">Không có nhóm nào.</p>'; };
+          const acts = lv => mainCards.filter(c => c.level === lv); const actHtml = lv => acts(lv).length ? `<h3 class="modal-h" style="margin-top:14px">Nên làm</h3><div class="lab-items">${acts(lv).map(cardHtml).join('')}</div>` : '';
+          labDash = { title: { good: `Miễn dịch tốt (${cnt.good})`, warn: `Cần theo dõi (${cnt.warn})`, bad: `Kháng thể thấp (${cnt.bad})`, next: 'Lịch lấy mẫu' },
+            html: { good: mk('good') + '<p class="lab-disc">Giữ nguyên lịch vaccine; lấy mẫu lại đúng hạn để theo dõi kháng thể giảm dần. Bấm từng nhóm để xem phiếu.</p>', warn: mk('warn') + actHtml('warn'), bad: mk('bad') + actHtml('bad'), next: schedRows.length ? schedHtml.replace(/^<h3[^>]*>Lịch gợi ý<\/h3>/, '') : '<p class="alt-note">Chưa có lịch.</p>' } }; }
         const todoHtml = mainCards.length ? `<details class="lab-more lab-todo"${mainCards.length <= 2 ? ' open' : ''}><summary>Việc cần làm (${mainCards.length})</summary><div class="lab-items">${mainCards.map(cardHtml).join('')}</div></details>` : '';
         const schedDet = schedRows.length ? `<details class="lab-more"><summary>Lịch gợi ý (${schedRows.length})${lateN ? ` <small>${lateN} quá hạn</small>` : ''}</summary>${schedHtml.replace(/^<h3[^>]*>Lịch gợi ý<\/h3>/, '')}</details>` : '';
         const discHtml = `<details class="lab-more"><summary>Ngưỡng tham khảo</summary><p class="lab-disc" style="margin-top:0">Gợi ý tham khảo từ ngưỡng thường dùng (HI: mức 4 là ngưỡng bảo hộ, từ 7 là tốt; CV dưới 20% là đồng đều tốt${lab.items.some(x => labTypeInfo(x.type).elisa) ? '; ELISA: từ 90% mẫu dương tính, CV dưới 30% là tốt, IB ELISA GMT từ 5.000 là tốt' : ''}). Không thay thế bác sĩ thú y; quyết định thuốc và vaccine hãy trao đổi với bác sĩ thú y phụ trách trại.</p></details>`;
@@ -4525,7 +4565,8 @@
         }).join('');
         labApplyFolds();
       }
-      $('labAdvice').addEventListener('click', e => { const b = e.target.closest('[data-lxg]'); if (b && b.dataset.lxg) lxOpen(b.dataset.lxg); });
+      $('labAdvice').addEventListener('click', e => { const k = e.target.closest('[data-lk]'); if (k) { popOpen('labk', k.dataset.lk); return; } const b = e.target.closest('[data-lxg]'); if (b && b.dataset.lxg) lxOpen(b.dataset.lxg); });
+      $('popBody').addEventListener('click', e => { const b = e.target.closest('.lab-pop [data-lxg]'); if (b && b.dataset.lxg) { const id = b.dataset.lxg; popClose(); lxOpen(id); } });
       $('labBody').addEventListener('click', async event => {
         const del = event.target.closest('[data-labdel]');
         if (del) { event.stopPropagation(); if (!isAdmin() || !window.confirm('Xóa kết quả xét nghiệm này khỏi sổ (tab XÉT NGHIỆM)?')) return; const r = await labCall({ action: 'labDel', id: del.dataset.labdel }, $('labListMsg'), 'Đã xóa kết quả.'); if (r) { lab.items = lab.items.filter(x => x.id !== del.dataset.labdel); renderLab(); loadLab(); } return; }
@@ -5229,6 +5270,7 @@
         const TITLE = { chk: 'Kiểm tra số liệu', alert: 'Cảnh báo', price: 'Đặt đơn giá cho nhiều ngày', batch: 'Xuất hàng theo đợt', lab: 'Thêm kết quả xét nghiệm' };
         $('popSheet').classList.toggle('wide', kind === 'batch');
         if (kind === 'cat') { const sel = $('finCat'); $('popBody').innerHTML = `<div class="cat-chips">${[...sel.options].map(o => `<button type="button" data-cv="${escapeHtml(o.value)}" class="${o.value === sel.value ? 'on' : ''}">${escapeHtml(o.value ? o.textContent : 'Tất cả')}</button>`).join('')}</div>`; $('popTitle').textContent = 'Lọc theo mục chi'; }
+        else if (kind === 'labk') { $('popBody').innerHTML = labDash.html[arg] || ''; $('popTitle').textContent = labDash.title[arg] || ''; }
         else if (kind === 'day') { $('popBody').innerHTML = salesDayHtml(arg); $('popTitle').textContent = 'Ngày ' + dmy(arg) + ' (' + WD7[new Date(arg + 'T00:00:00Z').getUTCDay()] + ')'; }
         else {
           const el = POP[kind] && POP[kind](); if (!el) return;
@@ -5924,6 +5966,7 @@
         const th = THEMES.find(x => x[0] === t) || THEMES.find(x => x[0] === 'cam');
         if (th[0] === 'cam') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', th[0]);
         const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', th[2]);
+        if ($('themeCurName')) $('themeCurName').innerHTML = `<i style="background:${th[3] || th[2]}"></i><b>${th[1]}</b>`;
         $('themeList').innerHTML = THEMES.map(x => `<button type="button" class="theme-btn${x[0] === th[0] ? ' on' : ''}" data-theme="${x[0]}" role="radio" aria-checked="${x[0] === th[0]}"><i style="background:${x[3] || x[2]}"></i>${x[1]}</button>`).join('');
       }
       $('themeList').addEventListener('click', e => { const b = e.target.closest('[data-theme]'); if (!b) return; try { localStorage.setItem('trai-v2-theme', b.dataset.theme); } catch (_) { /* bỏ qua */ } themeApply(b.dataset.theme); if (curView !== 'main') renderAlt(); });
@@ -6037,8 +6080,7 @@
         if (!sync.url && DEFAULT_SYNC_URL) sync.url = DEFAULT_SYNC_URL;
         // mọi máy dùng chung MỘT máy chủ: địa chỉ cũ còn lưu trong máy (từ trước khi cài sẵn) → chuyển về địa chỉ cài sẵn; chỉ giữ địa chỉ khác nếu người dùng tự đổi
         if (DEFAULT_SYNC_URL && sync.url !== DEFAULT_SYNC_URL && !sync.urlCustom) { sync.url = DEFAULT_SYNC_URL; try { localStorage.setItem(SYNC_KEY, JSON.stringify(sync)); } catch (_) { /* bỏ qua */ } }
-        if (!DEFAULT_SYNC_URL || sync.url !== DEFAULT_SYNC_URL) $('syncUrlBox').hidden = false;   // chưa cài sẵn hoặc đang dùng địa chỉ khác thì hiện ô nhập
-        else $('syncUrlChg').hidden = false;
+        if (!DEFAULT_SYNC_URL) $('syncUrlBox').hidden = false;   // z18: app đã cài sẵn địa chỉ máy chủ → không hiện ô nhập / nút đổi địa chỉ (chỉ hiện khi bản build chưa có địa chỉ)
         $('syncUrlChg').addEventListener('click', () => { $('syncUrlBox').hidden = false; $('syncUrlChg').hidden = true; syncEls.url.focus(); syncEls.url.select(); });
         syncEls.url.value = sync.url; syncEls.token.value = isSess(sync.token) ? '' : sync.token;   // A11: ô mật khẩu không hiện mã phiên
         applyRole(); refreshSyncStatus();
