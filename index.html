@@ -1299,6 +1299,7 @@
     td button.ic-btn, .alt-table .row-act button.ic-btn, td .small-button.ic-btn { display: inline-flex !important; align-items: center; justify-content: center; width: 34px; min-width: 34px !important; height: 34px; min-height: 0 !important; padding: 0 !important; margin: 0 2px !important; border: 0 !important; border-radius: 9px; background: transparent !important; color: #7d8a82 !important; box-shadow: none !important; vertical-align: middle; position: relative; }
     td button.ic-btn:hover, td button.ic-btn:focus-visible { background: rgba(var(--acc-rgb, 31,122,69), .12) !important; color: var(--green-800) !important; }
     td button.ic-del:hover, td button.ic-del:focus-visible { background: #fbe3df !important; color: #c0392b !important; }
+    @media (max-width: 599px) { .history-card td .day-odd::before { content: "~ "; } }   /* z14: 34.200 ~ 114 dây */
     td button.ic-btn svg { width: 18px; height: 18px; flex: none; pointer-events: none; }
     td button.ic-btn .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     td.row-act:has(.ic-btn) { white-space: nowrap; }
@@ -1363,7 +1364,7 @@
     </section>
     <div class="menu-sec" id="themePick"><div class="menu-sec-h">Màu giao diện</div><div class="theme-list" id="themeList" role="radiogroup" aria-label="Màu giao diện"></div></div>
     <button type="button" class="button button-primary" id="pwaInstall" hidden style="margin:10px 0 0;width:100%">📲 Cài app vào màn hình chờ</button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z13<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z14<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
