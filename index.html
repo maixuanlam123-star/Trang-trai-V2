@@ -882,6 +882,19 @@
     .pb-field select, .pb-field input { width: auto; min-width: 0; margin: 0; height: 41px; padding: 0 10px; border-radius: 10px; font-size: .9rem; background: #fff; }
     .pb-label { margin-left: auto; color: var(--muted); font-size: .85rem; font-weight: 700; }
     .pb-end { margin-left: auto; display: flex; align-items: center; gap: 12px; } .pb-end .pb-label { margin-left: 0; width: auto; }
+    .div-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 4px 0 12px; }
+    .div-kpis > div { background: var(--z1); border-radius: 12px; padding: 9px 10px 8px 13px; box-shadow: inset 4px 0 0 var(--dk, #1f9d55); min-width: 0; display: grid; gap: 2px; }
+    .div-kpis span { font-size: .78rem; color: var(--muted); font-weight: 650; line-height: 1.25; }
+    .div-kpis b { font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .div-kpis .paid { --dk: #2f6fb0; } .div-kpis .left { --dk: #b7791f; } .div-kpis .cash { --dk: #7a8594; } .div-kpis .neg { --dk: #d64545; }
+    @media (max-width: 1099px) { .div-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } }
+    @media (max-width: 520px) { .div-kpis { grid-template-columns: minmax(0, 1fr); gap: 5px; } .div-kpis > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; padding: 8px 10px 8px 13px; } .div-kpis span { white-space: nowrap; } .div-kpis b { font-size: 1rem; margin-left: auto; } }
+    .div-pop label { display: grid; gap: 4px; font-weight: 700; font-size: .9rem; } .div-pop .div-f { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .div-pop input { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; width: 100%; box-sizing: border-box; }
+    @media (max-width: 560px) { .div-pop .div-f { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .div-pop .div-f label:last-child { grid-column: 1 / -1; } }
+    .div-pop .div-sum { margin: 10px 0 4px; display: grid; gap: 3px; font-size: .9rem; } .div-pop .div-sum b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .div-pop .div-act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+    .cull-ask { margin: 6px 0; padding-left: 18px; display: grid; gap: 6px; } .cull-ask .button { margin-left: 6px; padding: 4px 10px; min-height: 0; }
     .rpt-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border: 1px solid var(--line); background: #fff; color: #b4471f; border-radius: 12px; font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 2px rgba(120, 60, 20, .06); transition: background .15s; }
     .rpt-btn:hover, .rpt-btn:focus-visible { background: #fdf1e6; } .rpt-btn svg { flex: none; }
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -1236,6 +1249,12 @@
     .rpt-pos { color: #15803d; } .rpt-neg { color: #c2410c; }
     .rpt-sum td { padding: 6px 8px; font-size: 13px; }
     .rpt-det tbody tr:nth-child(even) { background: #fdfaf6; }
+    .div-slip { margin-top: 18px; } .div-slip-t { width: 100%; border-collapse: collapse; margin-top: 8px; } .div-slip-t td { padding: 7px 4px; vertical-align: top; border-bottom: 1px dotted #bbb; } .div-slip-t td:first-child { width: 34%; color: #555; }
+    .div-sign4 { flex-wrap: wrap; gap: 10px 4px; } .div-sign4 > div { flex: 1 1 18%; min-width: 92px; font-size: .86em; }
+    .div-head { display: flex; align-items: center; gap: 8px; } .div-head .div-tg { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; } .div-head .div-tg h2 { flex: 1 1 auto; min-width: 0; margin: 0; } .div-head .rpt-btn { flex: none; }
+    #tcDivCard .div-sub { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; padding: 8px 2px; border-top: 1px solid var(--line); } #tcDivCard .div-sub h3 { flex: 1 1 auto; margin: 0; font-size: 1rem; }
+    #tcDivCard [data-dtb][hidden] { display: none !important; } #tcDivCard .care-chevron { flex: none; font-size: 1.4rem; line-height: 1; color: var(--green-800); }
+    .div-print { height: 32px; padding: 0 10px; font-size: .82rem; }
     .rpt-sign { display: flex; justify-content: space-around; text-align: center; margin: 26px 0 60px; }
     .rpt-foot { font-size: 11px; border-top: 1px dashed #e3d5c4; padding-top: 6px; }
     @media (max-width: 400px) { .rpt-mon tr > :nth-child(5), .rpt-per tr > :nth-child(5) { display: none; } .rpt-page { padding: 12px 6px; margin: 6px 4px; } }
@@ -1252,6 +1271,7 @@
       body.printing-rpt .rpt-t2 thead { display: table-header-group; } body.printing-rpt .rpt-t2 tfoot { display: table-row-group; }
       body.printing-rpt .rpt-t2 tr { break-inside: avoid; }
       body.printing-rpt .rpt-page h3 { break-after: avoid; }
+      body.printing-rpt .div-slip { break-before: page; }
     }
     @media print {
       body.printing-tc { background: #fff !important; }
@@ -1427,6 +1447,21 @@
       #tcView table.stk tr[data-tx] td:last-child { padding-right: 16px !important; position: relative; }
       table.stk td:first-child > small { flex-basis: auto; text-align: left; }
     }
+    /* z19: bảng Quyết toán / Tạm chia nhiều cột tiền → trên Z Fold mở, iPad (600–1099px) cũng thành thẻ 2 cột, không vuốt ngang */
+    @media (min-width: 600px) and (max-width: 1099px) {
+      table.stk-w { min-width: 0 !important; width: 100%; } table.stk-w thead { display: none; } table.stk-w tbody, table.stk-w tfoot { display: block; }
+      table.stk-w tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px 14px; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--z1); box-shadow: var(--zbar); }
+      table.stk-w tbody tr:nth-child(even) { background: var(--z2); }
+      table.stk-w td { display: flex !important; justify-content: space-between; align-items: baseline; gap: 6px; padding: 0 !important; border: 0 !important; background: none !important; text-align: right; white-space: nowrap; min-width: 0; font-variant-numeric: tabular-nums; }
+      table.stk-w td::before { content: attr(data-l); color: var(--muted); font-weight: 500; font-size: .8em; text-align: left; white-space: normal; }
+      table.stk-w td:first-child { grid-column: 1 / -1; justify-content: flex-start; text-align: left; font-weight: 800; white-space: normal; }
+      table.stk-w td:first-child::before, table.stk-w td[colspan]::before, table.stk-w td:not([data-l])::before, table.stk-w td[data-l=""]::before { content: none; }
+      table.stk-w td[colspan] { grid-column: 1 / -1; }
+      table.stk-w td:empty { display: none !important; }
+      table.stk-w td { flex-wrap: wrap; column-gap: 8px; } table.stk-w td > small, table.stk-w td > .tc-pct { flex-basis: 100%; text-align: right; margin: 0 !important; }
+      table.stk-w td:first-child > small { flex-basis: auto; text-align: left; }
+      table.stk-w tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (max-width: 960px) {
       table.stk-l { min-width: 0 !important; width: 100%; } table.stk-l thead { display: none; } table.stk-l tbody, table.stk-l tfoot { display: block; }
       table.stk-l tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px 14px; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--z1); box-shadow: var(--zbar); }
@@ -1524,7 +1559,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z18<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z19<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1720,8 +1755,16 @@
       <div class="report-kpis tc-kpis" id="tcKpis"></div>
       <article class="card rep-card" id="tcQtCard" hidden><div class="card-head"><h2 id="tcQtTitle">Quyết toán lứa</h2></div>
         <div class="table-wrap"><table class="alt-table tc-table" id="tcQtSum"></table></div>
-        <div class="table-wrap" style="margin-top:10px"><table class="alt-table tc-table" id="tcQt"></table></div>
+        <div class="table-wrap" style="margin-top:10px"><table class="alt-table tc-table stk stk-w" id="tcQt"></table></div>
         <p class="tc-note alt-note" id="tcQtNote"></p></article>
+      <article class="card rep-card" id="tcDivCard" hidden><div class="card-head div-head"><button type="button" class="lab-tg div-tg" data-dt="card" aria-expanded="true"><h2 id="tcDivTitle">Tạm chia lợi nhuận</h2><span class="care-chevron" aria-hidden="true">›</span></button><button type="button" class="rpt-btn tc-noprint" id="tcDivAdd" hidden title="Lập đợt tạm chia lợi nhuận cho cổ đông"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Lập đợt</span></button></div>
+        <div data-dtb="card"><div class="div-kpis" id="tcDivKpis"></div>
+        <button type="button" class="lab-tg div-sub" data-dt="rounds" aria-expanded="true"><h3 id="tcDivRoundsH">Các đợt tạm chia</h3><span class="care-chevron" aria-hidden="true">›</span></button>
+        <div class="table-wrap" data-dtb="rounds"><table class="alt-table tc-table stk stk-w" id="tcDivRounds"></table></div>
+        <button type="button" class="lab-tg div-sub" data-dt="hold" aria-expanded="true"><h3 id="tcDivHoldH">Từng người góp vốn</h3><span class="care-chevron" aria-hidden="true">›</span></button>
+        <div class="table-wrap" data-dtb="hold"><table class="alt-table tc-table stk stk-w" id="tcDivHold"></table></div>
+        <button type="button" class="lab-tg div-sub" data-dt="note" aria-expanded="true"><h3>Cách tính</h3><span class="care-chevron" aria-hidden="true">›</span></button>
+        <p class="tc-note alt-note" id="tcDivNote" data-dtb="note"></p></div></article>
       <article class="card rep-card tc-chk-card tc-noprint" id="tcChkCard"><button type="button" class="care-toggle" id="tcChkToggle" aria-expanded="true" aria-controls="tcChk"><h2 class="section-title care-heading" style="margin:0">Kiểm tra số liệu</h2><span class="care-age" id="tcChkNote"></span></button><div class="tc-chk" id="tcChk"></div></article>
       <div class="tc-grid">
         <article class="card rep-card"><div class="card-head"><h2>1. Kết quả kinh doanh</h2><span id="tcPlNote"></span></div><div class="table-wrap"><table class="alt-table tc-table" id="tcPl"></table></div></article>
@@ -2190,7 +2233,7 @@
       // V2: sang lứa mới (lứa sau lứa đầu) thì số gà đầu kỳ = số gà nhập của lứa đó
       // Kiểm toán 07: đàn gà theo lứa ĐANG NUÔI thật (ngày nhập → ngày kết thúc). Ngày trống chuồng giữa hai lứa: 0 con (mã '~'),
       // đàn mới chỉ xuất hiện từ ngày nhập. (Phân bổ CHI PHÍ ngày trống chuồng cho lứa kế tiếp vẫn dùng luaByDate.)
-      function luaProdOf(date) { const ls = farmLuas(); if (!ls.length || !date) return null; const cur = ls.find(l => l.start <= date && (!l.end || l.end >= date)); return cur || (date < ls[0].start ? ls[0] : null); }
+      function luaProdOf(date) { const ls = farmLuas(); if (!ls.length || !date) return null; const cur = ls.find(l => l.start <= date && (!l.end || l.end >= date)); return cur || null; }   // z19 (Liam 16/12): trước ngày nhập lứa đầu chuồng trống → 0 con; có gà từ ngày nhập
       function luaReset(date, prevLua) {
         const ls = farmLuas(); if (!ls.length) return null;
         const l = luaProdOf(date), code = l ? l.code : '~'; if (code === prevLua) return null;
@@ -2200,7 +2243,7 @@
       function computedRecords() {
         let remaining = safeNumber(state.initialFlock), lua0 = null;
         return sortedRecords().map(row => {
-          const rs = luaReset(row.date, lua0); if (rs) { if (lua0 !== null || !remaining) remaining = rs.birds; lua0 = rs.code; }
+          const rs = luaReset(row.date, lua0); if (rs) { if (lua0 !== null || !remaining || rs.code === '~') remaining = rs.birds; lua0 = rs.code; }
           const beginning = remaining;
           const deaths = Math.min(safeNumber(row.deaths), beginning);
           remaining = Math.max(0, beginning - deaths);
@@ -2213,7 +2256,7 @@
       function flockBeforeDate(date, ignoredDate) {
         let remaining = safeNumber(state.initialFlock), lua0 = null;
         sortedRecords().filter(row => row.date !== ignoredDate && row.date < date).forEach(row => {
-          const rs = luaReset(row.date, lua0); if (rs) { if (lua0 !== null || !remaining) remaining = rs.birds; lua0 = rs.code; }
+          const rs = luaReset(row.date, lua0); if (rs) { if (lua0 !== null || !remaining || rs.code === '~') remaining = rs.birds; lua0 = rs.code; }
           remaining = Math.max(0, remaining - Math.min(safeNumber(row.deaths), remaining));
         });
         return remaining;
@@ -2765,6 +2808,11 @@
         if (!/ho[àa]n|tr[ảa]\s*l[ạa]i|r[úu]t|th[ừu]a/.test(t)) return false;
         return (fin.holders || []).some(h => { const n = normName(h.name); return n && (' ' + t + ' ').includes(' ' + n + ' '); });
       };
+      // z19: khoản CHI là TẠM CHIA LỢI NHUẬN cho cổ đông (chia lãi giữa lứa / tạm ứng cổ tức): KHÔNG phải chi phí (không trừ vào lãi),
+      // là phân phối vốn chủ sở hữu: giảm tồn quỹ + giảm lợi nhuận chưa phân phối; phần vượt lãi tạm tính của lứa coi là hoàn vốn (giảm vốn góp theo tỷ lệ).
+      const DIV_CAT = 'Tạm chia lợi nhuận';
+      const DIV_RE = /t[ạa]m\s*chia|chia\s*(l[ãa]i|l[ợo]i\s*nhu[ậa]n|c[ổo]\s*t[ứu]c)|c[ổo]\s*t[ứu]c|t[ạa]m\s*[ứu]ng\s*(l[ãa]i|c[ổo]\s*t[ứu]c)|ph[âa]n\s*ph[ốo]i\s*l[ợo]i\s*nhu[ậa]n/;
+      const isDiv = r => DIV_RE.test((String(r.text || '') + ' ' + String(r.cat || '')).normalize('NFC').toLowerCase());
       // Khoản thu bán gà loại cuối lứa (thanh lý đàn gà): "bán gà, bán xác, gà loại, gà thải, thanh lý"
       const isCullSale = r => /b[áa]n\s*(g[àa]|x[áa]c)|g[àa]\s*(lo[ạa]i|th[ảa]i|x[áa]c)|thanh\s*l[ýy]/i.test(String(r.text || '').normalize('NFC'));
       // Tiền đi vay (nợ phải trả – không phải thu nhập); khoản chi trả nợ gốc vay (không phải chi phí; lãi vay vẫn là chi phí)
@@ -3151,7 +3199,7 @@
       function fdRender() {
         if (!fdState) return;
         const st = fdState, isThu = st.kind === 'thu', all = (isThu ? finRep.tIn : finRep.cIn).slice();
-        const catOf = r => isThu ? THU_KIND_VN[r.kind] || 'Thu khác' : r.refund ? 'Hoàn trả vốn góp' : (r.cat || '(chưa phân loại)');
+        const catOf = r => isThu ? THU_KIND_VN[r.kind] || 'Thu khác' : r.div ? DIV_CAT : r.refund ? 'Hoàn trả vốn góp' : (r.cat || '(chưa phân loại)');
         const groups = new Map(); all.forEach(r => { const k = catOf(r); groups.set(k, (groups.get(k) || 0) + r.amount); });
         const isOther = k => /^chi ph[ií] kh[aá]c$/i.test(String(k).trim());
         const gList = [...groups.entries()].sort((a, b) => (isOther(a[0]) - isOther(b[0])) || b[1] - a[1]);
@@ -3196,13 +3244,13 @@
       function finDataBuild() {
         const today = serverToday(), mark = r => ({ ...r, future: !!r.date && r.date > today, noYear: !r.date });
         capExcess = (fin.holders || []).map(h => { const n = normName(h.name); return Math.round(sumBy((fin.thu || []).filter(t => normName(t.text) === n), t => t.amount) - h.total); }).filter(v => v > 1000);
-        const chi = fin.chi.map(r => { const rf = isCapRefund(r); return { ...mark(r), refund: rf, loanPay: !rf && isLoanPay(r) }; }), thu = fin.thu.map(r => { const k = thuKindOf(r); return { ...mark(r), kind: k, egg: k === 'egg' }; });
+        const chi = fin.chi.map(r => { const dv = isDiv(r), rf = !dv && isCapRefund(r); return { ...mark(r), div: dv, refund: rf, loanPay: !rf && !dv && isLoanPay(r) }; }), thu = fin.thu.map(r => { const k = thuKindOf(r); return { ...mark(r), kind: k, egg: k === 'egg' }; });
         // Khoản chuyển nhầm rồi được hoàn lại: khoản CHI có chữ "chuyển sai/nhầm, hoàn lại, chuyển hoàn, hoàn tiền, trả lại" + khoản THU cùng số tiền (không phải bán trứng/góp vốn), ngày cách nhau ≤ 180 ngày.
         // Cả cặp vẫn hiện ở Thu chi, nhưng báo cáo tài chính không tính (không phải chi phí, không phải thu nhập).
         const PASS_RE = /chuy[ểe]n\s*(sai|nh[ầa]m)|ho[àa]n\s*l[ạa]i|chuy[ểe]n\s*ho[àa]n|ho[àa]n\s*ti[ềe]n|tr[ảa]\s*l[ạa]i|nh[ầa]m\s*t[àa]i\s*kho[ảa]n/;
         const dn = r => r.date ? Date.parse(r.date + 'T00:00:00Z') / 864e5 : null, used = new Set();
         const isPassCat = r => /chuy[ểe]n\s*nh[ầa]m|ho[àa]n\s*l[ạa]i/i.test(String(r.cat || ''));
-        chi.filter(r => !r.refund && r.amount > 0 && (isPassCat(r) || PASS_RE.test(String(r.text || '').normalize('NFC').toLowerCase()))).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).forEach(c => {
+        chi.filter(r => !r.refund && !r.div && r.amount > 0 && (isPassCat(r) || PASS_RE.test(String(r.text || '').normalize('NFC').toLowerCase()))).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).forEach(c => {
           const m = thu.filter(t => !used.has(t.row) && (t.kind === 'khac' || t.kind === 'hoancp') && Math.round(t.amount) === Math.round(c.amount) && (dn(t) === null || dn(c) === null || Math.abs(dn(t) - dn(c)) <= 180))
             .sort((a, b) => (/ho[àa]n|nh[ầa]m|sai/i.test(b.text || '') - /ho[àa]n|nh[ầa]m|sai/i.test(a.text || '')) || Math.abs((dn(a) || 0) - (dn(c) || 0)) - Math.abs((dn(b) || 0) - (dn(c) || 0)))[0];
           if (m) { used.add(m.row); c.pass = m.row; m.pass = c.row; } else c.passWant = true;
@@ -3223,7 +3271,7 @@
         const box = (color, bg, label, value, sub, delta, fd) => `<div class="card kpi${fd ? ' kpi-click' : ''}"${fd ? ` data-fd="${fd}" tabindex="0" role="button"` : ''} style="--kc:${color};--kb:${bg}"><div class="k-label">${label}${fd ? '<span class="k-more">Xem chi tiết ›</span>' : ''}</div><div class="k-value">${value}</div><div class="k-sub">${sub}</div>${delta || ''}</div>`;
         $('finKpis').innerHTML =
           box('#1f9d55', '#e8f5ec', 'Tổng thu', moneyFull(tSum), `Bán trứng ${moneyFull(eggSum)} · Góp vốn ${moneyFull(vonSum)}${cIn.some(r => r.refund) ? ` (thực góp ${moneyFull(vonSum - sumBy(cIn.filter(r => r.refund), r => r.amount))} sau hoàn trả)` : ''} · Khác ${moneyFull(tSum - eggSum - vonSum)}`, dl(tSum, pThu, true), 'thu') +
-          box('#d04a25', '#fdeee4', 'Tổng chi', moneyFull(cSum), `${cIn.length} khoản chi${cIn.some(r => r.refund) ? ` · gồm hoàn trả vốn ${moneyFull(sumBy(cIn.filter(r => r.refund), r => r.amount))}` : ''}`, dl(cSum, pChi, false), 'chi') +
+          box('#d04a25', '#fdeee4', 'Tổng chi', moneyFull(cSum), `${cIn.length} khoản chi${cIn.some(r => r.refund) ? ` · gồm hoàn trả vốn ${moneyFull(sumBy(cIn.filter(r => r.refund), r => r.amount))}` : ''}${cIn.some(r => r.div) ? ` · gồm tạm chia lợi nhuận ${moneyFull(sumBy(cIn.filter(r => r.div), r => r.amount))}` : ''}`, dl(cSum, pChi, false), 'chi') +
           box(tSum - cSum >= 0 ? '#1f9d55' : '#e5533d', tSum - cSum >= 0 ? '#e8f5ec' : '#fdecea', 'Còn lại (thu − chi)', moneyFull(tSum - cSum), 'Thu trừ chi', '');
         // cảnh báo dữ liệu
         const fut = chi.concat(thu).filter(r => r.future), noYear = thu.filter(r => r.noYear).length + chi.filter(r => r.noYear).length;
@@ -3232,10 +3280,10 @@
         if (noYear) warn.push(`${noYear} khoản không có ngày đầy đủ (ví dụ chỉ ghi "26/02"): chỉ tính khi chọn "Tất cả", không tính vào các khoảng thời gian.`);
         $('finWarn').hidden = !warn.length; $('finWarn').innerHTML = warn.map(escapeHtml).join('<br>');
         // chi theo mục (biểu đồ tròn)
-        const cats = new Map(); cIn.filter(r => !r.refund && r.cat !== PASS_CAT).forEach(r => { const k = r.cat || '(chưa phân loại)'; cats.set(k, (cats.get(k) || 0) + r.amount); });
+        const cats = new Map(); cIn.filter(r => !r.refund && !r.div && r.cat !== PASS_CAT).forEach(r => { const k = r.cat || '(chưa phân loại)'; cats.set(k, (cats.get(k) || 0) + r.amount); });
         const isOther = k => /^chi ph[ií] kh[aá]c$/i.test(String(k).trim()), sorted = [...cats.entries()].sort((a, b) => (isOther(a[0]) - isOther(b[0])) || b[1] - a[1]); const CAT_MAX = 12, top = sorted.length <= CAT_MAX ? sorted.slice() : sorted.slice(0, CAT_MAX - 1), rest = sorted.length <= CAT_MAX ? 0 : sumBy(sorted.slice(CAT_MAX - 1), x => x[1]);   // hiện đủ từng mục (kể cả lương nhân công), chỉ gộp khi quá 12 mục if (rest) top.push(['Mục khác', rest]);
         if (fdState) setTimeout(fdRender, 0);
-        $('catNote').textContent = `${sorted.length} mục · ${rg ? rg.label : 'toàn bộ sổ'}${cIn.some(r => r.refund) ? ' · không gồm hoàn trả vốn' : ''}`;
+        $('catNote').textContent = `${sorted.length} mục · ${rg ? rg.label : 'toàn bộ sổ'}${cIn.some(r => r.refund || r.div) ? ' · không gồm ' + [cIn.some(r => r.refund) ? 'hoàn trả vốn' : '', cIn.some(r => r.div) ? 'tạm chia lợi nhuận' : ''].filter(Boolean).join(', ') : ''}`;
         finRep = { cIn, tIn, label: rg ? rg.label : 'Toàn bộ sổ', other: top.length < sorted.length ? sorted.slice(CAT_MAX - 1).map(x => x[0]) : [] };
         $('finCatChart').innerHTML = donutSvg(top.map(([k, v], i) => ({ label: k, value: v, color: CAT_COLORS[i % CAT_COLORS.length] })), { fmt: moneyFull, aria: 'Chi theo mục', center: 'Tổng chi', key: 'fdcat' });
         // vốn góp
@@ -3528,10 +3576,11 @@
         D.notes.forEach(n => rows.push([n]));
         return xlsxBlob([{ name: 'Báo cáo tài chính', rows, widths: [44, 22, 22, 22, 22, 22] }]);
       }
-      function rptFileName(D) { const f = D.label.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, ''); return `Bao-cao-${D.kind === 'sales' ? 'xuat-hang' : D.kind === 'tcfin' ? 'tai-chinh' : 'thu-chi'}-${f || 'ky'}`; }
-      function rptOpen(kind) {
+      function rptFileName(D) { const f = D.label.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, ''); if (D.kind === 'div') return 'Phieu-chi-tam-chia-' + (f || 'dot'); return `Bao-cao-${D.kind === 'sales' ? 'xuat-hang' : D.kind === 'tcfin' ? 'tai-chinh' : 'thu-chi'}-${f || 'ky'}`; }
+      function rptOpen(kind, arg) {
         if (!fin.loaded) { showToast('Số liệu đang tải, thử lại sau giây lát.'); return; }
         if (kind === 'sales') { rptData = srBuild(); $('rptOut').innerHTML = srHtml(rptData); $('rptTitle').textContent = 'Báo cáo xuất hàng'; }
+        else if (kind === 'div') { const D = divRptBuild(arg); if (!D) { showToast('Không thấy đợt tạm chia này.'); return; } rptData = D; $('rptOut').innerHTML = divRptHtml(D); $('rptTitle').textContent = 'Phiếu chi tạm chia lợi nhuận'; }
         else if (kind === 'tcfin') { renderTc(); rptData = tcRptBuild(); $('rptOut').innerHTML = tcRptHtml(rptData); $('rptTitle').textContent = 'Báo cáo tài chính'; }
         else { rptData = rptBuild(); rptData.kind = 'tc'; $('rptOut').innerHTML = rptHtml(rptData); $('rptTitle').textContent = 'Báo cáo thu chi'; }
         $('rptView').hidden = false; $('rptView').scrollTop = 0; document.documentElement.style.overflow = 'hidden';
@@ -3545,7 +3594,7 @@
       $('rptPrint').addEventListener('click', () => { const t = document.title; document.title = rptFileName(rptData); document.body.classList.add('printing-rpt'); setTimeout(() => { window.print(); setTimeout(() => { document.title = t; }, 500); }, 50); });
       window.addEventListener('afterprint', () => document.body.classList.remove('printing-rpt'));
       $('rptXlsx').addEventListener('click', () => {
-        try { const b = rptData.kind === 'sales' ? srXlsx(rptData) : rptData.kind === 'tcfin' ? tcRptXlsx(rptData) : rptXlsx(rptData), url = URL.createObjectURL(b), a = document.createElement('a'); a.href = url; a.download = rptFileName(rptData) + '.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); showToast('Đã tải file Excel.'); }
+        try { const b = rptData.kind === 'sales' ? srXlsx(rptData) : rptData.kind === 'tcfin' ? tcRptXlsx(rptData) : rptData.kind === 'div' ? divRptXlsx(rptData) : rptXlsx(rptData), url = URL.createObjectURL(b), a = document.createElement('a'); a.href = url; a.download = rptFileName(rptData) + '.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); showToast('Đã tải file Excel.'); }
         catch (err) { showToast('Không tạo được file Excel: ' + (err && err.message || err)); }
       });
       function finFiltered() {
@@ -3596,7 +3645,7 @@
         if (f && (Number(f.p) > 0) && (Number(f.w) > 0)) { const n = Number(f.n) > 0 ? Number(f.n) : liveBirds(); return { v: Math.round(Number(f.p) * Number(f.w) * n), f: { p: Number(f.p), w: Number(f.w), n, auto: !(Number(f.n) > 0) } }; }
         return { v: Math.max(0, Number(c.salv && c.salv[group]) || 0), f: null }; }
       const TC_LIFE_R = r => r._life !== undefined ? r._life : TC_LIFE_R0(r);
-      const TC_LIFE_R0 = r => r.refund || r.pass ? 0 : tcRuleOf(r).months;
+      const TC_LIFE_R0 = r => r.refund || r.div || r.pass ? 0 : tcRuleOf(r).months;
       const dayN = iso => Math.round(Date.parse(iso + 'T00:00:00Z') / 864e5);
       const isFeed = cat => /th[ứu]c\s*[ăa]n|c[áa]m/i.test(String(cat || ''));
       function tcModel() {
@@ -3611,7 +3660,7 @@
         const gaGroup = (() => { const hit = chi.map(r => ({ r, m: TC_LIFE_R0(r) })).find(o => o.m > 0 && /h[ậa]u\s*b[ịi]/i.test(tcRuleOf(o.r).group)); return hit ? { g: tcRuleOf(hit.r).group, m: hit.m } : { g: 'Gà hậu bị', m: Object.prototype.hasOwnProperty.call(cfgM.cats, 'Gà hậu bị') ? cfgM.cats['Gà hậu bị'] || 18 : 18 }; })();
         chi.forEach(r => {
           r._life = r.loanPay ? 0 : TC_LIFE_R0(r); r._grp = r._life ? tcRuleOf(r).group : ''; r._pre = false;
-          if (preOn && !r._life && !r.refund && !r.loanPay && r.date && !r.future && r.date < start && gaGroup.m > 0) { r._life = gaGroup.m; r._grp = gaGroup.g; r._pre = true; }
+          if (preOn && !r._life && !r.refund && !r.div && !r.loanPay && r.date && !r.future && r.date < start && gaGroup.m > 0) { r._life = gaGroup.m; r._grp = gaGroup.g; r._pre = true; }
         });
         const assets0 = chi.filter(r => TC_LIFE_R(r) > 0).map(r => { const m = TC_LIFE_R(r), from = (r.date && !r.future && r.date > start) ? r.date : start; return { ...r, life: m, lifeDays: m * 30.4375, d0: dayN(from), group: r._grp }; });
         // Khoản bên khác góp chung đầu tư: ghi giảm nguyên giá của khoản đầu tư cùng hạng mục (trạm biến áp/TBA → Điện mặt trời; còn lại tìm theo từ khoá: điện, đường, giếng, xây…)
@@ -3644,7 +3693,7 @@
         const todayN = dayN(today);
         pool.forEach(p => { if (p.last && p.left > 0 && p.end <= todayN + 1) { p.last.salvUsed += p.left; p.last.gain -= p.left; p.left = 0; } });
         const tlGainOf = new Map(tlRows.map(r => [r.row, r]));
-        return { today, chi, thu, sales, start, assets, salvG, coInv: assets.filter(x => x.contrib), depIn, tlRows, tlGainOf, opex: (() => { const o = chi.filter(r => !TC_LIFE_R(r) && !r.refund && !r.loanPay); o.forEach(r => { r._pd = r.date && !r.future && r.date < start ? start : null; }); return o; })(), opexEarly: chi.filter(r => !r.refund && !r.loanPay && r.date && !r.future && r.date < start && (r._pre || !TC_LIFE_R0(r))), refunds: chi.filter(r => r.refund), loanPays: chi.filter(r => r.loanPay), pre: chi.filter(r => r._pre), gaGroup, passPairs, passWant };
+        return { today, chi, thu, sales, start, assets, salvG, coInv: assets.filter(x => x.contrib), depIn, tlRows, tlGainOf, opex: (() => { const o = chi.filter(r => !TC_LIFE_R(r) && !r.refund && !r.div && !r.loanPay); o.forEach(r => { r._pd = r.date && !r.future && r.date < start ? start : null; }); return o; })(), opexEarly: chi.filter(r => !r.refund && !r.div && !r.loanPay && r.date && !r.future && r.date < start && (r._pre || !TC_LIFE_R0(r))), refunds: chi.filter(r => r.refund), divs: chi.filter(r => r.div), loanPays: chi.filter(r => r.loanPay), pre: chi.filter(r => r._pre), gaGroup, passPairs, passWant };
       }
       function tcRange(M) {
         const rg = periodRange(tcP);
@@ -3661,13 +3710,13 @@
         const op = M.opex.filter(lua ? (r => luaOfChi(r) === lua) : inRp), opexGross = sumBy(op, r => r.amount), opex = opexGross - hoancp, opexCash = sumBy(M.opex.filter(inR), r => r.amount);
         const cats = new Map(); op.forEach(r => { const k = r.cat || '(chưa phân loại)'; cats.set(k, (cats.get(k) || 0) + r.amount); });
         const dep = b >= a ? M.depIn(a, b) : 0;
-        const th = M.thu.filter(inR), thP = lua ? th0 : th, inv = M.chi.filter(r => TC_LIFE_R(r) > 0 && inR(r)), refund = sumBy(M.refunds.filter(inR), r => r.amount);
+        const th = M.thu.filter(inR), thP = lua ? th0 : th, inv = M.chi.filter(r => TC_LIFE_R(r) > 0 && inR(r)), refund = sumBy(M.refunds.filter(inR), r => r.amount), div = sumBy((M.divs || []).filter(inR), r => r.amount);
         return { rev, revW, revR, eggs, opex, cats, dep, feed: sumBy(op.filter(r => isFeed(r.cat)), r => r.amount),
           von: sumBy(th.filter(r => r.kind === 'von'), r => r.amount), egg: sumBy(th.filter(r => r.kind === 'egg'), r => r.amount), khac: sumBy(th.filter(r => r.kind === 'khac'), r => r.amount), khacSub: (() => { const m = { lai: 0, phan: 0, khac: 0 }; thP.filter(r => r.kind === 'khac').forEach(r => { m[khacSubOf(r)] += r.amount; }); return m; })(),
           passIn: sumBy(M.passPairs.filter(o => o.t && inR(o.t)), o => o.t.amount), passOut: sumBy(M.passPairs.filter(o => inR(o.c)), o => o.c.amount),
           vay: sumBy(th.filter(r => r.kind === 'vay'), r => r.amount), gopdt: sumBy(th.filter(r => r.kind === 'gopdt'), r => r.amount), loanPay: sumBy(M.loanPays.filter(inR), r => r.amount),
           tl: sumBy(th.filter(r => r.kind === 'tl'), r => r.amount), tlGain: sumBy(thP.filter(r => r.kind === 'tl'), r => (M.tlGainOf.get(r.row) || {}).gain || 0),
-          invest: sumBy(inv, r => r.amount), opexCash, opexGross, hoancp, refund, opProfit: rev - opex, net: rev - opex - dep + sumBy(thP.filter(r => r.kind === 'khac'), r => r.amount) + sumBy(thP.filter(r => r.kind === 'tl'), r => (M.tlGainOf.get(r.row) || {}).gain || 0) };
+          invest: sumBy(inv, r => r.amount), opexCash, opexGross, hoancp, refund, div, opProfit: rev - opex, net: rev - opex - dep + sumBy(thP.filter(r => r.kind === 'khac'), r => r.amount) + sumBy(thP.filter(r => r.kind === 'tl'), r => (M.tlGainOf.get(r.row) || {}).gain || 0) };
       }
       function fillTcPSel(M) { fillPSel(tcP, M.sales.map(r => r.date).concat(M.chi.concat(M.thu).filter(r => r.date && !r.future).map(r => r.date)), 'tcP'); }
       function renderTc() { finDataGen++;
@@ -3683,7 +3732,7 @@
         const gopIn = M.coInv.filter(x => (x.date && !x.future) ? x.date >= R.from && x.date <= R.to : R.all), gopNames = [...new Set(gopIn.map(x => String(x.text || '').trim()).filter(Boolean))];
         const gopLabel = gopNames.length === 1 ? gopNames[0] : 'Bên khác góp chung đầu tư', gopGroups = [...new Set(gopIn.map(x => x.group))].join(', ') || 'đầu tư';
         // Dòng tiền = đúng sổ thu chi: tổng tiền vào/ra khớp TỔNG THU / TỔNG CHI của Sheet (kể cả các khoản không phải thu nhập/chi phí)
-        const cin = X0 => X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn, cout = X0 => X0.opexCash + X0.invest + X0.loanPay + X0.refund + X0.passOut;
+        const cin = X0 => X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn, cout = X0 => X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut;
         const open = before ? cin(before) - cout(before) : 0, inSum = cin(C), outSum = cout(C), cashEnd = open + inSum - outSum;
         const arRaw = cum.rev - cum.egg, ar = Math.max(0, arRaw);
         $('tcKpis').innerHTML =
@@ -3691,7 +3740,7 @@
           tbox(C.net >= 0 ? '#1f9d55' : '#e5533d', C.net >= 0 ? '#e8f5ec' : '#fdecea', 'Lợi nhuận ròng', mf(C.net), `Sau khấu hao ${mf(C.dep)}`, 'net') +
           tbox('#2f6fb0', '#eaf2fb', 'Tồn quỹ cuối kỳ', mf(cashEnd), 'Tiền vào − tiền ra luỹ kế', 'cashEnd') +
           tbox('#b7791f', '#fdf5e6', 'Phải thu khách hàng', mf(ar), 'Trứng đã xuất chưa thu tiền', 'ar');
-        renderQt(M, R, C);
+        renderQt(M, R, C); renderDiv(M, R);
         // 1. P&L
         const catRows = [...C.cats.entries()].sort((x, y) => (/^chi ph[ií] kh[aá]c$/i.test(x[0]) - /^chi ph[ií] kh[aá]c$/i.test(y[0])) || y[1] - x[1]).map(([k, v]) => `<tr data-tx="cat:${escapeHtml(k)}"><td class="tc-ind">${escapeHtml(k)}</td><td class="number">${mf(v)}${pct(v, C.rev)}</td></tr>`).join('');
         $('tcPl').innerHTML = `<tbody>
@@ -3716,7 +3765,7 @@
           <tr class="tc-sum" data-tx="inAll"><td>Tổng tiền vào</td><td class="number tc-pos">${mf(inSum)}</td></tr>
           <tr class="tc-sec"><td colspan="2">Tiền ra</td></tr>
           <tr data-tx="opexCash"><td class="tc-ind">Chi phí vận hành</td><td class="number">${mf(C.opexCash)}</td></tr>
-          <tr data-tx="inv"><td class="tc-ind">Chi đầu tư</td><td class="number">${mf(C.invest)}</td></tr>${C.loanPay ? `<tr data-tx="loanPay"><td class="tc-ind">Trả nợ gốc vay</td><td class="number">${mf(C.loanPay)}</td></tr>` : ''}${C.refund ? `<tr data-tx="refund"><td class="tc-ind">Hoàn trả tiền góp thừa<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.refund)}</td></tr>` : ''}${C.passOut ? `<tr data-tx="chk:pass"><td class="tc-ind">Chuyển nhầm (đã được trả về)<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.passOut)}</td></tr>` : ''}
+          <tr data-tx="inv"><td class="tc-ind">Chi đầu tư</td><td class="number">${mf(C.invest)}</td></tr>${C.loanPay ? `<tr data-tx="loanPay"><td class="tc-ind">Trả nợ gốc vay</td><td class="number">${mf(C.loanPay)}</td></tr>` : ''}${C.refund ? `<tr data-tx="refund"><td class="tc-ind">Hoàn trả tiền góp thừa<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.refund)}</td></tr>` : ''}${C.div ? `<tr data-tx="div"><td class="tc-ind">Tạm chia lợi nhuận<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.div)}</td></tr>` : ''}${C.passOut ? `<tr data-tx="chk:pass"><td class="tc-ind">Chuyển nhầm (đã được trả về)<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.passOut)}</td></tr>` : ''}
           <tr class="tc-sum" data-tx="outAll"><td>Tổng tiền ra</td><td class="number tc-neg">${mf(outSum)}</td></tr>
           <tr class="tc-sum" data-tx="flow"><td>Lưu chuyển trong kỳ</td><td class="number ${sign(inSum - outSum)}">${mf(inSum - outSum)}</td></tr>
           <tr class="tc-big" data-tx="cashEnd"><td>Tồn quỹ cuối kỳ</td><td class="number ${sign(open + inSum - outSum)}">${mf(open + inSum - outSum)}</td></tr></tbody>`;
@@ -3746,7 +3795,7 @@
         const fromEff = R.from < M.start ? M.start : R.from, days = Math.max(1, dayN(R.to) - dayN(fromEff) + 1), months = days / 30.4375;
         const recs = computedRecords().filter(r => r.date >= R.from && r.date <= R.to), birds = recs.length ? sumBy(recs, r => r.remaining) / recs.length : 0;
         const last3 = (() => { const e = R.to, s3 = addDaysIso(e, -90); const x = tcCalc(M, s3 < M.start ? M.start : s3, e, false); return x.net / (Math.max(1, dayN(e) - dayN(s3 < M.start ? M.start : s3) + 1) / 30.4375); })();
-        const capital = cum.von - cum.refund, earned = cum.net, rest = capital - earned;
+        const capital = cum.von - cum.refund, earned = cum.net, rest = capital - earned;   // tạm chia lợi nhuận không đổi thời gian hoàn vốn (chỉ chuyển lãi đã làm ra cho cổ đông)
         const pay = last3 > 0 && rest > 0 ? rest / last3 : null;
         const per = (v, n) => n ? numberFormat.format(Math.round(v / n)) + ' đ' : '—';
         const card = (label, val, sub, tx) => `<div${tx ? ` data-tx="${tx}"` : ''}><span>${label}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
@@ -3795,7 +3844,7 @@
           v: part === 'w' ? r.wMoney : part === 'r' ? r.rMoney : r.total }));
         const opIn = M.opex.filter(r => r._pd ? r._pd >= R.from && r._pd <= R.to : txInR(r, R.from, R.to, R.all)), opCashIn = M.opex.filter(r => txInR(r, R.from, R.to, R.all));
         const invIn = M.chi.filter(r => TC_LIFE_R(r) > 0 && txInR(r, R.from, R.to, R.all));
-        const refIn = M.refunds.filter(r => txInR(r, R.from, R.to, R.all));
+        const refIn = M.refunds.filter(r => txInR(r, R.from, R.to, R.all)), divIn = (M.divs || []).filter(r => txInR(r, R.from, R.to, R.all));
         const thIn = M.thu.filter(r => txInR(r, R.from, R.to, R.all));
         const depOf = (x, a, b) => { const lo = Math.max(x.d0, dayN(a)), hi = Math.min(x.d0 + x.lifeDays, dayN(b) + 1), dd = hi > lo ? hi - lo : 0; return { dd, v: x.base * dd / x.lifeDays }; };
         const depRows = g => M.assets.filter(x => !g || x.group === g).map(x => ({ x, ...depOf(x, R.from, R.to) })).filter(o => Math.abs(o.v) > 0.5).sort((p, q) => String(p.x.date || '9999').localeCompare(String(q.x.date || '9999')) || q.v - p.v)
@@ -3837,6 +3886,7 @@
           case 'inAll': return { t: 'Tổng tiền vào', why: 'Toàn bộ các khoản trong Sổ thu trong kỳ – khớp "TỔNG THU" của Google Sheet. Gồm cả các khoản <b>không phải thu nhập</b> (vốn góp, góp chung đầu tư, tiền chi phí được hoàn lại, tiền chuyển nhầm được trả về…); các khoản này không tính vào lợi nhuận.', calc: [ln('Thu bán trứng', C.egg, '+'), ln('Vốn góp (gồm tiền góp thừa)', C.von, '+'), ...(C.gopdt ? [ln(gopLabelOf(), C.gopdt, '+')] : []), ...(C.tl ? [ln('Bán gà loại', C.tl, '+')] : []), ...(C.vay ? [ln('Tiền vay', C.vay, '+')] : []), ...(C.hoancp ? [ln('Chi phí được hoàn lại', C.hoancp, '+')] : []), ...['lai', 'phan', 'khac'].filter(k => C.khacSub[k]).map(k => ln(KHAC_SUB_VN[k], C.khacSub[k], '+')), ...(C.passIn ? [ln('Tiền chuyển nhầm được trả về', C.passIn, '+')] : []), ln('Tổng tiền vào', X.inSum, '=', 1)], lt: 'Các khoản thu', cols: thuCols, rows: thuRows(thIn.concat(M.passPairs.filter(o => o.t && txInR(o.t, R.from, R.to, R.all)).map(o => ({ ...o.t, kind: 'khac' })))) };
           case 'inv': return { t: 'Chi đầu tư', why: 'Tiền đã trả ra trong kỳ cho các khoản có khấu hao (theo thẻ "Cài đặt khấu hao"). Khác với khấu hao (là phần hao mòn được tính vào chi phí).', calc: [ln('Chi đầu tư', C.invest, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(invIn) };
           case 'outAll': return { t: 'Tổng tiền ra', why: 'Toàn bộ các khoản trong Sổ chi trong kỳ – khớp "TỔNG CHI" của Google Sheet. Gồm cả các khoản <b>không phải chi phí</b> (chi đầu tư, trả nợ gốc vay, hoàn trả tiền góp thừa, chuyển nhầm…).', calc: [ln('Chi phí vận hành', C.opexCash, '+'), ln('Chi đầu tư', C.invest, '+'), ...(C.loanPay ? [ln('Trả nợ gốc vay', C.loanPay, '+')] : []), ...(C.refund ? [ln('Hoàn trả tiền góp thừa', C.refund, '+')] : []), ...(C.passOut ? [ln('Chuyển nhầm (đã được trả về)', C.passOut, '+')] : []), ln('Tổng tiền ra', X.outSum, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(opCashIn.concat(invIn, M.loanPays.filter(r => txInR(r, R.from, R.to, R.all)), refIn, M.passPairs.filter(o => txInR(o.c, R.from, R.to, R.all)).map(o => o.c))) };
+          case 'div': return { t: 'Tạm chia lợi nhuận cho cổ đông', why: 'Tiền chia cho cổ đông theo tỷ lệ vốn khi lứa còn đang nuôi (tạm ứng lợi nhuận). Đây <b>không phải chi phí</b> nên không trừ vào lợi nhuận; là phân phối vốn chủ sở hữu: làm giảm tồn quỹ và giảm lợi nhuận chưa chia. Phần chia vượt lãi tạm tính của lứa được coi là hoàn vốn. Cuối lứa quyết toán trừ lại số đã tạm chia. App nhận ra khoản này khi mục chi là "Tạm chia lợi nhuận" hoặc nội dung có chữ "tạm chia / chia lãi / chia lợi nhuận / cổ tức".', calc: [ln('Tạm chia lợi nhuận', C.div, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(divIn) };
           case 'refund': return { t: 'Hoàn trả vốn góp', why: 'Tiền trả lại cho người góp vốn (ví dụ góp thừa). Đây <b>không phải chi phí</b> nên không trừ vào lợi nhuận; chỉ làm giảm tồn quỹ và giảm số vốn góp thực tế. App nhận ra khoản này khi nội dung có chữ "hoàn / trả lại / rút" kèm tên người góp, hoặc ghi "hoàn vốn / trả vốn / rút vốn".', calc: [ln('Hoàn trả vốn góp', C.refund, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(refIn) };
           case 'flow': return { t: 'Lưu chuyển trong kỳ', why: 'Tiền vào trừ tiền ra trong kỳ: dương là quỹ tăng, âm là quỹ giảm.', calc: [ln('Tổng tiền vào', X.inSum, '+'), ln('Tổng tiền ra', X.outSum, '−'), ln('Lưu chuyển', X.inSum - X.outSum, '=', 1)] };
           case 'cashEnd': return { t: 'Tồn quỹ cuối kỳ', why: 'Số tiền theo sổ thu chi lẽ ra đang còn (tiền mặt + ngân hàng) đến ' + dmy(R.to) + '. Khi chọn "Toàn bộ", số này bằng ô "Còn lại (thu − chi)" ở trang Thu chi.',
@@ -3890,7 +3940,7 @@
         out.push({ id: 'qty', bad: diff.length, t: diff.length ? `<b>${diff.length} ngày số trứng ở Sổ xuất hàng khác tab Trang trại.</b>` : 'Số trứng ở Sổ xuất hàng khớp tab Trang trại.', h: 'Có thể do sửa tay ô số lượng trong Sheet. Doanh thu đang tính theo Sổ xuất hàng.',
           rows: () => diff.slice().reverse().map(o => ({ c: [dmy(o.r.date), `${numberFormat.format(o.r.qty)} / ${numberFormat.format(o.r.red || 0)}`, `${numberFormat.format(o.w)} / ${numberFormat.format(o.rd)}`, mf((o.w - o.r.qty) * (o.r.price || 0) + (o.rd - (o.r.red || 0)) * (o.r.redPrice || 0))], v: (o.w - o.r.qty) * (o.r.price || 0) + (o.rd - (o.r.red || 0)) * (o.r.redPrice || 0) })), cols: ['Ngày', 'Xuất hàng (trắng / đỏ)', 'Trang trại (trắng / đỏ)', 'Chênh lệch tiền'] });
         // 3. khoản chi chưa có mục
-        const noCat = M.chi.filter(r => !r.cat && !r.refund && (R.all || inP(r)));
+        const noCat = M.chi.filter(r => !r.cat && !r.refund && !r.div && (R.all || inP(r)));
         out.push({ id: 'noCat', bad: noCat.length, t: noCat.length ? `<b>${noCat.length} khoản chi chưa có mục</b> (${mf(sumBy(noCat, r => r.amount))}) → đang tính là chi phí vận hành; nếu là đầu tư thì lợi nhuận đang bị tính thấp.` : 'Mọi khoản chi đều đã có mục.', h: 'Vào Thu chi → Sửa khoản đó và chọn mục.',
           rows: () => noCat.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).map(r => ({ c: [r.date ? dmy(r.date) : (r.dateText || '—'), r.text || '—', 'dòng ' + r.row, mf(r.amount)], v: r.amount })), cols: ['Ngày', 'Nội dung', 'Vị trí trong Sheet', 'Số tiền'] });
         // 4. ngày tương lai / thiếu năm
@@ -4055,7 +4105,7 @@
       function renderTcCfg() {
         if (!$('tcCfgBody') || $('tcCfgBody').hidden) return;
         if (!tcCfgDraft) tcCfgDraft = tcCfgDraftFrom();
-        const F = finData(), chi = F.chi.filter(r => !r.refund && !r.pass), sums = new Map();
+        const F = finData(), chi = F.chi.filter(r => !r.refund && !r.div && !r.pass), sums = new Map();
         chi.forEach(r => { const k = String(r.cat || '').trim() || '(chưa phân loại)'; sums.set(k, (sums.get(k) || 0) + r.amount); });
         Object.keys(tcCfgDraft.cats).forEach(k => { if (!sums.has(k)) sums.set(k, 0); });
         const cats = [...sums.entries()].sort((a, b) => b[1] - a[1]);
@@ -4536,9 +4586,9 @@
         // z17: dashboard – ô số tóm tắt + biểu đồ thanh kháng thể mới nhất theo nhóm (bấm thanh mở phiếu chi tiết); việc cần làm, lịch, ghi chú gọn trong mục ẩn/hiện
         const LVN = { good: 'Tốt', warn: 'Theo dõi', bad: 'Thấp', info: 'Thiếu số liệu' };
         const cnt = { good: 0, warn: 0, bad: 0, info: 0 }; adv.groups.forEach(g => { cnt[g.assess.level] = (cnt[g.assess.level] || 0) + 1; });
-        const nextS = schedRows.find(x => x.date >= today) || schedRows[schedRows.length - 1], lateN = schedRows.filter(x => x.date < today).length;
+        const nextS = schedRows.find(x => x.date >= today), lateN = schedRows.filter(x => x.date < today).length;
         const kpi = (cls, val, lab, sub) => `<button type="button" class="lk ${cls}" data-lk="${cls.split(' ')[0]}"><b>${val}</b><span class="lk-t"><span>${lab}</span>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
-        const kpiHtml = `<div class="lab-kpis">${kpi('good', cnt.good, 'Tốt')}${kpi('warn', cnt.warn, 'Theo dõi')}${kpi('bad', cnt.bad, 'Thấp')}${kpi('next' + (lateN ? ' late' : ''), nextS ? dmyS(nextS.date).slice(0, 5) : '–', 'lấy mẫu tới', lateN ? lateN + ' lịch quá hạn' : '')}</div>`;
+        const kpiHtml = `<div class="lab-kpis">${kpi('good', cnt.good, 'Tốt')}${kpi('warn', cnt.warn, 'Theo dõi')}${kpi('bad', cnt.bad, 'Thấp')}${kpi('next' + (lateN ? ' late' : ''), nextS ? (nextS.date === today ? 'Hôm nay' : dmyS(nextS.date).slice(0, 5)) : '–', nextS ? 'lấy mẫu tới' : 'chưa có lịch tiếp theo', lateN ? lateN + ' lịch quá hạn' : '')}</div>`;
         const barRows = (list, el) => list.map(g => { const T = labTypeInfo(g.type), a = g.assess, v = el ? a.pctOk : a.gmt, mx = el ? 100 : 12, w = isFinite(v) ? Math.max(2, Math.min(100, v / mx * 100)) : 0;
           return `<button type="button" class="lb-row ${a.level}" data-lxg="${escapeHtml(g.latest.id || '')}"><span class="lb-n"><b>${escapeHtml(T.short)}</b>${g.house ? ` <i>${escapeHtml(g.house)}</i>` : ''}<small>${labDm(g.latest.sampleDate)}</small></span><span class="lb-s">${a.level !== 'good' ? `<em>${LVN[a.level]}</em>` : ''}</span><span class="lb-t"><span class="lb-f" style="width:${w.toFixed(1)}%"></span>${el ? '<i class="lb-m g" style="left:90%"></i>' : `<i class="lb-m r" style="left:${(T.min / 12 * 100).toFixed(1)}%"></i><i class="lb-m g" style="left:${(T.good / 12 * 100).toFixed(1)}%"></i>`}</span><span class="lb-v">${el ? (isFinite(v) ? Math.round(v) + '%' : '–') : labGm(T, v)}</span></button>`; }).join('');
         const byGmt = (x, y) => (LAB_RANK[x.assess.level] - LAB_RANK[y.assess.level]) || ((x.assess.gmt || 0) - (y.assess.gmt || 0));
@@ -4850,12 +4900,15 @@
       // Kiểm toán 03: KHÔNG tự bỏ thao tác chưa xác nhận. Đầy (OUTBOX_MAX) hoặc không lưu được vào máy → báo rõ và KHÔNG gửi thao tác mới.
       const OUTBOX_MAX = 30;
       function outboxWrite(l) { try { if (l.length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(l)); else localStorage.removeItem(OUTBOX_KEY); return true; } catch (_) { return false; } }
+      // z19 (kiểm toán P1 – dùng chung máy): hàng đợi tách theo tài khoản + máy chủ (+ trại qua OUTBOX_KEY); giới hạn và chặn đổi trại chỉ tính thao tác của chính người đang đăng nhập
+      const outboxMineOf = l => l.filter(x => x.p && x.u === (sync.name || '') && x.url === (sync.url || ''));
+      function outboxMine() { return outboxMineOf(outboxRead()); }
       function outboxAdd(payload) {
-        const l = outboxRead().filter(x => x.p && x.p.opId !== payload.opId);
+        const all = outboxRead().filter(x => x.p && x.p.opId !== payload.opId), l = outboxMineOf(all);
         if (l.length >= OUTBOX_MAX) return `Đang có ${l.length} thao tác ghi chưa được Sheet xác nhận. Hãy kết nối mạng và mở lại app để gửi hết trước khi ghi thêm.`;
         payload.farm = payload.farm || FK;   // gửi lại luôn vào đúng trại đã chọn lúc bấm lưu
-        l.push({ p: payload, u: sync.name || '', url: sync.url || '', farm: FK, t: Date.now() });
-        return outboxWrite(l) ? '' : 'Máy không lưu được thao tác vào bộ nhớ (bộ nhớ trình duyệt đầy hoặc bị chặn) nên chưa ghi, để tránh mất dấu. Hãy giải phóng bộ nhớ rồi thử lại.';
+        all.push({ p: payload, u: sync.name || '', url: sync.url || '', farm: FK, t: Date.now() });
+        return outboxWrite(all) ? '' : 'Máy không lưu được thao tác vào bộ nhớ (bộ nhớ trình duyệt đầy hoặc bị chặn) nên chưa ghi, để tránh mất dấu. Hãy giải phóng bộ nhớ rồi thử lại.';
       }
       function outboxDel(id) { outboxWrite(outboxRead().filter(x => x.p && x.p.opId !== id)); }
       function opFor(payload) {
@@ -4897,7 +4950,7 @@
         const all = outboxRead(); if (!all.length) return;
         // chỉ gửi lại thao tác của ĐÚNG tài khoản + máy chủ này (máy chủ lưu mã thao tác bền vững nên quá 24 giờ vẫn không ghi trùng);
         // thao tác của tài khoản / máy chủ khác được GIỮ NGUYÊN để đối soát, không xoá
-        const mine = all.filter(x => x.p && x.u === (sync.name || '') && x.url === (sync.url || ''));
+        const mine = outboxMineOf(all);
         const other = all.length - mine.length;
         if (other) showToast(`Máy này còn ${other} thao tác ghi chưa xác nhận của tài khoản / máy chủ khác. Đăng nhập lại đúng tài khoản đó để gửi.`);
         if (!mine.length) return;
@@ -5270,6 +5323,7 @@
         const TITLE = { chk: 'Kiểm tra số liệu', alert: 'Cảnh báo', price: 'Đặt đơn giá cho nhiều ngày', batch: 'Xuất hàng theo đợt', lab: 'Thêm kết quả xét nghiệm' };
         $('popSheet').classList.toggle('wide', kind === 'batch');
         if (kind === 'cat') { const sel = $('finCat'); $('popBody').innerHTML = `<div class="cat-chips">${[...sel.options].map(o => `<button type="button" data-cv="${escapeHtml(o.value)}" class="${o.value === sel.value ? 'on' : ''}">${escapeHtml(o.value ? o.textContent : 'Tất cả')}</button>`).join('')}</div>`; $('popTitle').textContent = 'Lọc theo mục chi'; }
+        else if (kind === 'div') { $('popBody').innerHTML = divPopHtml(); $('popTitle').textContent = 'Lập đợt tạm chia lợi nhuận'; divPreview(); }
         else if (kind === 'labk') { $('popBody').innerHTML = labDash.html[arg] || ''; $('popTitle').textContent = labDash.title[arg] || ''; }
         else if (kind === 'day') { $('popBody').innerHTML = salesDayHtml(arg); $('popTitle').textContent = 'Ngày ' + dmy(arg) + ' (' + WD7[new Date(arg + 'T00:00:00Z').getUTCDay()] + ')'; }
         else {
@@ -5836,15 +5890,150 @@
         if (own.length) return { list: own, own: true };
         return { list: (fin.holders || []).filter(h => h.pct > 0).map(h => ({ name: h.name, pct: h.pct })), own: false };
       }
+      // ===== z19: Tạm chia lợi nhuận trong lứa =====
+      // Kế toán: tạm chia = phân phối lợi nhuận cho chủ sở hữu (Nợ 421 / Có 111-112), KHÔNG phải chi phí → không trừ vào lãi lứa, chỉ giảm tồn quỹ
+      // và giảm lợi nhuận chưa chia. Phần lãi của mỗi đợt xếp theo thứ tự ngày, trong giới hạn lãi tạm tính của lứa; phần chia vượt lãi = hoàn vốn
+      // (giảm vốn góp của người nhận). Cuối lứa: phần còn được nhận = lãi lứa × tỷ lệ − đã tạm chia.
+      const nameKey = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
+      const tcCashOf = X0 => (X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn) - (X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut);
+      function divCalc(M, l) {
+        const rg = periodRange({ mode: 'lua', key: l.code }); if (!rg) return null;
+        const a = rg.from < '1900' ? M.start : rg.from, b = rg.to > M.today ? M.today : rg.to;
+        const C = b >= a ? tcCalc(M, a, b, false, l.code) : { net: 0 };
+        const rows = (M.divs || []).filter(r => luaOfChi(r) === l.code).sort((x, y) => String(x.date || '9').localeCompare(String(y.date || '9')) || x.row - y.row);
+        const rounds = [];
+        rows.forEach(r => { const m = /đ[ợo]t\s*(\d+)/i.exec(String(r.text || '').normalize('NFC')), key = m ? 'Đợt ' + m[1] : 'Ngày ' + (r.date ? dmy(r.date) : '—'); let g = rounds.find(x => x.key === key); if (!g) rounds.push(g = { key, n: m ? +m[1] : 0, date: r.date || '', rows: [], amount: 0 }); g.rows.push(r); g.amount += r.amount; if (r.date && (!g.date || r.date < g.date)) g.date = r.date; });
+        rounds.sort((x, y) => String(x.date || '9').localeCompare(String(y.date || '9')) || x.n - y.n);
+        let profLeft = Math.max(0, C.net); rounds.forEach(g => { g.lai = Math.min(g.amount, profLeft); profLeft -= g.lai; g.hv = g.amount - g.lai; });
+        const sh = luaShares(l), tot = sumBy(sh.list, x => x.pct), hold = sh.list.map(x => ({ name: x.name, pct: tot > 0 ? x.pct / tot : 0, pct0: x.pct, got: 0 })), unk = [];
+        rows.forEach(r => { const t = nameKey(r.text), h = hold.filter(x => nameKey(x.name) && t.includes(nameKey(x.name))).sort((p, q) => q.name.length - p.name.length)[0]; if (h) h.got += r.amount; else unk.push(r); });
+        hold.forEach(h => { h.share = C.net * h.pct; h.left = h.share - h.got; });
+        const paid = sumBy(rows, r => r.amount), lai = sumBy(rounds, g => g.lai);
+        return { l, C, rows, rounds, paid, lai, hv: paid - lai, undiv: Math.max(0, C.net) - lai, hold, unk, own: sh.own, nextN: Math.max(0, ...rounds.map(g => g.n)) + 1 };
+      }
+      let divCtx = null;
+      function renderDiv(M, R) {
+        const card = $('tcDivCard'), code = R.lua || (R.all ? (curLua() || {}).code : ''), l = code ? CAT.luas.find(x => x.code === code) : null;
+        const d = l ? divCalc(M, l) : null; card.hidden = !d; if (!d) { divCtx = null; return; }
+        const mf = moneyFull, cash = tcCashOf(tcCalc(M, '0000-01-01', M.today, true)), pc = v => String(Math.round(v * 10000) / 100).replace('.', ',') + '%';
+        divCtx = { M, l, d, cash };
+        $('tcDivTitle').textContent = `Tạm chia lợi nhuận · ${l.name}`;
+        $('tcDivAdd').hidden = !isAdmin();
+        const box = (cls, lab, v) => `<div class="${cls}"><span>${lab}</span><b>${v}</b></div>`;
+        $('tcDivKpis').innerHTML = box(d.C.net >= 0 ? '' : 'neg', l.end ? 'Lãi ròng của lứa' : 'Lãi tạm tính của lứa', mf(d.C.net)) + box('paid', 'Đã tạm chia', mf(d.paid)) + box('left', 'Lợi nhuận chưa chia', mf(d.undiv)) + box('cash', 'Tồn quỹ hiện có', mf(cash));
+        $('tcDivHold').innerHTML = `<thead><tr><th>Người góp vốn</th><th class="number">Tỷ lệ</th><th class="number">Lãi theo tỷ lệ</th><th class="number">Đã nhận</th><th class="number">${l.end ? 'Còn được nhận' : 'Còn lại'}</th></tr></thead><tbody>` +
+          (d.hold.map(h => `<tr><td>${escapeHtml(h.name)}</td><td class="number" data-l="Tỷ lệ">${pc(h.pct)}</td><td class="number" data-l="Lãi theo tỷ lệ">${mf(h.share)}</td><td class="number" data-l="Đã nhận">${mf(h.got)}</td><td class="number ${h.left < -0.5 ? 'tc-neg' : ''}" data-l="${l.end ? 'Còn được nhận' : 'Còn lại'}">${h.left < -0.5 ? 'vượt ' + mf(-h.left) : mf(h.left)}</td></tr>`).join('') || '<tr><td colspan="5">Chưa có bảng góp vốn.</td></tr>') +
+          (d.unk.length ? `<tr><td colspan="5" class="tc-neg">⚠ ${d.unk.length} khoản chưa rõ người nhận (${mf(sumBy(d.unk, r => r.amount))}) – nội dung cần có tên người nhận: ${d.unk.slice(0, 5).map(r => `dòng ${r.row} (${escapeHtml(String(r.text || '').slice(0, 40))})`).join('; ')}</td></tr>` : '') + '</tbody>' +
+          `<tfoot><tr><td><b>Cộng</b></td><td class="number" data-l="Tỷ lệ"><b>100%</b></td><td class="number" data-l="Lãi theo tỷ lệ"><b>${mf(d.C.net)}</b></td><td class="number" data-l="Đã nhận"><b>${mf(d.paid)}</b></td><td class="number" data-l="${l.end ? 'Còn được nhận' : 'Còn lại'}"><b>${mf(d.C.net - d.paid)}</b></td></tr></tfoot>`;
+        $('tcDivRounds').innerHTML = d.rounds.length ? `<thead><tr><th>Đợt</th><th class="number">Số tiền</th><th class="number">Phần lãi</th><th class="number">Hoàn vốn</th><th class="tc-noprint"></th></tr></thead><tbody>${d.rounds.map(g => `<tr><td><b>${escapeHtml(g.key)}</b><span class="tc-pct">${g.date ? dmy(g.date) : '—'} · ${g.rows.length} người</span></td><td class="number" data-l="Số tiền">${mf(g.amount)}</td><td class="number" data-l="Phần lãi">${mf(g.lai)}</td><td class="number ${g.hv > 0 ? 'tc-neg' : ''}" data-l="Hoàn vốn">${mf(g.hv)}</td><td class="row-act tc-noprint"><button type="button" class="rpt-btn div-print" data-dprint="${escapeHtml(g.key)}" title="In bảng tổng hợp và phiếu chi của ${escapeHtml(g.key)}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/></svg><span>In phiếu</span></button></td></tr>`).join('')}</tbody>` : `<tbody><tr><td class="alt-note">Chưa có đợt tạm chia nào trong ${escapeHtml(l.name)}.${isAdmin() ? ' Bấm "Lập đợt" để chia tiền cho cổ đông theo tỷ lệ vốn lứa.' : ''}</td></tr></tbody>`;
+        $('tcDivRoundsH').textContent = `Các đợt tạm chia (${d.rounds.length})`; $('tcDivHoldH').textContent = `Từng người góp vốn (${d.hold.length})`;
+        $('tcDivNote').textContent = 'Tạm chia là phân phối lợi nhuận cho người góp vốn, không phải chi phí: không làm giảm lãi của lứa, chỉ giảm tồn quỹ và lợi nhuận chưa chia. Phần lãi của các đợt tính theo thứ tự ngày trong giới hạn lãi tạm tính hiện tại; phần chia vượt lãi là hoàn vốn (giảm vốn góp của người nhận).' + (l.end ? '' : ' Lãi tạm tính còn thay đổi đến khi kết thúc lứa; quyết toán cuối lứa sẽ trừ số đã tạm chia.') + ` Tỷ lệ chia theo ${d.own ? 'ô "Tỷ lệ vốn lứa"' : '% góp vốn'}.`;
+      }
+      function divAlloc(total, hold) {   // chia theo tỷ lệ, làm tròn 1.000 đ; phần lẻ dồn cho người tỷ lệ lớn nhất → tổng đúng bằng số tiền
+        const a = hold.map(h => ({ name: h.name, pct: h.pct, amt: Math.floor(total * h.pct / 1000) * 1000 }));
+        const big = a.slice().sort((x, y) => y.pct - x.pct)[0]; if (big) big.amt += total - sumBy(a, x => x.amt);
+        return a;
+      }
+      function divPopHtml() {
+        const c = divCtx; if (!c) return '<p class="alt-note">Chưa chọn lứa.</p>';
+        const name = c.form ? c.form.name : 'Đợt ' + c.d.nextN, date = c.form ? c.form.date : serverToday();
+        return `<form class="div-pop" id="divForm" novalidate><p class="alt-note" style="margin-top:0">${escapeHtml(c.l.name)} · lãi chưa chia <b>${moneyFull(c.d.undiv)}</b> · tồn quỹ <b>${moneyFull(c.cash)}</b></p>
+          <div class="div-f"><label>Ngày chi<input type="date" id="divDate" value="${escapeHtml(date)}" required></label><label>Tên đợt<input type="text" id="divName" value="${escapeHtml(name)}" maxlength="30" required></label><label>Tổng tiền chia (đ)<input type="text" inputmode="numeric" id="divTotal" autocomplete="off" placeholder="Ví dụ: 2.000.000.000"></label></div>
+          <div id="divPrev"></div><p class="alt-note" id="divMsg" role="status"></p>
+          <div class="div-act"><button type="button" class="button button-secondary" id="divCancel">Huỷ</button><button type="submit" class="button button-primary" id="divGo" disabled>Ghi phiếu chi</button></div></form>`;
+      }
+      function divPreview() {
+        const c = divCtx; if (!c || !$('divPrev')) return;
+        const total = Math.round(Number(String($('divTotal').value).replace(/\D/g, '')) || 0), mf = moneyFull, rows = divAlloc(total, c.d.hold), done = c.done || new Set();
+        const lai = Math.min(total, c.d.undiv), hv = total - lai, over = total > c.cash, ok = total > 0 && c.d.hold.length && !over && $('divDate').value && $('divName').value.trim();
+        $('divPrev').innerHTML = total > 0 ? `<div class="table-wrap"><table class="alt-table tc-table"><thead><tr><th>Người nhận</th><th class="number">Tỷ lệ</th><th class="number">Số tiền</th></tr></thead><tbody>${rows.map(x => `<tr><td>${escapeHtml(x.name)}${done.has(x.name) ? ' <span class="tc-pct">đã ghi</span>' : ''}</td><td class="number">${String(Math.round(x.pct * 10000) / 100).replace('.', ',')}%</td><td class="number">${mf(x.amt)}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Cộng</b></td><td></td><td class="number"><b>${mf(total)}</b></td></tr></tfoot></table></div>
+          <div class="div-sum"><span>Phần lãi: <b>${mf(lai)}</b></span><span${hv > 0 ? ' class="tc-neg"' : ''}>Hoàn vốn (chia vượt lãi chưa chia): <b>${mf(hv)}</b></span><span>Tồn quỹ sau khi chia: <b class="${over ? 'tc-neg' : ''}">${mf(c.cash - total)}</b></span></div>` : '';
+        $('divMsg').textContent = over ? 'Không đủ tiền: tổng chia lớn hơn tồn quỹ hiện có.' : !c.d.hold.length ? 'Chưa có bảng góp vốn / tỷ lệ vốn lứa.' : hv > 0 ? 'Lưu ý: số chia vượt lãi chưa chia, phần vượt được ghi nhận là hoàn vốn cho người góp.' : '';
+        $('divMsg').classList.toggle('tc-neg', over || hv > 0);
+        $('divGo').disabled = !ok; $('divGo').textContent = total > 0 ? `Ghi ${rows.length} phiếu chi` : 'Ghi phiếu chi';
+      }
+      async function divSubmit() {
+        const c = divCtx; if (!c || c.busy) return;
+        const total = Math.round(Number(String($('divTotal').value).replace(/\D/g, '')) || 0), date = $('divDate').value, name = $('divName').value.trim().replace(/\s+/g, ' ');
+        if (!(total > 0) || !date || !name || total > c.cash) { divPreview(); return; }
+        const key = date + '|' + name + '|' + total; if (c.key !== key) { c.key = key; c.done = new Set(); }
+        const rows = divAlloc(total, c.d.hold).filter(x => x.amt > 0);
+        if (!window.confirm(`Ghi ${rows.length} phiếu chi "${DIV_CAT} ${name}" ngày ${dmy(date)}, tổng ${moneyFull(total)}, vào Sổ thu chi?`)) return;
+        c.busy = true; c.form = { date, name }; $('divGo').disabled = true;
+        let n = 0;
+        for (const x of rows) {
+          if (c.done.has(x.name)) { n++; continue; }
+          const r = await finCall({ action: 'finAdd', kind: 'chi', date, text: `${DIV_CAT} ${name} – ${x.name}`, amount: x.amt, cat: DIV_CAT, lua: c.l.code }, $('divMsg'), `Đã ghi ${n + 1}/${rows.length} phiếu…`);
+          if (!r) { c.busy = false; divPreview(); altMsg($('divMsg'), `Đã ghi ${n}/${rows.length} phiếu. ${$('divMsg').textContent} Bấm Ghi lại để ghi tiếp các phiếu còn lại (không ghi trùng phiếu đã ghi).`, true); return; }
+          c.done.add(x.name); n++;
+        }
+        c.busy = false; c.done = new Set(); c.key = ''; c.form = null;
+        popClose(); showToast(`Đã ghi ${name}: ${rows.length} phiếu chi tạm chia lợi nhuận, tổng ${moneyFull(total)}.`);
+        loadFin(true);
+      }
+      // z19: in một đợt tạm chia – trang 1 bảng tổng hợp có cột ký nhận, sau đó mỗi người một PHIẾU CHI (mẫu theo 02-TT, Thông tư 133/2016)
+      function vnWords(n) {
+        n = Math.round(Math.abs(Number(n) || 0)); if (!n) return 'Không đồng';
+        const D = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'], U = ['', ' nghìn', ' triệu', ' tỷ', ' nghìn tỷ', ' triệu tỷ'];
+        const three = (x, full) => { const h = Math.floor(x / 100), t = Math.floor(x % 100 / 10), o = x % 10, out = [];
+          if (full || h) out.push(D[h] + ' trăm');
+          if (t > 1) { out.push(D[t] + ' mươi'); if (o === 1) out.push('mốt'); else if (o === 5) out.push('lăm'); else if (o === 4) out.push('tư'); else if (o) out.push(D[o]); }
+          else if (t === 1) { out.push('mười'); if (o === 5) out.push('lăm'); else if (o) out.push(D[o]); }
+          else if (o) { if (full || h) out.push('linh'); out.push(D[o]); }
+          return out.join(' '); };
+        const g = []; let x = n; while (x > 0) { g.push(x % 1000); x = Math.floor(x / 1000); }
+        const parts = []; for (let i = g.length - 1; i >= 0; i--) { if (!g[i]) continue; parts.push(three(g[i], i < g.length - 1) + U[i]); }
+        const w = parts.join(' ').replace(/\s+/g, ' ').trim(); return w.charAt(0).toUpperCase() + w.slice(1) + ' đồng';
+      }
+      function divRptBuild(key) {
+        const c = divCtx; if (!c) return null; const g = c.d.rounds.find(x => x.key === key); if (!g) return null;
+        const hn = t => { const h = c.d.hold.filter(x => nameKey(x.name) && nameKey(t).includes(nameKey(x.name))).sort((p, q) => q.name.length - p.name.length)[0]; return h ? h : null; };
+        const rows = g.rows.map((r, i) => { const h = hn(r.text); return { no: i + 1, name: h ? h.name : '(chưa rõ người nhận)', pct: h ? h.pct : null, amount: r.amount, date: r.date, row: r.row, text: r.text }; });
+        return { kind: 'div', label: `${c.l.name} ${g.key}`, today: serverToday(), lua: c.l.name, key: g.key, date: g.date, total: g.amount, lai: g.lai, hv: g.hv, rows };
+      }
+      function divRptHtml(D) {
+        const e = escapeHtml, mf = moneyFull, pc = v => v == null ? '' : String(Math.round(v * 10000) / 100).replace('.', ',') + '%', slug = D.key.replace(/\D/g, '') || '';
+        const head = `<div class="rpt-hd"><div><b>${RPT_FARM}</b><br><span class="rpt-mu">Quản lý trại gà</span></div><div class="rpt-mu" style="text-align:right">Ngày lập: ${dmy(D.today)}</div></div>`;
+        const sum = `<div class="rpt-page">${head}<h1>BẢNG TỔNG HỢP TẠM CHIA LỢI NHUẬN</h1><p class="rpt-sub">${e(D.lua)} · ${e(D.key)} · ngày chi ${D.date ? dmy(D.date) : '—'}</p>
+          <table class="rpt-t2"><thead><tr><th>STT</th><th>Người nhận</th><th class="n">Tỷ lệ vốn lứa</th><th class="n">Số tiền</th><th style="width:22%">Ký nhận</th></tr></thead><tbody>${D.rows.map(r => `<tr><td>${r.no}</td><td>${e(r.name)}</td><td class="n">${pc(r.pct)}</td><td class="n">${mf(r.amount)}</td><td style="height:34px"></td></tr>`).join('')}</tbody><tfoot><tr><td></td><td><b>Cộng</b></td><td></td><td class="n"><b>${mf(D.total)}</b></td><td></td></tr></tfoot></table>
+          <p style="margin:10px 0 2px">Bằng chữ: <i>${vnWords(D.total)}.</i></p><p style="margin:2px 0">Trong đó: phần lãi ${mf(D.lai)}; hoàn vốn ${mf(D.hv)}.</p>
+          <div class="rpt-sign"><div><b>Người lập biểu</b><br><i>(Ký, ghi rõ họ tên)</i></div><div><b>Kế toán</b><br><i>(Ký, ghi rõ họ tên)</i></div><div><b>Chủ trại</b><br><i>(Ký, ghi rõ họ tên)</i></div></div>
+          <p class="rpt-foot rpt-mu">Tạm chia lợi nhuận là phân phối lợi nhuận cho người góp vốn theo tỷ lệ vốn lứa, không phải chi phí. Số liệu lấy từ Sổ thu chi (mục "Tạm chia lợi nhuận").</p></div>`;
+        const slip = r => `<div class="rpt-page div-slip">${head}<h1>PHIẾU CHI</h1><p class="rpt-sub">Ngày ${D.date ? dmy(D.date) : '—'} · Số: TC${slug ? slug.padStart(2, '0') : ''}-${String(r.no).padStart(2, '0')}</p>
+          <table class="div-slip-t"><tbody><tr><td>Họ và tên người nhận tiền:</td><td><b>${e(r.name)}</b></td></tr><tr><td>Lý do chi:</td><td>Tạm chia lợi nhuận ${e(D.lua)} – ${e(D.key)}${r.pct != null ? ` (tỷ lệ vốn lứa ${pc(r.pct)})` : ''}</td></tr><tr><td>Số tiền:</td><td><b>${mf(r.amount)}</b></td></tr><tr><td>Viết bằng chữ:</td><td><i>${vnWords(r.amount)}.</i></td></tr><tr><td>Kèm theo:</td><td>Bảng tổng hợp tạm chia lợi nhuận ${e(D.key)}</td></tr></tbody></table>
+          <div class="rpt-sign div-sign4"><div><b>Chủ trại</b><br><i>(Ký, họ tên)</i></div><div><b>Kế toán</b><br><i>(Ký, họ tên)</i></div><div><b>Người lập phiếu</b><br><i>(Ký, họ tên)</i></div><div><b>Thủ quỹ</b><br><i>(Ký, họ tên)</i></div><div><b>Người nhận tiền</b><br><i>(Ký, họ tên)</i></div></div>
+          <p class="rpt-foot rpt-mu">Đã nhận đủ số tiền (viết bằng chữ): ................................................................</p></div>`;
+        return sum + D.rows.map(slip).join('');
+      }
+      function divRptXlsx(D) {
+        const B = rptB, BN = rptBN, H = rptH, HR = rptHR;
+        const rows = [[{ v: RPT_FARM, s: 1 }], [{ v: 'BẢNG TỔNG HỢP TẠM CHIA LỢI NHUẬN', s: 4 }], [`${D.lua} · ${D.key} · ngày chi ${D.date ? dmy(D.date) : ''}`], [`Ngày lập ${dmy(D.today)}`], [],
+          [H('STT'), H('Người nhận'), HR('Tỷ lệ vốn lứa'), HR('Số tiền'), H('Ký nhận')]].concat(D.rows.map(r => [r.no, r.name, r.pct == null ? '' : Math.round(r.pct * 10000) / 100 + '%', r.amount, ''])).concat([['', B('Cộng'), '', BN(D.total), ''], [], ['Bằng chữ: ' + vnWords(D.total)], [`Phần lãi: ${moneyFull(D.lai)}; hoàn vốn: ${moneyFull(D.hv)}`]]);
+        return xlsxBlob([{ name: 'Tạm chia ' + D.key, rows, widths: [6, 30, 16, 20, 22] }]);
+      }
+      // ẩn/hiện thẻ và từng phần (nhớ trên máy); mặc định: mở thẻ, mở Các đợt, gập Từng người + Cách tính
+      const DIVTG_KEY = 'trai-v2-divtg'; let divTg = { card: true, rounds: true, hold: false, note: false };
+      try { divTg = { ...divTg, ...JSON.parse(localStorage.getItem(DIVTG_KEY) || '{}') }; } catch (_) { /* mặc định */ }
+      function divTgApply() { document.querySelectorAll('#tcDivCard [data-dt]').forEach(b => { const k = b.dataset.dt, on = divTg[k] !== false; b.setAttribute('aria-expanded', String(on)); document.querySelectorAll(`#tcDivCard [data-dtb="${k}"]`).forEach(x => { x.hidden = !on; }); }); }
+      $('tcDivCard').addEventListener('click', e => { const b = e.target.closest('[data-dt]'); if (!b) return; const k = b.dataset.dt; divTg[k] = divTg[k] === false; try { localStorage.setItem(DIVTG_KEY, JSON.stringify(divTg)); } catch (_) { /* bỏ qua */ } divTgApply(); });
+      divTgApply();
+      $('tcDivRounds').addEventListener('click', e => { const b = e.target.closest('[data-dprint]'); if (b) rptOpen('div', b.dataset.dprint); });
+      $('tcDivAdd').addEventListener('click', () => { if (divCtx) { divCtx.form = null; divCtx.done = new Set(); divCtx.key = ''; } popOpen('div'); });
+      $('popBody').addEventListener('input', e => { if (e.target.closest('#divForm')) divPreview(); });
+      $('popBody').addEventListener('click', e => { if (e.target.closest('#divCancel')) popClose(); });
+      $('popBody').addEventListener('submit', e => { if (e.target.id === 'divForm') { e.preventDefault(); divSubmit(); } });
       function renderQt(M, R, C) {
         const card = $('tcQtCard'), l = R.lua ? CAT.luas.find(x => x.code === R.lua) : null;
         card.hidden = !l; if (!l) return;
         const mf = moneyFull, other = C.net - (C.rev - C.opex - C.dep), sh = luaShares(l), tot = sumBy(sh.list, x => x.pct);
         $('tcQtTitle').textContent = `Quyết toán ${l.name}${l.end ? '' : ' (tạm tính – lứa đang nuôi)'}`;
         $('tcQtSum').innerHTML = `<tbody>${[['Doanh thu bán trứng', C.rev], ['Chi phí vận hành của lứa', -C.opex], ['Khấu hao đầu tư dùng chung (theo số ngày của lứa)', -C.dep], ['Thu nhập khác, lãi/lỗ bán gà loại', other]].map(([k, v]) => `<tr><td>${k}</td><td class="number">${mf(v)}</td></tr>`).join('')}</tbody><tfoot><tr><td><b>Lãi ròng của lứa</b></td><td class="number"><b>${mf(C.net)}</b></td></tr></tfoot>`;
-        $('tcQt').innerHTML = `<thead><tr><th>Người góp vốn</th><th class="number">Tỷ lệ vốn lứa</th><th class="number">${C.net >= 0 ? 'Lãi được chia' : 'Lỗ phải chịu'}</th></tr></thead><tbody>${sh.list.map(x => `<tr><td>${escapeHtml(x.name)}</td><td class="number">${String(Math.round(x.pct * 100) / 100).replace('.', ',')}%</td><td class="number">${mf(tot > 0 ? C.net * x.pct / tot : 0)}</td></tr>`).join('') || '<tr><td colspan="3">Chưa có bảng góp vốn.</td></tr>'}</tbody><tfoot><tr><td><b>Cộng</b></td><td class="number"><b>${String(Math.round(tot * 100) / 100).replace('.', ',')}%</b></td><td class="number"><b>${mf(tot > 0 ? C.net : 0)}</b></td></tr></tfoot>`;
+        // z19: lứa có tạm chia → trừ số đã tạm chia, còn lại là phần được nhận khi quyết toán (âm = đã nhận vượt lãi, phần vượt là hoàn vốn)
+        const dv = divCalc(M, l), hasDiv = !!(dv && dv.rows.length), gotOf = name => { const h = hasDiv && dv.hold.find(x => x.name === name); return h ? h.got : 0; };
+        const restL = l.end ? 'Còn được nhận' : 'Còn lại (tạm tính)', restCell = v => v < -0.5 ? `<td class="number tc-neg" data-l="${restL}">vượt ${mf(-v)}</td>` : `<td class="number" data-l="${restL}">${mf(v)}</td>`;
+        $('tcQt').innerHTML = `<thead><tr><th>Người góp vốn</th><th class="number">Tỷ lệ vốn lứa</th><th class="number">${C.net >= 0 ? 'Lãi được chia' : 'Lỗ phải chịu'}</th>${hasDiv ? `<th class="number">Đã tạm chia</th><th class="number">${l.end ? 'Còn được nhận' : 'Còn lại (tạm tính)'}</th>` : ''}</tr></thead><tbody>${sh.list.map(x => { const v = tot > 0 ? C.net * x.pct / tot : 0, g = gotOf(x.name); return `<tr><td>${escapeHtml(x.name)}</td><td class="number" data-l="Tỷ lệ vốn lứa">${String(Math.round(x.pct * 100) / 100).replace('.', ',')}%</td><td class="number" data-l="${C.net >= 0 ? 'Lãi được chia' : 'Lỗ phải chịu'}">${mf(v)}</td>${hasDiv ? `<td class="number" data-l="Đã tạm chia">${mf(g)}</td>${restCell(v - g)}` : ''}</tr>`; }).join('') || '<tr><td colspan="3">Chưa có bảng góp vốn.</td></tr>'}</tbody><tfoot><tr><td><b>Cộng</b></td><td class="number" data-l="Tỷ lệ vốn lứa"><b>${String(Math.round(tot * 100) / 100).replace('.', ',')}%</b></td><td class="number" data-l="${C.net >= 0 ? 'Lãi được chia' : 'Lỗ phải chịu'}"><b>${mf(tot > 0 ? C.net : 0)}</b></td>${hasDiv ? `<td class="number" data-l="Đã tạm chia"><b>${mf(dv.paid)}</b></td><td class="number" data-l="${restL}"><b>${mf((tot > 0 ? C.net : 0) - dv.paid)}</b></td>` : ''}</tr></tfoot>`;
         $('tcQtNote').textContent = (sh.own ? 'Tỷ lệ vốn lứa lấy theo ô "Tỷ lệ vốn lứa" của lứa (Menu → Trại & Lứa).' : 'Tỷ lệ vốn lứa = % góp vốn hiện tại (bảng góp vốn trong sổ Thu chi). Muốn tỷ lệ khác cho lứa này: Menu → Trại & Lứa → Sửa lứa → ô "Tỷ lệ vốn lứa".') +
-          (Math.abs(tot - 100) > 0.05 && tot > 0 ? ` Tổng tỷ lệ là ${String(Math.round(tot * 100) / 100).replace('.', ',')}%, phần chia được quy về 100%.` : '') + ' Không tính tiền thuê cơ sở; đầu tư dùng chung vào lứa qua khấu hao theo ngày.';
+          (Math.abs(tot - 100) > 0.05 && tot > 0 ? ` Tổng tỷ lệ là ${String(Math.round(tot * 100) / 100).replace('.', ',')}%, phần chia được quy về 100%.` : '') + ' Không tính tiền thuê cơ sở; đầu tư dùng chung vào lứa qua khấu hao theo ngày.' + (hasDiv ? ` Đã tạm chia ${dv.rounds.length} đợt, tổng ${mf(dv.paid)}: quyết toán trừ số đã nhận; "vượt" là phần đã nhận quá lãi được chia (coi là hoàn vốn, trừ vào vốn góp).` : '');
       }
       // ===== Bước 4–5: Tổng hợp các trại + So sánh lứa =====
       async function loadAll() {
@@ -5872,7 +6061,7 @@
         fin = F; if (code !== FK) state = { ...state, records: [] }; FKX = code; finDataGen++;
         try {
           const M = tcModel(), cum = tcCalc(M, '0000-01-01', M.today, true);
-          const cin = X0 => X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn, cout = X0 => X0.opexCash + X0.invest + X0.loanPay + X0.refund + X0.passOut;
+          const cin = X0 => X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn, cout = X0 => X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut;
           const ls = farmLuas(code), luas = ls.map((l, i) => {
             const from0 = i ? addDaysIso(ls[i - 1].end || ls[i - 1].start, 1) : '0000-01-01', a = from0 < '1900' ? M.start : from0, b0 = l.end || M.today, b = b0 > M.today ? M.today : b0;
             if (b < a) return { l, rev: 0, opex: 0, dep: 0, net: 0 };
@@ -5973,7 +6162,7 @@
       themeApply(themeCur());
       $('farmSel').addEventListener('change', () => {
         const v = $('farmSel').value; if (!v || v === FK) return;
-        if (outboxRead().length) { $('farmSel').value = FK; alert('Còn thao tác chưa gửi lên máy chủ. Hãy chờ gửi xong rồi đổi trại.'); return; }
+        if (outboxMine().length) { $('farmSel').value = FK; alert('Còn thao tác chưa gửi lên máy chủ. Hãy chờ gửi xong rồi đổi trại.'); return; }
         try { localStorage.setItem(FARM_KEY, v); } catch (_) { /* bỏ qua */ }
         location.reload();
       });
@@ -5994,29 +6183,54 @@
         $('catForm').innerHTML = `<h3 class="cat-wide" style="margin:0">${kind === 'farm' ? (isNew ? 'Thêm trại' : 'Sửa trại ' + escapeHtml(row.code)) : (isNew ? 'Thêm lứa cho ' + escapeHtml(FK) : 'Sửa ' + escapeHtml(row.name || row.code))}</h3>` +
           F.map(([k, lab, t, wide]) => `<label class="${wide ? 'cat-wide' : ''}">${lab}<input name="${k}" type="${t}" value="${escapeHtml(row[k] == null ? '' : String(row[k]))}"${k === 'code' && !isNew ? ' readonly' : ''}${t === 'number' ? ' inputmode="decimal" step="any" min="0"' : ''}></label>`).join('') +
           `<div class="cat-act"><button type="submit" class="button button-primary">Lưu</button><button type="button" class="button button-secondary" data-cx="1">Huỷ</button>${kind === 'lua' && !isNew ? '<button type="button" class="button button-plain" data-cdel="1">Xoá lứa</button>' : ''}</div>` +
-          (ending ? '<label class="cat-wide" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="catCullRec" checked style="width:auto"> Ghi tiền bán gà loại vào sổ thu (nếu có số tiền)</label><p class="alt-note cat-wide" style="margin:0">Kết thúc lứa: nhập ngày kết thúc và số gà loại bán. Sau ngày này, chi phí trống chuồng tự tính vào lứa kế tiếp (chuẩn bị lứa mới); khoản kết thúc lứa cũ (bắt gà, chở gà, dọn phân) thì chọn lứa cũ ở ô "Tính vào lứa" khi nhập chi.</p>' : '') +
+          (kind === 'lua' && row.cullTx ? '<p class="alt-note cat-wide" style="margin:0">Lứa này đã ghi tiền bán gà loại vào Sổ thu chi (có mã liên kết). Sửa ngày kết thúc / số tiền ở đây thì khoản thu trong sổ được sửa theo.</p>' : '') +
+          (ending && !row.cullTx ? '<label class="cat-wide" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="catCullRec" checked style="width:auto"> Ghi tiền bán gà loại vào sổ thu (nếu có số tiền)</label>' : '') +
+          (ending ? '<p class="alt-note cat-wide" style="margin:0">Kết thúc lứa: nhập ngày kết thúc và số gà loại bán. Sau ngày này, chi phí trống chuồng tự tính vào lứa kế tiếp (chuẩn bị lứa mới); khoản kết thúc lứa cũ (bắt gà, chở gà, dọn phân) thì chọn lứa cũ ở ô "Tính vào lứa" khi nhập chi.</p>' : '') +
           (kind === 'farm' && isNew ? '<p class="alt-note cat-wide" style="margin:0">Máy chủ tự tạo các tab Số liệu / Xuất hàng / Thu chi của trại mới (theo mẫu trại đầu tiên).</p>' : '');
         if (ending) { const e = $('catForm').querySelector('input[name=end]'); if (e && !e.value) e.value = serverToday(); }
         $('catForm').hidden = false; $('catMsg').textContent = '';
         const first = $('catForm').querySelector('input:not([readonly])'); if (first && !TOUCH()) first.focus();
       }
+      let catLast = null;   // lần lưu gần nhất (để chọn nối dòng / ghi dòng mới khi có dòng thu nghi trùng)
+      // z19 (kiểm toán P0/P1): báo kết quả ghi thu bán gà loại – chỉ báo xong khi số tiền trong sổ khớp danh mục
+      function cullMsg(r, v) {
+        const c = r && r.cull; if (!c) return '';
+        if (c.cleared) return ' Đã bỏ khoản thu bán gà loại trong sổ (tiền bán về 0 / chưa kết thúc).';
+        if (!c.row) return '';
+        const want = Math.round(Number(v && v.cullMoney) || 0);
+        if (want && c.amount !== want) return ` Cảnh báo: sổ thu ghi ${moneyFull(c.amount || 0)}, danh mục ${moneyFull(want)} – hãy kiểm tra.`;
+        return c.updated ? ` Đã sửa khoản thu bán gà loại trong sổ (${moneyFull(c.amount)}, khớp danh mục).` : ` Đã ghi ${moneyFull(c.amount)} tiền bán gà loại vào sổ thu (khớp danh mục).`;
+      }
+      function cullAsk(r, code) {
+        const c = r.cull, it = c.conflict || [];
+        const list = it.map(x => `<li><b>Dòng ${x.row}</b> · ${escapeHtml((x.date || '').split('-').reverse().join('/'))} · ${escapeHtml(x.text)} · <b>${moneyFull(x.amount)}</b> <button type="button" class="button button-secondary" data-clink="${x.row}">Nối dòng này</button></li>`).join('');
+        return `<b class="tc-neg">Chưa ghi tiền bán gà loại.</b> ${c.lost ? 'Khoản thu đã liên kết của lứa này không còn trong Sổ thu chi (có thể đã bị xoá tay).' : `Sổ thu chi đã có ${it.length} khoản mang mã [${escapeHtml(code)}] – app không tự ghi đè. Hãy đối chiếu: nếu một dòng dưới đây CHÍNH LÀ tiền bán gà loại thì bấm "Nối dòng này"; nếu là khoản khác (vd hoàn tiền) thì ghi dòng mới.`}${list ? `<ul class="cull-ask">${list}</ul>` : ' '}<button type="button" class="button button-primary" data-cnew="1">Ghi dòng mới</button>`;
+      }
       async function catSend(payload, okText) {
-        $('catMsg').textContent = 'Đang lưu…';
+        $('catMsg').textContent = 'Đang lưu…'; catLast = { payload, okText };
         try {
           const r = await callScript({ action: 'catSave', ...payload }); $('catForm').hidden = true; catEdit = null; catRender(); renderAfterCat();
           const code = payload.luaRow && payload.luaRow.code;
+          if (r && r.cull && r.cull.conflict && code) { $('catMsg').innerHTML = `${escapeHtml(okText)} ${cullAsk(r, code)}`; return; }
           // Kiểm toán 09 + 10: phần sau khi lưu danh mục (tạo dòng ngày, ghi tiền bán gà loại) lỗi → báo rõ + nút làm bù (an toàn, không ghi trùng)
           if (r && r.incomplete && code) {
             const why = [r.rows && r.rows.error ? 'chưa tạo đủ dòng ngày (' + r.rows.error + ')' : '', r.cull && r.cull.error ? 'chưa ghi tiền bán gà loại (' + r.cull.error + ')' : ''].filter(Boolean).join('; ');
             $('catMsg').innerHTML = `${escapeHtml(okText)} <b class="tc-neg">Chưa hoàn tất: ${escapeHtml(why)}.</b> <button type="button" class="button button-secondary" data-cfix="${escapeHtml(code)}" data-ccull="${r.cull && r.cull.error ? 1 : ''}">Làm bù</button>`;
-          } else $('catMsg').textContent = okText + (r && r.cull && r.cull.row ? (r.cull.updated ? ' Đã cập nhật khoản thu bán gà loại.' : ' Đã ghi tiền bán gà loại vào sổ thu.') : '');
-          if (r && r.cull && r.cull.row) loadFin(true);
+          } else $('catMsg').textContent = okText + cullMsg(r, payload.luaRow);
+          if (r && r.cull && (r.cull.row || r.cull.cleared)) loadFin(true);
         }
-        catch (e) { $('catMsg').textContent = 'Không lưu được: ' + e.message; }
+        catch (e) { $('catMsg').textContent = 'Không lưu được: ' + e.message; if (/máy khác/.test(String(e.message))) { catRender(); } }
       }
       $('catMsg').addEventListener('click', async ev => {
+        const ln = ev.target.closest('[data-clink]'), nw = ev.target.closest('[data-cnew]');
+        if ((ln || nw) && catLast) { const p = { ...catLast.payload, cullRec: true }; delete p.cullLink; delete p.cullNew; if (p.luaRow) { p.luaRow = { ...p.luaRow }; delete p.luaRow.old; } if (ln) p.cullLink = Number(ln.dataset.clink); else p.cullNew = true; catSend(p, catLast.okText); return; }
         const b = ev.target.closest('[data-cfix]'); if (!b) return; b.disabled = true;
-        try { const r = await callScript({ action: 'luaRowsFix', code: b.dataset.cfix, cull: !!b.dataset.ccull }); $('catMsg').textContent = 'Đã làm bù xong' + (r.rows ? ` (thêm ${r.rows.d || 0} dòng ngày, ${r.rows.s || 0} dòng xuất hàng)` : '') + '.'; loadFin(true); }
+        try {
+          const r = await callScript({ action: 'luaRowsFix', code: b.dataset.cfix, cull: !!b.dataset.ccull });
+          // z19 (kiểm toán P1 – thiếu tab): chỉ báo xong khi máy chủ xác nhận từng bước
+          if (r && r.cull && r.cull.conflict) { $('catMsg').innerHTML = cullAsk(r, b.dataset.cfix); catLast = { payload: { luaRow: { ...(CAT.luas.find(l => l.code === b.dataset.cfix) || {}) } }, okText: '' }; return; }
+          if (r && r.incomplete) { const why = [r.rows && r.rows.error, r.cull && r.cull.error].filter(Boolean).join('; '); b.disabled = false; $('catMsg').innerHTML = `<b class="tc-neg">Chưa làm bù xong: ${escapeHtml(why)}.</b> `; $('catMsg').appendChild(b); return; }
+          $('catMsg').textContent = 'Đã làm bù xong' + (r.rows ? ` (thêm ${r.rows.d || 0} dòng ngày, ${r.rows.s || 0} dòng xuất hàng)` : '') + '.' + cullMsg(r, CAT.luas.find(l => l.code === b.dataset.cfix)); loadFin(true); }
         catch (e) { b.disabled = false; $('catMsg').textContent = 'Chưa làm bù được: ' + e.message + ' – thử lại sau.'; }
       });
       function renderAfterCat() { try { renderSales(); } catch (_) { /* chưa có dữ liệu */ } try { renderFin(); } catch (_) { /* bỏ qua */ } try { if (isAdmin()) renderTc(); } catch (_) { /* bỏ qua */ } }
@@ -6028,13 +6242,24 @@
         else {
           if (!v.start) { $('catMsg').textContent = 'Cần ngày nhập gà.'; return; }
           const rec = !!(catEdit.ending && $('catCullRec') && $('catCullRec').checked && v.cullMoney > 0 && v.end);
-          // Kiểm toán 10: máy chủ kết thúc lứa VÀ ghi tiền bán gà loại trong cùng một lần lưu (dòng thu mang mã lứa → lưu lại không ghi trùng)
-          catSend({ luaRow: { ...v, farm: FK }, cullRec: rec }, rec ? 'Đã kết thúc ' + (v.name || v.code) + '.' : 'Đã lưu ' + (v.name || v.code) + '.');
+          // z19 (kiểm toán P1): lứa đã ghi thu bán gà loại → hiện thay đổi, xác nhận rồi máy chủ sửa khoản thu đồng bộ; kèm giá trị cũ để không ghi đè sửa của máy khác
+          const o = catEdit.row || {}, num0 = x => Math.round(Number(x) || 0);
+          if (o.cullTx) {
+            const ch = [];
+            if ((o.end || '') !== (v.end || '')) ch.push(`ngày ${(o.end || '–').split('-').reverse().join('/')} → ${(v.end || 'bỏ trống').split('-').reverse().join('/')}`);
+            if (num0(o.cullMoney) !== num0(v.cullMoney)) ch.push(`tiền ${moneyFull(num0(o.cullMoney))} → ${moneyFull(num0(v.cullMoney))}`);
+            if (num0(o.cullN) !== num0(v.cullN) || num0(o.cullKg) !== num0(v.cullKg) || (o.name || '') !== (v.name || '')) ch.push('nội dung (số con / kg / tên lứa)');
+            const drop = !(num0(v.cullMoney) > 0 && v.end);
+            if (ch.length && !window.confirm(`Lứa này đã ghi tiền bán gà loại vào Sổ thu chi.\n\nThay đổi: ${ch.join('; ')}.\n\n${drop ? 'Lưu sẽ BỎ khoản thu bán gà loại trong sổ.' : 'Lưu sẽ sửa khoản thu trong sổ cho khớp.'} Tiếp tục?`)) return;
+          }
+          const old = catEdit.row ? { end: o.end || '', cullN: o.cullN == null ? '' : o.cullN, cullKg: o.cullKg == null ? '' : o.cullKg, cullMoney: o.cullMoney == null ? '' : o.cullMoney } : undefined;
+          // Kiểm toán 10: máy chủ kết thúc lứa VÀ ghi tiền bán gà loại trong cùng một lần lưu (khoá = mã giao dịch, lưu lại không ghi trùng)
+          catSend({ luaRow: { ...v, farm: FK, ...(old ? { old } : {}) }, cullRec: rec }, rec ? 'Đã kết thúc ' + (v.name || v.code) + '.' : 'Đã lưu ' + (v.name || v.code) + '.');
         }
       });
       $('catForm').addEventListener('click', ev => {
         if (ev.target.closest('[data-cx]')) { $('catForm').hidden = true; catEdit = null; }
-        if (ev.target.closest('[data-cdel]') && catEdit && catEdit.row && confirm('Xoá ' + (catEdit.row.name || catEdit.row.code) + ' khỏi danh mục? Chỉ xoá được lứa chưa có số liệu ngày và chưa có khoản chi gán vào.')) catSend({ luaDel: catEdit.row.code }, 'Đã xoá lứa.');
+        if (ev.target.closest('[data-cdel]') && catEdit && catEdit.row && confirm('Xoá ' + (catEdit.row.name || catEdit.row.code) + ' khỏi danh mục? Chỉ xoá được lứa chưa có phát sinh (số liệu ngày, xuất hàng, khoản chi gán vào, thu bán gà loại).')) catSend({ luaDel: catEdit.row.code }, 'Đã xoá lứa.');
       });
       $('catFarms').addEventListener('click', ev => { const b = ev.target.closest('[data-cf]'); if (b) catFormOpen('farm', farmOf(b.dataset.cf)); });
       $('catLuas').addEventListener('click', ev => { const b = ev.target.closest('[data-cl]'), e = ev.target.closest('[data-ce]'); if (b) catFormOpen('lua', CAT.luas.find(l => l.code === b.dataset.cl)); if (e) catFormOpen('lua', CAT.luas.find(l => l.code === e.dataset.ce), true); });
@@ -6046,7 +6271,7 @@
       $('catModal').addEventListener('click', ev => { if (ev.target === $('catModal')) catClose(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('catModal').hidden) catClose(); });
       renderFarmUi();
-      window.__v2 = { computedRecords, luaByDate, luaOfChi };   // cho kiểm thử
+      window.__v2 = { computedRecords, luaByDate, luaOfChi, cat: () => CAT };   // cho kiểm thử
 
       function isAdmin() { return sync.role === 'admin'; }
       function canSeeLog() { return sync.role === 'admin' && !sync.mgr; }
