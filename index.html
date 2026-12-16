@@ -1559,7 +1559,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z20<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z21<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -4901,13 +4901,15 @@
       const OUTBOX_MAX = 30;
       function outboxWrite(l) { try { if (l.length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(l)); else localStorage.removeItem(OUTBOX_KEY); return true; } catch (_) { return false; } }
       // z19 (kiểm toán P1 – dùng chung máy): hàng đợi tách theo tài khoản + máy chủ (+ trại qua OUTBOX_KEY); giới hạn và chặn đổi trại chỉ tính thao tác của chính người đang đăng nhập
-      const outboxMineOf = l => l.filter(x => x.p && x.u === (sync.name || '') && x.url === (sync.url || ''));
+      // z21 (tái kiểm toán z20): hai tài khoản trùng tên hiển thị → tách theo MÃ tài khoản (uid). Thao tác cũ chưa có uid thì so theo tên.
+      const outboxOwn = x => x.uid ? x.uid === (sync.uid || '') : x.u === (sync.name || '');
+      const outboxMineOf = l => l.filter(x => x.p && outboxOwn(x) && x.url === (sync.url || ''));
       function outboxMine() { return outboxMineOf(outboxRead()); }
       function outboxAdd(payload) {
         const all = outboxRead().filter(x => x.p && x.p.opId !== payload.opId), l = outboxMineOf(all);
         if (l.length >= OUTBOX_MAX) return `Đang có ${l.length} thao tác ghi chưa được Sheet xác nhận. Hãy kết nối mạng và mở lại app để gửi hết trước khi ghi thêm.`;
         payload.farm = payload.farm || FK;   // gửi lại luôn vào đúng trại đã chọn lúc bấm lưu
-        all.push({ p: payload, u: sync.name || '', url: sync.url || '', farm: FK, t: Date.now() });
+        all.push({ p: payload, u: sync.name || '', uid: sync.uid || '', url: sync.url || '', farm: FK, t: Date.now() });
         return outboxWrite(all) ? '' : 'Máy không lưu được thao tác vào bộ nhớ (bộ nhớ trình duyệt đầy hoặc bị chặn) nên chưa ghi, để tránh mất dấu. Hãy giải phóng bộ nhớ rồi thử lại.';
       }
       function outboxDel(id) { outboxWrite(outboxRead().filter(x => x.p && x.p.opId !== id)); }
@@ -5851,7 +5853,7 @@
       const SYNC_KEY = 'trai-v2-sync';
       const POLL_MS = 300000;
       const syncEls = { body: document.querySelector('#syncBody'), toggle: document.querySelector('#syncToggle'), url: document.querySelector('#syncUrl'), token: document.querySelector('#syncToken'), login: document.querySelector('#syncSaveButton'), all: document.querySelector('#syncAllButton'), refresh: document.querySelector('#syncRefreshButton'), logout: document.querySelector('#logoutButton'), status: document.querySelector('#syncStatus'), message: document.querySelector('#syncMessage') };
-      let sync = { url: '', token: '', role: '', mgr: false, name: '', today: '', flockPending: false, pending: {} };
+      let sync = { url: '', token: '', role: '', mgr: false, name: '', uid: '', today: '', flockPending: false, pending: {} };
       let syncing = false, pulling = false, changeStamp = 0;
       let lockedDates = [];   // các ngày đã được duyệt/ghi vào sổ (tài khoản nhập liệu không sửa được)
       let subs = [];   // số liệu nhập liệu đã gửi, đang chờ quản trị viên duyệt
@@ -6217,14 +6219,14 @@
       function cullAsk(r, code) {
         const c = r.cull, it = c.conflict || [];
         const list = it.map(x => `<li><b>Dòng ${x.row}</b> · ${escapeHtml((x.date || '').split('-').reverse().join('/'))} · ${escapeHtml(x.text)} · <b>${moneyFull(x.amount)}</b> <button type="button" class="button button-secondary" data-clink="${x.row}">Nối dòng này</button></li>`).join('');
-        return `<b class="tc-neg">Chưa ghi tiền bán gà loại.</b> ${c.lost ? 'Khoản thu đã liên kết của lứa này không còn trong Sổ thu chi (có thể đã bị xoá tay).' : `Sổ thu chi đã có ${it.length} khoản mang mã [${escapeHtml(code)}] – app không tự ghi đè. Hãy đối chiếu: nếu một dòng dưới đây CHÍNH LÀ tiền bán gà loại thì bấm "Nối dòng này"; nếu là khoản khác (vd hoàn tiền) thì ghi dòng mới.`}${list ? `<ul class="cull-ask">${list}</ul>` : ' '}<button type="button" class="button button-primary" data-cnew="1">Ghi dòng mới</button>`;
+        return `<b class="tc-neg">Chưa ghi tiền bán gà loại.</b> ${c.stale ? '<b>Dòng vừa chọn đã thay đổi trong sổ (máy khác sửa / sắp xếp lại) nên KHÔNG ghi. Danh sách dưới đây là số liệu mới – hãy chọn lại.</b> ' : ''}${c.lost ? 'Khoản thu đã liên kết của lứa này không còn trong Sổ thu chi (có thể đã bị xoá tay).' : `Sổ thu chi đã có ${it.length} khoản mang mã [${escapeHtml(code)}] – app không tự ghi đè. Hãy đối chiếu: nếu một dòng dưới đây CHÍNH LÀ tiền bán gà loại thì bấm "Nối dòng này"; nếu là khoản khác (vd hoàn tiền) thì ghi dòng mới.`}${list ? `<ul class="cull-ask">${list}</ul>` : ' '}<button type="button" class="button button-primary" data-cnew="1">Ghi dòng mới</button>`;
       }
       async function catSend(payload, okText) {
         $('catMsg').textContent = 'Đang lưu…'; catLast = { payload, okText };
         try {
           const r = await callScript({ action: 'catSave', ...payload }); $('catForm').hidden = true; catEdit = null; catRender(); renderAfterCat();
           const code = payload.luaRow && payload.luaRow.code;
-          if (r && r.cull && r.cull.conflict && code) { $('catMsg').innerHTML = `${escapeHtml(okText)} ${cullAsk(r, code)}`; return; }
+          if (r && r.cull && r.cull.conflict && code) { catLast.conf = r.cull.conflict; $('catMsg').innerHTML = `${escapeHtml(okText)} ${cullAsk(r, code)}`; return; }
           // Kiểm toán 09 + 10: phần sau khi lưu danh mục (tạo dòng ngày, ghi tiền bán gà loại) lỗi → báo rõ + nút làm bù (an toàn, không ghi trùng)
           if (r && r.incomplete && code) {
             const why = [r.rows && r.rows.error ? 'chưa tạo đủ dòng ngày (' + r.rows.error + ')' : '', r.cull && r.cull.error ? 'chưa ghi tiền bán gà loại (' + r.cull.error + ')' : ''].filter(Boolean).join('; ');
@@ -6236,12 +6238,20 @@
       }
       $('catMsg').addEventListener('click', async ev => {
         const ln = ev.target.closest('[data-clink]'), nw = ev.target.closest('[data-cnew]');
-        if ((ln || nw) && catLast) { const p = { ...catLast.payload, cullRec: true }; delete p.cullLink; delete p.cullNew; if (p.luaRow) { p.luaRow = { ...p.luaRow }; delete p.luaRow.old; } if (ln) p.cullLink = Number(ln.dataset.clink); else p.cullNew = true; catSend(p, catLast.okText); return; }
+        if ((ln || nw) && catLast) {
+          // z21 (tái kiểm toán P0-02): gửi kèm BẢN CHỤP dòng đã hiện (ngày, nội dung, tiền) + giá trị lứa vừa lưu → máy chủ đọc lại dưới khoá, lệch thì từ chối và gửi danh sách mới
+          const p = { ...catLast.payload, cullRec: true }; delete p.cullLink; delete p.cullNew; delete p.cullSnap;
+          if (p.luaRow) { const L = p.luaRow; p.luaRow = { ...L, old: { end: L.end || '', cullN: L.cullN === undefined ? '' : L.cullN, cullKg: L.cullKg === undefined ? '' : L.cullKg, cullMoney: L.cullMoney === undefined ? '' : L.cullMoney } }; }
+          if (ln) { const x = (catLast.conf || []).find(c => c.row === Number(ln.dataset.clink)); if (!x) { $('catMsg').textContent = 'Danh sách đối chiếu đã cũ – hãy lưu lại lứa để tải danh sách mới.'; return; } p.cullLink = x.row; p.cullSnap = { date: x.date, text: x.text, amount: x.amount }; }
+          else p.cullNew = true;
+          ln && (ln.disabled = true); nw && (nw.disabled = true);
+          catSend(p, catLast.okText); return;
+        }
         const b = ev.target.closest('[data-cfix]'); if (!b) return; b.disabled = true;
         try {
           const r = await callScript({ action: 'luaRowsFix', code: b.dataset.cfix, cull: !!b.dataset.ccull });
           // z19 (kiểm toán P1 – thiếu tab): chỉ báo xong khi máy chủ xác nhận từng bước
-          if (r && r.cull && r.cull.conflict) { $('catMsg').innerHTML = cullAsk(r, b.dataset.cfix); catLast = { payload: { luaRow: { ...(CAT.luas.find(l => l.code === b.dataset.cfix) || {}) } }, okText: '' }; return; }
+          if (r && r.cull && r.cull.conflict) { $('catMsg').innerHTML = cullAsk(r, b.dataset.cfix); catLast = { payload: { luaRow: { ...(CAT.luas.find(l => l.code === b.dataset.cfix) || {}) } }, okText: '', conf: r.cull.conflict }; return; }
           if (r && r.incomplete) { const why = [r.rows && r.rows.error, r.cull && r.cull.error].filter(Boolean).join('; '); b.disabled = false; $('catMsg').innerHTML = `<b class="tc-neg">Chưa làm bù xong: ${escapeHtml(why)}.</b> `; $('catMsg').appendChild(b); return; }
           $('catMsg').textContent = 'Đã làm bù xong' + (r.rows ? ` (thêm ${r.rows.d || 0} dòng ngày, ${r.rows.s || 0} dòng xuất hàng)` : '') + '.' + cullMsg(r, CAT.luas.find(l => l.code === b.dataset.cfix)); loadFin(true); }
         catch (e) { b.disabled = false; $('catMsg').textContent = 'Chưa làm bù được: ' + e.message + ' – thử lại sau.'; }
@@ -6312,7 +6322,7 @@
       function loadSync() {
         try {
           const saved = JSON.parse(localStorage.getItem(SYNC_KEY));
-          if (saved && typeof saved === 'object') sync = { urlCustom: !!saved.urlCustom, url: String(saved.url || ''), token: String(saved.token || ''), role: ['admin', 'viewer', 'entry'].includes(saved.role) ? saved.role : '', mgr: !!saved.mgr, def: !!saved.def, name: String(saved.name || ''), today: String(saved.today || ''), flockPending: !!saved.flockPending, pending: saved.pending && typeof saved.pending === 'object' ? saved.pending : {} };
+          if (saved && typeof saved === 'object') sync = { urlCustom: !!saved.urlCustom, url: String(saved.url || ''), token: String(saved.token || ''), role: ['admin', 'viewer', 'entry'].includes(saved.role) ? saved.role : '', mgr: !!saved.mgr, def: !!saved.def, name: String(saved.name || ''), uid: String(saved.uid || ''), today: String(saved.today || ''), flockPending: !!saved.flockPending, pending: saved.pending && typeof saved.pending === 'object' ? saved.pending : {} };
         } catch (_) { /* dùng cấu hình mặc định */ }
         if (!sync.token) sync.role = '';
         if (!sync.url && DEFAULT_SYNC_URL) sync.url = DEFAULT_SYNC_URL;
@@ -6395,7 +6405,7 @@
 
       // Xóa phiên đăng nhập và số liệu lưu tạm trên máy này
       function forceLogout(message) {
-        sync.role = ''; sync.mgr = false; sync.name = ''; sync.token = ''; sync.pending = {}; sync.flockPending = false; subs = [];
+        sync.role = ''; sync.mgr = false; sync.name = ''; sync.uid = ''; sync.token = ''; sync.pending = {}; sync.flockPending = false; subs = [];
         clearFin(); clearLab(); try { accessRows = []; $('accessModal').hidden = true; $('fdModal').hidden = true; $('txModal').hidden = true; $('seModal').hidden = true; salesEditDate = ''; } catch (_) { /* chưa khởi tạo */ }
         state = { version: DATA_VERSION, initialFlock: 0, records: [], alerts: { ...DEFAULT_ALERTS } }; saveState(); saveSync();
         editingDate = null; syncEls.token.value = '';
@@ -6462,6 +6472,7 @@
           listFailN = 0;
           if (!Array.isArray(data.records)) throw new Error('Script trên Google chưa phải bản mới nhất. Hãy dán lại Code.gs và triển khai phiên bản mới');
           if (data.role && data.role !== sync.role) { sync.role = data.role; sync.name = data.name || sync.name; applyRole(); }
+          if (data.uid && data.uid !== sync.uid) { sync.uid = String(data.uid); saveSync(); }
           if (data.today) { sync.today = String(data.today); if (isEntry()) els.date.max = sync.today; }
           if (stamp !== changeStamp) return;   // vừa có thay đổi trên máy này trong lúc tải: bỏ lượt này, lượt sau sẽ làm mới
           const records = data.records.filter(validRecord).map(normalizeRecord);
@@ -6578,7 +6589,7 @@
           if (String(result.name || '') !== prev.name || prev.token !== sync.token) { clearFin(); clearLab(); listGen = ''; finGen = ''; labGen = ''; }
           state = { version: DATA_VERSION, initialFlock: 0, records: [], alerts: { ...DEFAULT_ALERTS } };
           if (result.sess) { sync.token = String(result.sess); syncEls.token.value = ''; }   // A11: giữ mã phiên, bỏ mật khẩu khỏi máy
-          sync.role = ['admin', 'entry'].includes(result.role) ? result.role : 'viewer'; sync.mgr = sync.role === 'admin' && !!result.mgr; sync.name = String(result.name || ''); sync.def = !!result.def; if (result.srv) showSrv(result.srv); sync.today = String(result.today || ''); sync.pending = {}; sync.flockPending = false; subs = []; saveState(); saveSync();
+          sync.role = ['admin', 'entry'].includes(result.role) ? result.role : 'viewer'; sync.mgr = sync.role === 'admin' && !!result.mgr; sync.name = String(result.name || ''); sync.uid = String(result.uid || ''); sync.def = !!result.def; if (result.srv) showSrv(result.srv); sync.today = String(result.today || ''); sync.pending = {}; sync.flockPending = false; subs = []; saveState(); saveSync();
           applyRole(); resetForm(); render(); refreshSyncStatus();
           if (sync.role === 'admin' && window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (_) { /* bỏ qua */ } }
           setSyncMessage(`Đã đăng nhập với quyền ${sync.role === 'admin' ? (sync.mgr ? 'quản lý' : 'quản trị') : sync.role === 'entry' ? 'nhập liệu' : 'chỉ xem'}. Đang tải số liệu…`, false);
