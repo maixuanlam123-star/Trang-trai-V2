@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '17/12/2026-j';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '18/12/2026-k';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -423,7 +423,7 @@ let SHEET_SALES = 'XUẤT HÀNG';
 let SHEET_FIN = 'THU CHI';
 // XUẤT HÀNG: A ngày | B trứng trắng | C đơn giá | D tiền trắng | E trứng vỡ | F trứng đỏ | G đơn giá đỏ | H tiền đỏ | I tổng tiền | K..N bảng theo đợt, O tên đợt
 // THU CHI:  chi = A ngày, B nội dung, C thành tiền, D mục chi phí;  thu = F ngày, G nội dung, H thành tiền;  góp vốn = I..L (công thức, chỉ đọc)
-const FIN_ACTIONS = { finList: 0, labList: 0, labFile: 0, labAdd: 1, labDel: 1, salesSet: 1, periodSet: 1, periodClear: 1, finAdd: 1, finAddMany: 1, finEdit: 1, finClear: 1, tcCfgSet: 1, dupOkAdd: 1 };
+const FIN_ACTIONS = { finList: 0, labList: 0, labFile: 0, labAdd: 1, labDel: 1, salesSet: 1, periodSet: 1, periodClear: 1, finAdd: 1, finAddMany: 1, finEdit: 1, finClear: 1, tcCfgSet: 1, dupOkAdd: 1, tgSettle: 1 };
 
 function dateKeyAny_(v, tz) {
   if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
@@ -857,6 +857,7 @@ function finWrite_(ss, who, action, body) {
       const x = tlist[i] || {}, date = String(x.date || ''), text = cleanText_(x.text, 200), amount = Number(x.amount);
       if (!isDate_(date)) return reject_('khoản thu ' + (i + 1) + ': ngày không hợp lệ.');
       if (!text) return reject_('khoản thu ' + (i + 1) + ': chưa có nội dung.');
+      if (TG_TAG_RE_.test(text)) return reject_('khoản rút / lãi tiền gửi phải ghi bằng chức năng tất toán sổ (mở sổ ở ô Tiền gửi ngân hàng).');   // z27 (tái kiểm toán z26 P0-01)
       if (!isFinite(amount) || amount <= 0 || amount > 1e12) return reject_('khoản thu ' + (i + 1) + ': số tiền không hợp lệ.');
       tvals.push([dateCell_(date, ss), lit_(text), Math.round(amount)]);
     }
@@ -868,6 +869,19 @@ function finWrite_(ss, who, action, body) {
       if (!isFinite(amount) || amount <= 0 || amount > 1e12) return reject_('khoản ' + (i + 1) + ': số tiền không hợp lệ.');
       if (lua && lua !== 'CHUNG' && !catRead_().luas.some(function (l) { return l.code === lua && l.farm === FARM_; })) return reject_('lứa "' + lua + '" không có trong danh mục của trại ' + FARM_ + '.');
       vals.push([dateCell_(date, ss), lit_(text), Math.round(amount), lit_(cat), lua]);
+    }
+    // z27 (tái kiểm toán z26 P1): MÃ SỔ TIỀN GỬI do máy chủ cấp dưới khoá – app gửi "[TG-NEW]", máy chủ thay bằng TG-yymmdd-n với n = số lớn nhất đã có + 1
+    // (không đếm số sổ trên máy → hai máy cùng lúc / xoá sổ giữa không sinh trùng mã). App cũ gửi sẵn mã: mã đã có trong sổ thì từ chối.
+    let tgId = '';
+    for (let i = 0; i < vals.length; i++) {
+      const t = String(vals[i][1]), m = TG_TAG_RE_.exec(t); if (!m) continue;
+      if (tgId) return reject_('mỗi lần chỉ ghi một sổ tiền gửi.');
+      const used = tgUsedIds_(sheet);
+      if (m[1] === 'TG-NEW') {
+        const d = String(list[i].date).replace(/-/g, '').slice(2), pre = 'TG-' + d + '-';
+        let mx = 0; Object.keys(used).forEach(function (k) { if (k.indexOf(pre) === 0) { const n = Number(k.slice(pre.length)); if (n > mx) mx = n; } });
+        tgId = pre + (mx + 1); vals[i][1] = t.replace('[TG-NEW]', '[' + tgId + ']');
+      } else { if (used[m[1]]) return reject_('mã sổ ' + m[1] + ' đã có trong sổ thu chi – hãy tải lại app rồi ghi lại.'); tgId = m[1]; }
     }
     let trows = [];
     if (tvals.length) {
@@ -884,7 +898,54 @@ function finWrite_(ss, who, action, body) {
     const rng = sheet.getRange(row, 1, n, 5);
     rng.setValues(vals);
     rng.setNumberFormats(vals.map(function () { return ['dd/MM/yyyy', 'General', '#,##0', 'General', '@']; }));
-    return out_({ ok: true, row: row, rows: vals.map(function (_, i) { return row + i; }), thuRows: trows });
+    return out_({ ok: true, row: row, rows: vals.map(function (_, i) { return row + i; }), thuRows: trows, tgId: tgId });
+  }
+
+  // z27 (tái kiểm toán z26 P0-01, P0-02): TẤT TOÁN SỔ TIỀN GỬI – thao tác riêng, đọc lại sổ DƯỚI KHOÁ:
+  // • sổ đã rút gốc đủ → không ghi thêm (gửi lại / máy khác cùng bấm), chỉ bổ sung dòng lãi nếu lần trước ghi dở;
+  // • ghi gốc + lãi bằng MỘT lệnh vào các dòng liền nhau còn trống → không có trạng thái "ghi gốc rồi lỗi trước khi ghi lãi";
+  // • lỗi định dạng sau khi đã ghi tiền không làm báo lỗi (tiền đã vào sổ);
+  // • mã sổ trùng mà khác ngân hàng / số thẻ, hoặc tổng rút vượt gốc → từ chối, yêu cầu đối chiếu.
+  if (action === 'tgSettle') {
+    const id = String(body.id || ''), date = String(body.date || ''), bank = cleanText_(body.bank, 60).replace(/[\[\]·]/g, ' ').trim(), start = String(body.start || '');
+    const principal = Math.round(Number(body.principal)), interest = Math.round(Number(body.interest || 0));
+    if (!/^TG-[0-9]{6}-[0-9]{1,4}$/.test(id)) return reject_('mã sổ không hợp lệ.');
+    if (!isDate_(date) || (start && !isDate_(start))) return reject_('ngày không hợp lệ.');
+    if (!bank) return reject_('chưa có tên ngân hàng.');
+    if (!isFinite(principal) || principal <= 0 || principal > 1e12 || !isFinite(interest) || interest < 0 || interest > 1e11) return reject_('số tiền không hợp lệ.');
+    const tag = '[' + id + ']', last = sheet.getLastRow(), n = Math.max(0, last - FIRST_ROW + 1);
+    const all = n ? sheet.getRange(FIRST_ROW, 1, n, 8).getValues() : [];
+    const deps = [], outs = [], lais = [];
+    all.forEach(function (r, i) {
+      if (String(r[1]).indexOf(tag) >= 0 && Number(r[2]) > 0) deps.push({ row: FIRST_ROW + i, text: String(r[1]), amount: Number(r[2]) });
+      const t = String(r[6]); if (t.indexOf(tag) < 0 || !(Number(r[7]) > 0)) return;
+      (/^\s*l[ãa]i/i.test(t) ? lais : outs).push({ row: FIRST_ROW + i, text: t, amount: Number(r[7]) });
+    });
+    if (!deps.length) return reject_('không thấy khoản gửi của sổ ' + id + ' trong sổ thu chi – hãy tải lại app.');
+    const who0 = function (t) { return t.replace(/·.*$/, '').replace(tag, '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+    if (deps.some(function (d) { return who0(d.text) !== who0(deps[0].text); })) return out_({ ok: false, conflict: 1, error: 'Mã sổ ' + id + ' đang dùng cho nhiều sổ khác nhau (khác ngân hàng / số thẻ) – cần đối chiếu với chứng từ ngân hàng trước khi tất toán.' });
+    const dep = deps.reduce(function (a, d) { return a + d.amount; }, 0), got = outs.reduce(function (a, d) { return a + d.amount; }, 0);
+    if (got > dep) return out_({ ok: false, conflict: 1, error: 'Sổ ' + id + ' đã ghi rút ' + got + ' đ, vượt tiền gốc ' + dep + ' đ – cần đối chiếu.' });
+    const need = [];
+    if (got >= dep) {   // đã tất toán trước đó
+      if (interest > 0 && !lais.length) need.push('lai');   // lần trước ghi dở (có gốc, thiếu lãi) → chỉ bổ sung lãi
+      else return out_({ ok: true, already: 1, rows: outs.concat(lais).map(function (x) { return x.row; }), principal: got, interest: lais.reduce(function (a, d) { return a + d.amount; }, 0) });
+    } else {
+      if (principal !== dep - got) return out_({ ok: false, conflict: 1, error: 'Số dư sổ trên máy chủ là ' + (dep - got) + ' đ, khác số app gửi (' + principal + ' đ) – hãy tải lại app.' });
+      need.push('goc'); if (interest > 0 && !lais.length) need.push('lai');
+    }
+    const ds = start ? start.split('-').reverse().join('/') : '';
+    const rowsV = need.map(function (k) { return k === 'goc' ? [dateCell_(date, ss), lit_('Rút tiền gửi ' + bank + ' về – tiền gốc ' + tag), dep - got]
+      : [dateCell_(date, ss), lit_('Lãi tiền gửi tiết kiệm ' + bank + ' (tổng lãi khi rút về' + (ds ? ', gửi từ ' + ds : '') + ') ' + tag), interest]; });
+    let r0 = lastRowOf_(sheet, [6, 7, 8]) + 1;
+    for (let k = 0; k < 500; k++) {   // vùng trống liền nhau, không có ghi chú mã bán gà loại
+      const notes = sheet.getRange(r0, 7, rowsV.length, 1).getNotes(); let bad = -1;
+      for (let j = 0; j < notes.length; j++) if (String(notes[j][0] || '').trim().indexOf(CULL_NOTE) === 0) bad = j;
+      if (bad < 0) break; r0 += bad + 1;
+    }
+    sheet.getRange(r0, 6, rowsV.length, 3).setValues(rowsV);
+    try { sheet.getRange(r0, 6, rowsV.length, 3).setNumberFormats(rowsV.map(function () { return ['dd/MM/yyyy', 'General', '#,##0']; })); } catch (e) { /* định dạng lỗi không ảnh hưởng tiền đã ghi */ }
+    return out_({ ok: true, rows: rowsV.map(function (_, i) { return r0 + i; }), wrote: need, principal: need.indexOf('goc') >= 0 ? dep - got : got, interest: need.indexOf('lai') >= 0 ? interest : 0 });
   }
 
   if (action === 'finAdd' || action === 'finEdit') {
@@ -893,6 +954,13 @@ function finWrite_(ss, who, action, body) {
     if (!isDate_(date)) return reject_('ngày không hợp lệ.');
     if (!text) return reject_('chưa có nội dung.');
     if (!isFinite(amount) || amount <= 0 || amount > 1e12) return reject_('số tiền không hợp lệ.');
+    // z27 (tái kiểm toán z26): mã sổ tiền gửi [TG-…] chỉ do chức năng gửi / tất toán sổ ghi – không thêm hay đổi mã qua sửa tay từng dòng
+    const tgM = TG_TAG_RE_.exec(text);
+    if (tgM && action === 'finAdd') return reject_('khoản gửi / rút tiền gửi phải ghi bằng ô Tiền gửi ngân hàng (gửi mới hoặc tất toán sổ).');
+    if (action === 'finEdit') {
+      const r0 = Math.floor(Number(body.row)), oldM = r0 >= FIRST_ROW && r0 <= sheet.getLastRow() ? TG_TAG_RE_.exec(String(sheet.getRange(r0, cols.text).getValue())) : null;
+      if ((tgM ? tgM[1] : '') !== (oldM ? oldM[1] : '')) return reject_('không được thêm, bỏ hay đổi mã sổ tiền gửi [TG-…] khi sửa dòng – mã sổ phải giữ nguyên.');
+    }
     // Kiểm tra HẾT trước khi ghi (không ghi một phần rồi mới báo lỗi). Cột E (lứa): '' = tự theo ngày, CHUNG, hoặc mã lứa CỦA TRẠI NÀY.
     const setLua = kind === 'chi' && (body.lua !== undefined || action === 'finAdd');
     const lua = setLua ? cleanText_(body.lua, 20).toUpperCase() : '';
@@ -939,6 +1007,13 @@ function finWrite_(ss, who, action, body) {
   return reject_('thao tác không hợp lệ.');
 }
 
+const TG_TAG_RE_ = /\[(TG-[\w-]+)\]/;
+function tgUsedIds_(sheet) {   // mọi mã sổ [TG-…] đã có ở cột nội dung chi (B) và thu (G)
+  const n = Math.max(0, sheet.getLastRow() - FIRST_ROW + 1), out = {};
+  if (!n) return out;
+  sheet.getRange(FIRST_ROW, 1, n, 7).getValues().forEach(function (r) { [r[1], r[6]].forEach(function (t) { const m = /\[(TG-[\w-]+)\]/g; let x; while ((x = m.exec(String(t)))) out[x[1]] = 1; }); });
+  return out;
+}
 // z21 (tái kiểm toán z20 P0-01): khoản thu bán gà loại ĐANG liên kết với lứa (ô G có ghi chú "TT2-GD:<mã>") chỉ được sửa / xoá
 // từ danh mục lứa (Menu → Trại & Lứa) – để mã cột Q tab LỨA và ghi chú G luôn đi cùng nhau. Sửa / xoá thẳng trong Sổ thu chi bị chặn.
 function cullLocked_(sheet, row, kind) {

@@ -1579,7 +1579,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z26<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z27<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -4964,7 +4964,7 @@
       // - Máy chủ trả lời rõ (ghi xong / từ chối): bỏ mã; lần bấm sau là ý định mới, mã mới.
       // - Đang lưu mà bấm lần nữa đúng nội dung đó: hỏi lại (ghi thêm một khoản thật giống hệt, hay chờ lần đang lưu).
       // - Tải lại trang / mất mạng giữa chừng: lần mở app sau, các thao tác chưa có kết quả được gửi lại với ĐÚNG mã cũ (máy chủ lưu mã bền vững nên không ghi trùng).
-      const OUTBOX_KEY = 'trai-v2-outbox-' + FK, OP_RE = /^(finAdd|finAddMany|finEdit|finClear|periodSet|periodClear)$/;
+      const OUTBOX_KEY = 'trai-v2-outbox-' + FK, OP_RE = /^(finAdd|finAddMany|finEdit|finClear|periodSet|periodClear|tgSettle)$/;
       const opState = new Map();   // nội dung → { id, busy }
       function outboxRead() { try { const l = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (_) { return []; } }
       // Kiểm toán 03: KHÔNG tự bỏ thao tác chưa xác nhận. Đầy (OUTBOX_MAX) hoặc không lưu được vào máy → báo rõ và KHÔNG gửi thao tác mới.
@@ -6127,6 +6127,9 @@
           const first = b.deps[0], p = b.id === '~' ? { rate: 0, term: 0, cap: false, bank: '' } : tgParse(first.text);
           const start = first.date || today, principal = sumBy(b.deps, r => r.amount), outSum = sumBy(b.outs, r => r.amount), lai = sumBy(b.lais, r => r.amount);
           const closed = b.outs.length > 0 && outSum >= principal, bal = closed ? 0 : principal - outSum;
+          // z27 (tái kiểm toán z26 P1): cùng mã sổ mà khác ngân hàng / số thẻ, hoặc rút vượt gốc → cần đối chiếu, chặn tất toán
+          const who0 = t => String(t || '').replace(/·.*$/, '').replace(TG_TAG, '').replace(/\s+/g, ' ').trim().toLowerCase();
+          const conflict = b.id !== '~' && b.deps.some(r => who0(r.text) !== who0(first.text)) ? 'Mã sổ trùng giữa nhiều sổ khác nhau – cần đối chiếu chứng từ' : outSum > principal ? 'Tổng rút vượt tiền gốc – cần đối chiếu' : '';
           // Liam 17/12: lãi CHỈ ghi vào dự án khi rút tiền về (tổng lãi = tiền nhận về − gốc). Trong lúc gửi chỉ hiện LÃI TẠM TÍNH:
           // kỳ trả lãi 1 tháng, lãi nhập gốc (lãi kép) – ngân hàng tính theo số ngày thực tế / 365; chỉ tính các kỳ ĐÃ tròn tháng.
           // z23 (Liam 17/12): kỳ đầu kết thúc đúng NGÀY ĐẾN HẠN ghi trên sổ (vd gửi 17/12/2026 → đến hạn 18/01/2027 vì 17/01 là Chủ nhật);
@@ -6136,8 +6139,8 @@
           while (bal > 0 && p.rate && nd <= today && n < 600) { const base = p.cap ? est : bal; est += Math.round(base * p.rate / 100 * dd(d, nd) / 365); d = nd; n++; nd = nb(d, n); }
           const next = nd, nextLai = bal && p.rate ? Math.round((p.cap ? est : bal) * p.rate / 100 * dd(d, next) / 365) : 0;
           const roll = p.cap && p.term > 0, mat = p.term ? (roll ? next : nb(start, 0)) : '';
-          const st = closed ? ['done', 'Đã rút về'] : !roll && mat && today >= mat ? ['due', 'Đã đáo hạn'] : !roll && mat && dd(today, mat) <= 7 ? ['', 'Sắp đáo hạn'] : ['', ''];
-          return { ...p, roll, id: b.id, bank: p.bank || (b.id === '~' ? 'Chưa gắn mã sổ' : 'Ngân hàng'), start, bal, principal, lai, accr: est - bal, est, n, next, nextLai, mat, closed, st, rows: b };
+          const st = conflict ? ['due', conflict] : closed ? ['done', 'Đã rút về'] : !roll && mat && today >= mat ? ['due', 'Đã đáo hạn'] : !roll && mat && dd(today, mat) <= 7 ? ['', 'Sắp đáo hạn'] : ['', ''];
+          return { ...p, conflict, roll, id: b.id, bank: p.bank || (b.id === '~' ? 'Chưa gắn mã sổ' : 'Ngân hàng'), start, bal, principal, lai, accr: est - bal, est, n, next, nextLai, mat, closed, st, rows: b };
         }).sort((x, y) => (x.closed - y.closed) || x.start.localeCompare(y.start));
       }
       const tgWk = iso => { const w = new Date(iso + 'T00:00:00Z').getUTCDay(), add = w === 6 ? 2 : w === 0 ? 1 : 0; return add ? new Date(Date.parse(iso + 'T00:00:00Z') + add * 864e5).toISOString().slice(0, 10) : iso; };   // ngày đến hạn rơi vào T7/CN → ngày làm việc tiếp theo (quy định trên thẻ tiết kiệm)
@@ -6250,21 +6253,21 @@
       async function tgNewSubmit() {
         const c = tgCtx; if (!c || c.busy) return; tgNewPreview(); if ($('tgGo').disabled) return;
         const date = $('tgDate').value, bank = $('tgBank').value.trim().replace(/[·\[\]]/g, ' ').replace(/\s+/g, ' '), amt = tgNum('tgAmt'), rate = Number(String($('tgRate').value).replace(',', '.')), term = +$('tgTerm').value, cap = $('tgCap').value === '1', due = term ? $('tgDue').value : '';
-        const pre = 'TG-' + date.replace(/-/g, '').slice(2) + '-', n = c.books.filter(b => b.id.startsWith(pre)).length + 1, id = pre + n;
+        const id = 'TG-NEW';   // z27 (tái kiểm toán z26 P1): mã sổ do MÁY CHỦ cấp dưới khoá (không đếm trên máy → không trùng)
         const no = ($('tgNo').value || '').replace(/[^\w-]/g, '').slice(0, 20);
         const text = `${TG_CAT} ${bank}${no ? ' số thẻ ' + no : ''} · ${tgRate(rate)} · ${term ? 'kỳ hạn ' + term + ' tháng' : 'không kỳ hạn'}${due ? ' · đến hạn ' + dmy(due) : ''} · ${cap ? 'lãi nhập gốc' : 'lãi rút về'} [${id}]`;
         if (!window.confirm(`Ghi khoản gửi ${moneyFull(amt)} vào ${bank} ngày ${dmy(date)}? (chuyển tiền mặt sang tiền gửi – không phải chi phí)`)) return;
         c.busy = true; $('tgGo').disabled = true;
         const r = await finCall({ action: 'finAddMany', kind: 'chi', rows: [{ date, text, amount: amt, cat: TG_CAT, lua: 'CHUNG' }] }, $('tgMsg'), 'Đang ghi…');
         c.busy = false; if (!r) { tgNewPreview(); return; }
-        popClose(); showToast(`Đã ghi gửi ${moneyFull(amt)} vào ${bank} (mã sổ ${id}).`); loadFin(true);
+        popClose(); showToast(`Đã ghi gửi ${moneyFull(amt)} vào ${bank}${r.tgId ? ` (mã sổ ${r.tgId})` : ''}.`); loadFin(true);
       }
       function tgBookHtml(id) {
         const c = tgCtx, b = c && c.books.find(x => x.id === id); if (!b) return '<p class="alt-note">Không thấy sổ.</p>';
         c.book = b; const mf = moneyFull;
         const list = [...b.rows.deps.map(r => ({ r, k: 'Gửi' })), ...b.rows.outs.map(r => ({ r, k: 'Rút gốc về' })), ...b.rows.lais.map(r => ({ r, k: 'Lãi' }))].sort((x, y) => String(x.r.date || '').localeCompare(String(y.r.date || '')));
         return `<form class="div-pop" id="tgBookForm" novalidate><div class="tg-info"><span>Ngân hàng: <b>${escapeHtml(b.bank)}</b></span><span>Ngày gửi: <b>${b.start ? dmy(b.start) : '—'}</b></span><span>Lãi suất: <b>${b.rate ? tgRate(b.rate) : '—'}</b></span><span>Kỳ hạn: <b>${tgTerm(b)}</b>${b.roll ? ' (tự gửi tiếp)' : b.mat ? ` · đáo hạn <b>${dmy(b.mat)}</b>` : ''}</span><span>Tiền gốc: <b>${mf(b.closed ? b.principal : b.bal)}</b></span>${b.closed ? `<span>Lãi đã ghi: <b>${mf(b.lai)}</b></span>` : `<span>Lãi tạm tính: <b>${mf(b.accr)}</b> (${b.n} kỳ)</span><span>Số dư tạm tính: <b>${mf(b.est)}</b></span><span>Kỳ tới ${dmy(b.next)}: <b>~ ${mf(b.nextLai)}</b></span>`}</div>
-          ${b.closed || !isAdmin() ? '' : `<h3 style="margin:12px 0 6px;font-size:1rem">Rút tiền về (tất toán)</h3><div class="div-f"><label>Ngày rút<input type="date" id="tgBDate" value="${escapeHtml(serverToday())}"></label><label class="tg-wide">Tổng tiền ngân hàng trả về (đ)<input type="text" inputmode="numeric" id="tgBGot" autocomplete="off" value="${numberFormat.format(b.est)}"></label></div>
+          ${b.conflict ? `<p class="alt-note tc-neg">${escapeHtml(b.conflict)}. Chưa ghi rút được sổ này.</p>` : ''}${b.closed || b.conflict || b.id === '~' || !isAdmin() ? '' : `<h3 style="margin:12px 0 6px;font-size:1rem">Rút tiền về (tất toán)</h3><div class="div-f"><label>Ngày rút<input type="date" id="tgBDate" value="${escapeHtml(serverToday())}"></label><label class="tg-wide">Tổng tiền ngân hàng trả về (đ)<input type="text" inputmode="numeric" id="tgBGot" autocomplete="off" value="${numberFormat.format(b.est)}"></label></div>
           <div id="tgBPrev" class="div-sum"></div><p class="alt-note" id="tgBMsg" role="status"></p>
           <div class="div-act"><button type="button" class="button button-secondary" data-tgx>Đóng</button><button type="submit" class="button button-primary" id="tgBGo">Ghi rút tiền về</button></div>`}
           <h3 style="margin:14px 0 6px;font-size:1rem">Các giao dịch của sổ</h3><div class="table-wrap"><table class="alt-table tc-table"><thead><tr><th>Ngày</th><th>Loại</th><th class="number">Số tiền</th></tr></thead><tbody>${list.map(x => `<tr><td>${x.r.date ? dmy(x.r.date) : '—'}</td><td>${x.k}</td><td class="number">${mf(x.r.amount)}</td></tr>`).join('')}</tbody></table></div></form>`;
@@ -6275,18 +6278,19 @@
         $('tgBPrev').innerHTML = got > 0 ? `<span>Tiền gốc về tiền mặt: <b>${mf(b.bal)}</b> <span class="tc-pct nw">không phải thu nhập</span></span><span>Tổng lãi ghi vào dự án: <b class="${bad ? 'tc-neg' : ''}">${mf(Math.max(0, lai))}</b> <span class="tc-pct nw">= tiền nhận về − gốc</span></span>` : '';
         $('tgBMsg').textContent = bad ? 'Tiền nhận về nhỏ hơn tiền gốc – kiểm tra lại số ngân hàng trả.' : got && got !== b.est ? 'Rút trước kỳ, ngân hàng thường chỉ trả lãi không kỳ hạn cho kỳ đang dở – ghi đúng số thực nhận.' : '';
         $('tgBMsg').classList.toggle('tc-neg', bad);
-        $('tgBGo').disabled = !$('tgBDate').value || !(got > 0) || bad;
+        if ($('tgBGo')) $('tgBGo').disabled = !$('tgBDate').value || !(got > 0) || bad;
       }
       async function tgBookSubmit() {
-        const c = tgCtx, b = c && c.book; if (!b || c.busy) return; tgBookPreview(); if ($('tgBGo').disabled) return;
-        const date = $('tgBDate').value, got = tgNum('tgBGot'), lai = got - b.bal, tag = b.id === '~' ? '' : ` [${b.id}]`;
-        const thu = [{ date, text: `Rút tiền gửi ${b.bank} về – tiền gốc${tag}`, amount: b.bal }];
-        if (lai > 0) thu.push({ date, text: `Lãi tiền gửi tiết kiệm ${b.bank} (tổng lãi khi rút về, gửi từ ${dmy(b.start)})${tag}`, amount: lai });
+        const c = tgCtx, b = c && c.book; if (!b || c.busy || !$('tgBGo')) return; tgBookPreview(); if ($('tgBGo').disabled) return;
+        const date = $('tgBDate').value, got = tgNum('tgBGot'), lai = got - b.bal;
+        if (b.id === '~' || b.conflict) return;
         const what = `rút sổ ${b.bank} về: gốc ${moneyFull(b.bal)}${lai > 0 ? ' + lãi ' + moneyFull(lai) : ''}`;
         if (!window.confirm(`Ghi ${what} ngày ${dmy(date)} vào Sổ thu chi?`)) return;
         c.busy = true; $('tgBGo').disabled = true;
-        const r = await finCall({ action: 'finAddMany', kind: 'chi', rows: [], thu }, $('tgBMsg'), 'Đang ghi…');
+        // z27 (tái kiểm toán z26 P0-01/02): thao tác TẤT TOÁN riêng – máy chủ đọc lại sổ dưới khoá, đã tất toán thì không ghi thêm
+        const r = await finCall({ action: 'tgSettle', kind: 'thu', id: b.id, date, bank: b.bank, principal: b.bal, interest: Math.max(0, lai), start: b.start }, $('tgBMsg'), 'Đang ghi…');
         c.busy = false; if (!r) { tgBookPreview(); return; }
+        if (r.already) { popClose(); showToast('Sổ này đã được tất toán trước đó – không ghi thêm.', true); loadFin(true); return; }
         popClose(); showToast('Đã ghi ' + what + '.'); loadFin(true);
       }
       // z22 (Liam 17/12): nhập gửi tiết kiệm ngay từ popup ＋ của tab Thu chi – vẫn ghi vào Sheet THU CHI (khoản chi mục "Gửi tiết kiệm" + mã [TG-…])
