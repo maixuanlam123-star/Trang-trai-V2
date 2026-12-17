@@ -893,7 +893,7 @@
     .div-pop input { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; width: 100%; box-sizing: border-box; }
     @media (max-width: 560px) { .div-pop .div-f { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .div-pop .div-f label:last-child { grid-column: 1 / -1; } }
     .div-pop .div-sum { margin: 10px 0 4px; display: grid; gap: 3px; font-size: .9rem; } .div-pop .div-sum b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .div-pop .tc-note b { white-space: nowrap; } .tg-tab tbody tr { cursor: pointer; } .tg-st { display: inline-block; margin-top: 2px; font-size: .78rem; font-weight: 700; color: #b7791f; } .tg-st.due { color: #c2410c; } .tg-st.done { color: var(--muted); }
+    .div-pop .tc-note b { white-space: nowrap; } .tg-guess { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: #fff4e5; color: #7c2d12; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .tg-guess b { flex: 1 1 100%; } .tg-guess .rpt-btn { font-variant-numeric: tabular-nums; } .tg-tab tbody tr { cursor: pointer; } .tg-st { display: inline-block; margin-top: 2px; font-size: .78rem; font-weight: 700; color: #b7791f; } .tg-st.due { color: #c2410c; } .tg-st.done { color: var(--muted); }
     .div-pop select { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; width: 100%; box-sizing: border-box; background: #fff; }
     .fin-tgs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; } .fin-tgs .fin-tg { margin: 0; } .tg-ocr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; } .tg-ocr .alt-note { flex: 1 1 200px; margin: 0; }
     .tc-pct.nw { white-space: nowrap; }
@@ -1565,7 +1565,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z23<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z24<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -6172,7 +6172,14 @@
         const b = TG_BANKS.find(x => x[1].test(t)); if (b) out.bank = b[0];
         const nums = (t.match(/(?<![\d.,])\d{1,3}(?:[ .,]\d{3}){2,}(?![\d]|[.,]\d)/g) || []).map(x => Number(x.replace(/\D/g, ''))).filter(v => v >= 1e6 && v < 1e12);
         const byWords = tgOcrWords(t);
-        if (byWords >= 1e6 && (!nums.length || nums.some(v => String(v).endsWith(String(byWords)))))   /* dấu * trước số tiền hay bị đọc thành 7 */ out.amount = byWords; else if (nums.length) out.amount = Math.max(...nums); else if (byWords >= 1e6) out.amount = byWords;
+        // z24 (Liam 17/12: đọc ra 92.500.000 thay vì 2.500.000.000 – số tiền là ô quan trọng nhất): CHỈ tự điền khi có 2 nguồn khớp nhau –
+        // số bằng chữ khớp số in (dấu * trước số hay bị đọc thành 7/9 → so phần đuôi), hoặc số tiền giao dịch = số dư (cùng một số in 2 lần).
+        // Không khớp → không điền, chỉ báo số đọc được để người dùng tự nhập.
+        const tail = (v, w) => v === w || String(v).endsWith(String(w)), cnt = new Map(); nums.forEach(v => cnt.set(v, (cnt.get(v) || 0) + 1));
+        const twice = [...cnt.keys()].filter(v => nums.filter(x => tail(x, v)).length >= 2).sort((x, y) => y - x)[0];
+        if (byWords >= 1e6 && nums.some(v => tail(v, byWords))) out.amount = byWords;
+        else if (twice && (!(byWords >= 1e6) || byWords === twice)) out.amount = twice;
+        else if (byWords >= 1e6 || nums.length) out.amountGuess = [...new Set([byWords >= 1e6 ? byWords : 0, ...nums].filter(Boolean))];
         const now = Number(serverToday().slice(0, 4)), dates = [];
         t.replace(/(?<![\d.,])(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4}|\d{2})(?![\d.,])/g, (_, d, m, y) => { y = +y < 100 ? 2000 + +y : +y; if (y >= now - 2 && y <= now + 5 && +m >= 1 && +m <= 12 && +d >= 1 && +d <= 31) dates.push(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`); return _; });
         const ds = [...new Set(dates)].sort(); if (ds.length) { out.date = ds[0]; if (ds.length > 1 && ds[ds.length - 1] > ds[0]) out.due = ds[ds.length - 1]; }
@@ -6199,6 +6206,7 @@
           const o = tgOcrParse(text), got = [], miss = [], fmt = v => numberFormat.format(v);
           const set = (id, v, lab) => { if (v === undefined || v === '') { if (!$(id).value || (id === 'tgDate' && !got.includes(lab) && $(id).value === serverToday() && !$(id).dataset.ocr)) miss.push(lab); return; } $(id).value = v; $(id).dataset.ocr = '1'; got.push(lab); };   // ô đã điền từ ảnh trước thì giữ, không báo thiếu
           set('tgBank', o.bank, 'ngân hàng'); set('tgDate', o.date, 'ngày gửi'); set('tgAmt', o.amount ? fmt(o.amount) : undefined, 'số tiền');
+          const guess = !o.amount && o.amountGuess ? o.amountGuess.slice(0, 3) : [];
           set('tgRate', o.rate ? String(o.rate).replace('.', ',') : undefined, 'lãi suất');
           if (o.term && [...$('tgTerm').options].some(x => +x.value === o.term)) set('tgTerm', String(o.term), 'kỳ hạn'); else if (!+$('tgTerm').value) miss.push('kỳ hạn');
           if (o.cap) $('tgCap').value = '1'; if (o.no) { $('tgNo').value = o.no; got.push('số thẻ'); }
@@ -6206,6 +6214,7 @@
           tgNewPreview();
           const tip = miss.some(x => x !== 'lãi suất') && files.length < 2 ? ' Mẹo: chọn cả 2 trang (trang thẻ có ngày đến hạn, số thẻ và trang giao dịch có số tiền) – có thể bấm đọc thêm ảnh, ô đã điền vẫn giữ.' : '';
           msg.textContent = (got.length ? `Đã điền: ${got.join(', ')}.${miss.length ? ' Chưa đọc được: ' + miss.join(', ') + ' – nhập tay.' : ''} Hãy kiểm tra lại trước khi ghi.` : 'Không đọc được thông tin từ ảnh – hãy chụp rõ, thẳng, đủ sáng hoặc nhập tay.') + tip;
+          if (guess.length) { const g = document.createElement('div'); g.className = 'tg-guess'; g.innerHTML = `<b>Số tiền đọc chưa chắc nên chưa điền.</b> Bấm số đúng với sổ hoặc tự gõ: ${guess.map(v => `<button type="button" class="rpt-btn" data-tgv="${v}">${fmt(v)}</button>`).join('')}`; msg.appendChild(g); }
         } catch (e) { msg.textContent = 'Chưa đọc được ảnh: ' + (e && e.message || e); }
         finally { if ($('tgOcrBtn')) $('tgOcrBtn').disabled = false; if ($('tgOcrFile')) $('tgOcrFile').value = ''; }
       }
@@ -6215,7 +6224,7 @@
         const date = $('tgDate').value || serverToday(), term = +$('tgTerm').value, dueEl = $('tgDue');
         if (dueEl && !dueEl.dataset.man) dueEl.value = term ? tgWk(addMonthsIso(date, term)) : '';
         const due = term && dueEl ? dueEl.value : '', days = due ? tgDays(date, due) : 30, badDue = !!(term && (!due || days < 1));
-        $('tgPrev').innerHTML = amt > 0 ? `<span>Tiền mặt sau khi gửi: <b class="${over ? 'tc-neg' : ''}">${mf(c.cash - amt)}</b></span>${rate && !badDue ? `<span>Lãi tạm tính ${due ? `kỳ đầu (${days} ngày)` : '1 tháng (30 ngày)'}: <b>~ ${mf(Math.round(amt * rate / 100 * days / 365))}</b> <span class="tc-pct">chỉ ghi vào dự án khi rút về</span></span>` : ''}${due && !badDue ? `<span>Đến hạn: <b>${dmy(due)}</b> (${WD7[new Date(due + 'T00:00:00Z').getUTCDay()]})${$('tgCap').value === '1' ? ' – chưa rút thì tự gửi tiếp kỳ mới' : ''}</span>` : ''}` : '';
+        $('tgPrev').innerHTML = amt > 0 ? `<span>Bằng chữ: <i>${vnWords(amt)}</i> <span class="tc-pct nw">đối chiếu với sổ</span></span><span>Tiền mặt sau khi gửi: <b class="${over ? 'tc-neg' : ''}">${mf(c.cash - amt)}</b></span>${rate && !badDue ? `<span>Lãi tạm tính ${due ? `kỳ đầu (${days} ngày)` : '1 tháng (30 ngày)'}: <b>~ ${mf(Math.round(amt * rate / 100 * days / 365))}</b> <span class="tc-pct">chỉ ghi vào dự án khi rút về</span></span>` : ''}${due && !badDue ? `<span>Đến hạn: <b>${dmy(due)}</b> (${WD7[new Date(due + 'T00:00:00Z').getUTCDay()]})${$('tgCap').value === '1' ? ' – chưa rút thì tự gửi tiếp kỳ mới' : ''}</span>` : ''}` : '';
         $('tgMsg').textContent = over ? 'Không đủ tiền mặt: số gửi lớn hơn tồn quỹ hiện có.' : ''; $('tgMsg').classList.toggle('tc-neg', over);
         if (badDue && !over) { $('tgMsg').textContent = 'Ngày đến hạn phải sau ngày gửi.'; $('tgMsg').classList.add('tc-neg'); }
         $('tgGo').disabled = !(amt > 0 && !over && !badDue && $('tgDate').value && $('tgBank').value.trim() && rate > 0 && rate < 30);
@@ -6267,7 +6276,7 @@
       $('finTgOut').addEventListener('click', () => { if (!fin.loaded) { showToast('Đang tải số liệu thu chi, thử lại sau giây lát.', true); return; } try { renderTg(tcModel()); } catch (_) { /* dùng số đã có */ } const o = tgCtx ? tgCtx.books.filter(b => !b.closed) : []; if (o.length === 1) popOpen('tgBook', o[0].id); else popOpen('tgList'); });
       $('popBody').addEventListener('input', e => { if (e.target.id === 'tgDue') e.target.dataset.man = '1'; if (e.target.closest('#tgNewForm')) tgNewPreview(); if (e.target.closest('#tgBookForm')) tgBookPreview(); });
       $('popBody').addEventListener('change', e => { if (e.target.closest('#tgNewForm')) tgNewPreview(); if (e.target.closest('#tgBookForm')) tgBookPreview(); });
-      $('popBody').addEventListener('click', e => { if (e.target.closest('[data-tgx]')) popClose(); if (e.target.closest('#tgOcrBtn')) $('tgOcrFile').click(); const r = e.target.closest('#tcTgList [data-tgb]'); if (r) popOpen('tgBook', r.dataset.tgb); });
+      $('popBody').addEventListener('click', e => { if (e.target.closest('[data-tgx]')) popClose(); if (e.target.closest('#tgOcrBtn')) $('tgOcrFile').click(); const r = e.target.closest('#tcTgList [data-tgb]'); if (r) popOpen('tgBook', r.dataset.tgb); const gv = e.target.closest('[data-tgv]'); if (gv && $('tgAmt')) { $('tgAmt').value = numberFormat.format(+gv.dataset.tgv); const g = gv.closest('.tg-guess'); if (g) g.remove(); tgNewPreview(); } });
       $('popBody').addEventListener('change', e => { if (e.target.id === 'tgOcrFile') tgOcrRun([...e.target.files]); });
       $('popBody').addEventListener('submit', e => { if (e.target.id === 'tgNewForm') { e.preventDefault(); tgNewSubmit(); } if (e.target.id === 'tgBookForm') { e.preventDefault(); tgBookSubmit(); } });
       function renderQt(M, R, C) {
