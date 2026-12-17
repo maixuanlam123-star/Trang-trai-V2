@@ -1247,6 +1247,7 @@
     .rpt-mu { color: #8a7a6c; font-weight: 400; }
     .rpt-t2 { width: 100%; min-width: 0; border-collapse: collapse; font-size: 12px; }
     .rpt-t2 th, .rpt-t2 td { border: 1px solid #e3d5c4; padding: 4px 6px; vertical-align: top; }
+    #rptView .rpt-t2 th { font-size: 1em; line-height: 1.3; }   /* z26: tiêu đề cột cùng cỡ chữ với bảng (trước bị cỡ chữ của app làm to lệch) */
     .rpt-t2 thead th { background: #fbf1e4; text-align: left; font-weight: 600; }
     .rpt-t2 tfoot td, .rpt-t2 tr.rpt-tot td { background: #fbf1e4; font-weight: 700; }
     .rpt-t2 .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -1267,6 +1268,7 @@
     .rpt-catm { display: none; } .rpt-catm2 { display: block; font-size: 10px; color: #8a7a6c; white-space: nowrap; } #rptView .rpt-bar .button { min-height: 0; height: 38px; padding: 0 16px; font-size: .9rem; border-radius: 12px; box-shadow: none; }
     .rpt-sec td { background: #fdf6ee; font-weight: 700; color: #7c2d12; } .rpt-tc td:first-child { white-space: normal; }
     .rpt-kv { margin-top: 8px; } .rpt-lg { display: flex; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: #5b4a3c; margin: 2px 0 4px; } .rpt-lg i { display: inline-block; width: 16px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 5px; } .rpt-lg i.dash { background: repeating-linear-gradient(90deg, #c9930a 0 4px, transparent 4px 8px); } .rpt-svg { display: block; width: 100%; height: auto; break-inside: avoid; }
+    .rpt-sub2 { display: block; font-size: .78em; color: #7a6858; font-weight: 600; white-space: nowrap; margin-top: 1px; }
     @media (max-width: 640px) { .rpt-bar .rpt-t { display: none; } .rpt-bar { justify-content: flex-end; } .rpt-bar .button { padding: 8px 12px; } .rpt-page { padding: 14px 8px; margin: 8px 6px; font-size: 12px; } .rpt-t2 { font-size: 10.5px; } .rpt-t2 th, .rpt-t2 td { padding: 3px 4px; } .rpt-catm { display: block; color: #8a7a6c; font-size: 10px; margin-top: 2px; } .rpt-tc-wide .rpt-u { display: none; } .rpt-tc-wide td, .rpt-tc-wide th { padding: 3px 2px; font-size: 10px; } #rptView .rpt-bar .button { height: 34px; padding: 0 12px; font-size: .84rem; } .rpt-det .cat, .rpt-mon tr > :nth-child(2) { display: none; } .rpt-day tr > :nth-child(1), .rpt-day tr > :nth-child(6), .rpt-day tr > :nth-child(7), .rpt-mon2 tr > :nth-child(2), .rpt-per tr > :nth-child(3), .rpt-egg tr > :nth-child(6) { display: none; } .rpt-egg td, .rpt-egg th { padding: 3px 3px; } .rpt-kv td { font-size: 10.5px; } .rpt-day td, .rpt-day th, .rpt-mon2 td, .rpt-mon2 th, .rpt-per td, .rpt-per th { padding: 3px 2px; font-size: 10px; } .rpt-mon td, .rpt-mon th { padding: 3px 2px; font-size: 10px; letter-spacing: -.2px; } .rpt-hd { font-size: 11px; } .rpt-page h1 { font-size: 17px; } }
     @media print {
       body.printing-rpt { background: #fff !important; }
@@ -1577,7 +1579,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z25<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z26<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -3586,7 +3588,7 @@
       // ---------- XUẤT BÁO CÁO TÀI CHÍNH: lấy đúng các bảng đang hiện ở trang Tài chính (cùng kỳ) → trang A4 + Excel ----------
       function tcRptBuild() {
         const v = $('tcView'), txt = e => (e ? e.textContent : '').replace(/\s+/g, ' ').trim();
-        const cellTxt = c => { const k = c.cloneNode(true), pct = k.querySelector('.tc-pct'); let p = ''; if (pct) { p = txt(pct); pct.remove(); } const t = txt(k); return p ? `${t} (${p})` : t; };
+        const cellTxt = c => { const k = c.cloneNode(true), pct = k.querySelector('.tc-pct'), mo = [...k.querySelectorAll('.tc-mo')]; let p = ''; if (pct) { p = txt(pct); pct.remove(); } const sub = mo.map(x => { const v = txt(x); x.remove(); return v; }).filter(Boolean).join(' · '); const t = txt(k); return (p ? `${t} (${p})` : t) + (sub ? '\n' + sub : ''); };   // z26: dòng phụ (số tháng…) tách bằng \n → in thành dòng nhỏ bên dưới, không dính vào số tiền
         const secs = [];
         const kp = [...v.querySelectorAll('#tcKpis .kpi')].map(k => ({ cells: [txt(k.querySelector('.k-label')), txt(k.querySelector('.k-value')), txt(k.querySelector('.k-sub'))], kind: '' }));
         if (kp.length) secs.push({ title: 'Tổng quan', head: [], tables: [kp] , w: [1, 1, 2] });
@@ -3607,8 +3609,8 @@
         return { kind: 'tcfin', label: txt($('tcPLabel')) || 'Toàn bộ sổ', today: serverToday(), secs, notes };
       }
       function tcRptHtml(D) {
-        const e = escapeHtml, isNum = t => /^[−-]?[\d.]+( đ| quả| con| ngày| tháng|%)?( \([\d,.]+%\))?$/.test(t) || /^[−-]?\d[\d.,]*%$/.test(t);
-        const cell = c => /^[−-]?[\d.]+ đ$/.test(c) ? e(c.slice(0, -2)) + '<span class="rpt-u"> đ</span>' : e(c);   // bảng rộng trên điện thoại: bỏ chữ "đ" cho vừa
+        const e = escapeHtml, isNum = t0 => { const t = String(t0).split('\n')[0]; return isNum0(t); }, isNum0 = t => /^[−-]?[\d.]+( đ| quả| con| ngày| tháng|%)?( \([\d,.]+%\))?$/.test(t) || /^[−-]?\d[\d.,]*%$/.test(t);
+        const cell = c0 => { const [c, sub] = String(c0).split('\n'); return (/^[−-]?[\d.]+ đ$/.test(c) ? e(c.slice(0, -2)) + '<span class="rpt-u"> đ</span>' : e(c)) + (sub ? `<small class="rpt-sub2">${e(sub)}</small>` : ''); };   // bảng rộng trên điện thoại: bỏ chữ "đ" cho vừa
         const tbl = (t, s) => `<table class="rpt-t2 rpt-tc${Math.max(t.head.length, ...t.rows.map(r => r.cells.length)) >= 5 ? ' rpt-tc-wide' : ''}">${t.head.length ? `<thead><tr>${t.head.map((h, i) => `<th${i ? ' class="n"' : ''}>${e(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${t.rows.map(r => r.kind === 'sec' && r.cells.length === 1 ? `<tr class="rpt-sec"><td colspan="${Math.max(r.span, t.head.length || 2, ...t.rows.map(x => x.cells.length))}">${e(r.cells[0])}</td></tr>` : `<tr${r.kind === 'sum' ? ' class="rpt-tot"' : ''}>${r.cells.map((c, i) => `<td class="${i && isNum(c) ? 'n' : ''}${s && s.w && i === 2 ? ' rpt-mu' : ''}">${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         return `<div class="rpt-page">
           <div class="rpt-hd"><div><b>${RPT_FARM}</b><br><span class="rpt-mu">Quản lý trại gà</span></div><div class="rpt-mu" style="text-align:right">Ngày lập: ${dmy(D.today)}</div></div>
@@ -3627,7 +3629,7 @@
           rows.push([B(s.title)]);
           s.tables.forEach(t0 => { const t = t0.rows ? t0 : { head: [], rows: t0 };
             if (t.head.length) rows.push(t.head.map((h, i) => i ? HR(h) : H(h)));
-            t.rows.forEach(r => rows.push(r.kind === 'sec' ? [B(r.cells[0])] : r.cells.map((c, i) => { const x = i ? val(c) : c; return r.kind === 'sum' ? (typeof x === 'number' ? BN(x) : B(x)) : x; })));
+            t.rows.forEach(r => rows.push(r.kind === 'sec' ? [B(r.cells[0])] : r.cells.map((c0, i) => { const c = i ? String(c0).split('\n')[0] : String(c0).replace(/\n/g, ' – '), x = i ? val(c) : c; return r.kind === 'sum' ? (typeof x === 'number' ? BN(x) : B(x)) : x; })));
             rows.push([]); });
         });
         D.notes.forEach(n => rows.push([n]));
@@ -3761,14 +3763,14 @@
         const inR = r => r.date && !r.future ? r.date >= a && r.date <= b : !!all;
         const sl = M.sales.filter(r => r.date >= a && r.date <= b);
         const rev = sumBy(sl, r => r.total), revW = sumBy(sl, r => r.wMoney), revR = sumBy(sl, r => r.rMoney);
-        const eggs = sumBy(sl, r => r.qty + r.red);
+        const eggs = sumBy(sl, r => r.qty + r.red), qW = sumBy(sl, r => r.qty), qR = sumBy(sl, r => r.red), qWp = sumBy(sl, r => r.price ? r.qty : 0), qRp = sumBy(sl, r => r.redPrice ? r.red : 0);
         const inRp = r => r._pd ? r._pd >= a && r._pd <= b : inR(r);   // ngày tính vào lợi nhuận: khoản mua trước ngày đẻ tính ở ngày bắt đầu xuất trứng
         const th0 = lua ? M.thu.filter(r => luaOfRow(r) === lua) : M.thu.filter(inR), hoancp = sumBy(th0.filter(r => r.kind === 'hoancp'), r => r.amount);
         const op = M.opex.filter(lua ? (r => luaOfChi(r) === lua) : inRp), opexGross = sumBy(op, r => r.amount), opex = opexGross - hoancp, opexCash = sumBy(M.opex.filter(inR), r => r.amount);
         const cats = new Map(); op.forEach(r => { const k = r.cat || '(chưa phân loại)'; cats.set(k, (cats.get(k) || 0) + r.amount); });
         const dep = b >= a ? M.depIn(a, b) : 0;
         const th = M.thu.filter(inR), thP = lua ? th0 : th, inv = M.chi.filter(r => TC_LIFE_R(r) > 0 && inR(r)), refund = sumBy(M.refunds.filter(inR), r => r.amount), div = sumBy((M.divs || []).filter(inR), r => r.amount);
-        return { rev, revW, revR, eggs, opex, cats, dep, feed: sumBy(op.filter(r => isFeed(r.cat)), r => r.amount),
+        return { rev, revW, revR, eggs, qW, qR, qWp, qRp, opex, cats, dep, feed: sumBy(op.filter(r => isFeed(r.cat)), r => r.amount),
           von: sumBy(th.filter(r => r.kind === 'von'), r => r.amount), egg: sumBy(th.filter(r => r.kind === 'egg'), r => r.amount), khac: sumBy(th.filter(r => r.kind === 'khac'), r => r.amount), khacSub: (() => { const m = { tk: 0, lai: 0, phan: 0, khac: 0 }; thP.filter(r => r.kind === 'khac').forEach(r => { m[khacSubOf(r)] += r.amount; }); return m; })(),
           passIn: sumBy(M.passPairs.filter(o => o.t && inR(o.t)), o => o.t.amount), passOut: sumBy(M.passPairs.filter(o => inR(o.c)), o => o.c.amount),
           vay: sumBy(th.filter(r => r.kind === 'vay'), r => r.amount), gopdt: sumBy(th.filter(r => r.kind === 'gopdt'), r => r.amount), loanPay: sumBy(M.loanPays.filter(inR), r => r.amount),
@@ -3862,7 +3864,8 @@
         const per = (v, n) => n ? numberFormat.format(Math.round(v / n)) + ' đ' : '—';
         const card = (label, val, sub, tx) => `<div${tx ? ` data-tx="${tx}"` : ''}><span>${label}</span><b>${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
         $('tcIdx').innerHTML =
-          card('Giá bán bình quân / quả', per(C.rev, C.eggs), 'Doanh thu ÷ số quả đã xuất', 'i:price') +
+          card('Giá bán trứng trắng', per(C.revW, C.qWp), 'Bình quân: doanh thu trắng ÷ số quả trắng', 'i:priceW') +
+          card('Giá bán trứng đỏ', per(C.revR, C.qRp), 'Bình quân: doanh thu đỏ ÷ số quả đỏ', 'i:priceR') +
           card('Giá thành / quả', per(C.opex + C.dep, C.eggs), 'Chi phí vận hành + khấu hao', 'i:cost') +
           card('Chi phí thức ăn / quả', per(C.feed, C.eggs), 'Các mục thức ăn, cám', 'i:feed') +
           card('Lãi ròng / quả', per(C.net, C.eggs), '', 'i:netEgg') +
@@ -3959,7 +3962,7 @@
           case 'as': { const moTx = d => (Math.round(Math.max(0, d) / (365.25 / 12) * 10) / 10).toLocaleString('vi-VN') + ' tháng', gs = arg ? X.groups.filter(g => g.g === arg) : X.groups, xs = M.assets.filter(x => (!arg || x.group === arg) && x.d0 <= dayN(R.to));
             return { t: arg ? 'Tài sản: ' + arg : 'Tài sản đầu tư', why: 'Nguyên giá = tổng tiền đã chi. Đã khấu hao = phần đã hao mòn từ ngày bắt đầu khấu hao đến ' + dmy(R.to) + '. Còn lại = nguyên giá − đã khấu hao.',
               calc: [ln('Nguyên giá', sumBy(gs, g => g.cost), '+'), ln('Đã khấu hao', sumBy(gs, g => g.acc), '−'), ln('Giá trị còn lại', sumBy(gs, g => g.left), '=', 1), ...(gs.length === 1 && gs[0].mDone !== undefined ? [ln(`Đã khấu hao ${moTx(gs[0].mDone * 365.25 / 12)} · còn ${moTx(gs[0].mLeft * 365.25 / 12)}${gs[0].multi ? ' (bình quân theo số tiền các khoản)' : ''}`, null, '', 0, ' ')] : []), ...(sumBy(xs, x => x.salv) ? [ln('trong đó giá trị thu hồi ước tính (không khấu hao)', sumBy(xs, x => x.salv), '')] : []), ...gs.map(g => M.salvG.get(g.g)).filter(o => o && o.f).map(o => ln(`= ${numberFormat.format(o.f.p)} đ/kg × ${String(o.f.w).replace('.', ',')} kg/con × ${numberFormat.format(o.f.n)} con${o.f.auto ? ' (gà còn lại, tự lấy từ Trang trại)' : ''}`, null, '', 0, ' '))], lt: 'Từng khoản', cols: ['Ngày chi', 'Nội dung · nguyên giá', 'Bắt đầu khấu hao · thời gian', 'Còn lại'],
-              rows: xs.sort((a, b) => b.amount - a.amount).map(x => { const used = Math.min(x.lifeDays, Math.max(0, dayN(R.to) + 1 - x.d0)), left = x.amount - x.base * used / x.lifeDays; return { c: [x.date ? dmy(x.date) : '—', `${x.text || '—'}${x.contrib ? ' (bên khác góp chung – giảm nguyên giá)' : ''} · ${mf(x.amount)}${x.salv ? ` (thu hồi ${mf(x.salv)})` : ''}`, `${dmy(new Date(x.d0 * 864e5).toISOString().slice(0, 10))} · đã ${moTx(used)} · còn ${moTx(x.lifeDays - used)} / ${lifeTxt(x.life)}`, mf(left)], v: left }; }) }; }
+              rows: xs.sort((a, b) => b.amount - a.amount).map(x => { const used = Math.min(x.lifeDays, Math.max(0, dayN(R.to) + 1 - x.d0)), left = x.amount - x.base * used / x.lifeDays; return { c: [x.date ? dmy(x.date) : '—', `${x.text || '—'}${x.contrib ? ' (thu khác – giảm chi phí đầu tư)' : ''} · ${mf(x.amount)}${x.salv ? ` (thu hồi ${mf(x.salv)})` : ''}`, `${dmy(new Date(x.d0 * 864e5).toISOString().slice(0, 10))} · đã ${moTx(used)} · còn ${moTx(x.lifeDays - used)} / ${lifeTxt(x.life)}`, mf(left)], v: left }; }) }; }
           case 'ar': return { t: 'Phải thu khách hàng', why: 'Tiền trứng đã xuất (theo Sổ xuất hàng) nhưng chưa thấy khoản thu tương ứng trong Sổ thu, tính luỹ kế đến ' + dmy(R.to) + '.' + (X.arRaw < 0 ? ' <b>Tiền đã thu đang lớn hơn doanh thu theo sổ xuất hàng</b> nên phải thu = 0; có thể Sổ xuất hàng còn thiếu ngày hoặc thiếu giá.' : ''),
             calc: [ln('Doanh thu luỹ kế', X.cum.rev, '+'), ln('Đã thu tiền bán trứng luỹ kế', X.cum.egg, '−'), ln('Phải thu', X.ar, '=', 1)], lt: 'Các đợt chưa ghi thu đủ', cols: ['Đợt', 'Thành tiền', 'Đã ghi thu', 'Còn phải thu'], rows: X.pers.map(p => ({ c: [p.name, mf(p.money), mf(p.sum), mf(p.left)], v: p.left })) };
           case 'per': { const p = (fin.periods || []).find(q => periodName(q) === arg); if (!p) return null; const c = periodRecorded(p);
@@ -3975,6 +3978,8 @@
           case 'i': {
             const per1 = (v, n) => n ? nf(v / n) + ' đ' : '—', q = nf(C.eggs) + ' quả';
             const I = {
+              priceW: ['Giá bán bình quân trứng trắng', 'Doanh thu trứng trắng chia cho số quả trắng đã xuất (chỉ các ngày đã có giá).', [ln('Doanh thu trứng trắng', C.revW, ''), ln('Số quả trắng', null, '÷', 0, nf(C.qWp) + ' quả'), ln('Giá bình quân / quả', null, '=', 1, per1(C.revW, C.qWp))]],
+              priceR: ['Giá bán bình quân trứng đỏ', 'Doanh thu trứng đỏ chia cho số quả đỏ đã xuất (chỉ các ngày đã có giá).', [ln('Doanh thu trứng đỏ', C.revR, ''), ln('Số quả đỏ', null, '÷', 0, nf(C.qRp) + ' quả'), ln('Giá bình quân / quả', null, '=', 1, per1(C.revR, C.qRp))]],
               price: ['Giá bán bình quân / quả', 'Doanh thu chia cho tổng số quả đã xuất (trắng + đỏ).', [ln('Doanh thu', C.rev, ''), ln('Số quả đã xuất', null, '÷', 0, q), ln('Giá bình quân / quả', null, '=', 1, per1(C.rev, C.eggs))]],
               cost: ['Giá thành / quả', 'Toàn bộ chi phí làm ra trứng (vận hành + khấu hao) chia cho số quả đã xuất.', [ln('Chi phí vận hành', C.opex, '+'), ln('Khấu hao', C.dep, '+'), ln('Số quả', null, '÷', 0, q), ln('Giá thành / quả', null, '=', 1, per1(C.opex + C.dep, C.eggs))]],
               feed: ['Chi phí thức ăn / quả', 'Tổng các mục chi có chữ "thức ăn" hoặc "cám" chia cho số quả.', [ln('Chi thức ăn', C.feed, ''), ln('Số quả', null, '÷', 0, q), ln('Thức ăn / quả', null, '=', 1, per1(C.feed, C.eggs))]],
