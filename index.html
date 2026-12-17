@@ -893,11 +893,9 @@
     .div-pop input { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; width: 100%; box-sizing: border-box; }
     @media (max-width: 560px) { .div-pop .div-f { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .div-pop .div-f label:last-child { grid-column: 1 / -1; } }
     .div-pop .div-sum { margin: 10px 0 4px; display: grid; gap: 3px; font-size: .9rem; } .div-pop .div-sum b { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    #tcTgCard .div-sub { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; padding: 8px 2px; border-top: 1px solid var(--line); } #tcTgCard .div-sub h3 { flex: 1 1 auto; margin: 0; font-size: 1rem; }
-    #tcTgCard [data-gtb][hidden] { display: none !important; } #tcTgCard .care-chevron { flex: none; font-size: 1.4rem; line-height: 1; color: var(--green-800); }
-    .tg-tab tbody tr { cursor: pointer; } .tg-st { display: inline-block; margin-top: 2px; font-size: .78rem; font-weight: 700; color: #b7791f; } .tg-st.due { color: #c2410c; } .tg-st.done { color: var(--muted); }
+    .div-pop .tc-note b { white-space: nowrap; } .tg-tab tbody tr { cursor: pointer; } .tg-st { display: inline-block; margin-top: 2px; font-size: .78rem; font-weight: 700; color: #b7791f; } .tg-st.due { color: #c2410c; } .tg-st.done { color: var(--muted); }
     .div-pop select { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; width: 100%; box-sizing: border-box; background: #fff; }
-    .fin-tg { margin: 0 0 12px; } .tg-ocr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; } .tg-ocr .alt-note { flex: 1 1 200px; margin: 0; }
+    .fin-tgs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; } .fin-tgs .fin-tg { margin: 0; } .tg-ocr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; } .tg-ocr .alt-note { flex: 1 1 200px; margin: 0; }
     .tc-pct.nw { white-space: nowrap; }
     .tg-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; margin: 0 0 10px; font-size: .9rem; } .tg-info b { font-variant-numeric: tabular-nums; white-space: nowrap; } @media (max-width: 560px) { .div-pop .div-f .tg-wide { grid-column: 1 / -1; } .tg-info { grid-template-columns: minmax(0, 1fr); } }
     .tg-mode { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; } .tg-mode button { flex: 1 1 0; min-width: 120px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--z1); font: inherit; font-weight: 700; } .tg-mode button.on { background: var(--green-800, #1f6f43); color: #fff; border-color: transparent; }
@@ -1018,7 +1016,7 @@
     .tc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
     @media (max-width: 900px) { .tc-grid { grid-template-columns: minmax(0, 1fr); } }
     .tc-view .card { margin: 0; min-width: 0; }
-    .tc-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tc-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     .tc-table td, .tc-table th { padding: 8px 10px; }
     .tc-table td.number, .tc-table th.number { white-space: nowrap; font-variant-numeric: tabular-nums; }
     .tc-table tr.tc-sec td { background: #f6ecdc; font-weight: 800; color: #6b3a1f; font-size: .8rem; text-transform: uppercase; letter-spacing: .02em; }
@@ -1215,7 +1213,7 @@
     #tcView tr[data-tx]:hover td { background: #fbefdc; }
     #tcView .kpi[data-tx], #tcView .tc-idx div[data-tx] { transition: transform .15s, box-shadow .15s; }
     #tcView .kpi[data-tx]:hover, #tcView .tc-idx div[data-tx]:hover { box-shadow: 0 8px 22px rgba(62, 30, 16, .13); transform: translateY(-1px); }
-    #tcView tr[data-tx] td:last-child::after, #tcView .tc-idx div[data-tx] > span::after, #tcView .kpi[data-tx] .k-label::after { content: ' ›'; color: var(--green-700); font-weight: 800; }
+    #tcView tr[data-tx] td:last-child::after, #tcView .tc-idx div[data-tx] > span::after, #tcView .kpi[data-tx] .k-label::after, #tcView .kpi[data-tgk] .k-label::after { content: ' ›'; color: var(--green-700); font-weight: 800; } #tcView .kpi[data-tgk] { cursor: pointer; }
     .tc-hint { font-size: .8rem; color: var(--muted); margin: -4px 2px 0; }
     .tx-why { background: #fff8ec; border: 1px solid #f0dcbc; border-radius: 12px; padding: 10px 12px; font-size: .88rem; line-height: 1.55; color: #4a3626; margin: 10px 0 8px; }
     .tx-calc { display: grid; gap: 2px; margin-bottom: 10px; }
@@ -1294,7 +1292,7 @@
       body.printing-tc .kpi { padding: 10px !important; }
       body.printing-tc #tcChart .alt-svg { max-width: 520px; }
       @page { size: A4; margin: 12mm; }
-      body.printing-tc .report-kpis { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; overflow: visible !important; }
+      body.printing-tc .report-kpis { display: grid !important; grid-template-columns: repeat(5, 1fr) !important; overflow: visible !important; }
     }
     /* chú thích biểu đồ tròn (v2): tên co lại (…), số tiền và % luôn nằm gọn trong thẻ, thẳng cột */
     .pie-two > .card { min-width: 0; overflow: hidden; }
@@ -1567,7 +1565,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z22<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z23<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1706,7 +1704,7 @@
         <button type="button" class="care-toggle" id="finFormToggle" aria-expanded="false" aria-controls="finFormBody"><h2 class="section-title care-heading" id="finFormTitle" style="margin:0">Thêm khoản thu / chi</h2><span class="care-age" id="finFormHint">Bấm để mở</span><span class="care-chevron" aria-hidden="true">›</span></button>
         <div id="finFormBody" hidden>
         <p class="section-description" id="finFormDesc">Chọn loại, nhập ngày, số tiền và nội dung rồi bấm Lưu vào sổ. Khoản mới được ghi vào dòng trống tiếp theo trong Sheet.</p>
-        <button type="button" class="rpt-btn fin-tg" id="finTgBtn" title="Đưa tiền mặt đi gửi tiết kiệm ngân hàng (không phải chi phí)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/></svg><span>Gửi tiết kiệm ngân hàng</span></button>
+        <div class="fin-tgs"><button type="button" class="rpt-btn fin-tg" id="finTgBtn" title="Đưa tiền mặt đi gửi tiết kiệm ngân hàng (không phải chi phí)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/></svg><span>Gửi tiết kiệm ngân hàng</span></button><button type="button" class="rpt-btn fin-tg" id="finTgOut" title="Rút tiền gửi tiết kiệm về tiền mặt (tất toán sổ)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg><span>Rút tiền gửi về</span></button></div>
         <div class="fields fin-fields" id="finFormCard">
           <label>Loại
             <select id="fKind"><option value="chi">Chi</option><option value="thu">Thu</option></select>
@@ -1774,11 +1772,6 @@
         <div class="table-wrap" data-dtb="hold"><table class="alt-table tc-table stk stk-w" id="tcDivHold"></table></div>
         <button type="button" class="lab-tg div-sub" data-dt="note" aria-expanded="true"><h3>Cách tính</h3><span class="care-chevron" aria-hidden="true">›</span></button>
         <p class="tc-note alt-note" id="tcDivNote" data-dtb="note"></p></div></article>
-      <article class="card rep-card" id="tcTgCard" hidden><div class="card-head div-head"><button type="button" class="lab-tg div-tg" data-gt="card" aria-expanded="true"><h2>Tiền gửi ngân hàng</h2><span class="care-chevron" aria-hidden="true">›</span></button><button type="button" class="rpt-btn tc-noprint" id="tcTgAdd" hidden title="Ghi khoản đưa tiền mặt đi gửi ngân hàng"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Gửi tiền</span></button></div>
-        <div class="div-kpis" id="tcTgKpis"></div><div data-gtb="card">
-        <div class="table-wrap"><table class="alt-table tc-table stk stk-w tg-tab" id="tcTgList"></table></div>
-        <button type="button" class="lab-tg div-sub" data-gt="note" aria-expanded="true"><h3>Cách ghi</h3><span class="care-chevron" aria-hidden="true">›</span></button>
-        <p class="tc-note alt-note" data-gtb="note">Gửi tiền là chuyển tiền mặt sang ngân hàng, <b>không phải chi phí</b>: lợi nhuận không đổi, tồn quỹ tiền mặt giảm, số đang gửi tăng. Trong lúc gửi, lãi nhập gốc chỉ hiện là <b>lãi tạm tính</b> (theo số ngày thực tế / 365, các kỳ đã tròn tháng), <b>chưa ghi vào dự án</b>. Khi rút về: app ghi hai khoản thu – tiền gốc (không phải thu nhập) và <b>tổng lãi = tiền ngân hàng trả về − tiền gốc</b> (thu khác · lãi tiền gửi, tính vào lợi nhuận của lứa vào ngày rút). Mỗi sổ có mã [TG-…] trong nội dung các dòng ở Sổ thu chi. Tạm chia lợi nhuận chỉ dùng tiền mặt, không tính tiền đang gửi.</p></div></article>
       <article class="card rep-card tc-chk-card tc-noprint" id="tcChkCard"><button type="button" class="care-toggle" id="tcChkToggle" aria-expanded="true" aria-controls="tcChk"><h2 class="section-title care-heading" style="margin:0">Kiểm tra số liệu</h2><span class="care-age" id="tcChkNote"></span></button><div class="tc-chk" id="tcChk"></div></article>
       <div class="tc-grid">
         <article class="card rep-card"><div class="card-head"><h2>1. Kết quả kinh doanh</h2><span id="tcPlNote"></span></div><div class="table-wrap"><table class="alt-table tc-table" id="tcPl"></table></div></article>
@@ -3787,10 +3780,12 @@
         const cin = X0 => X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn + (X0.tgIn || 0), cout = X0 => X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut + (X0.tgOut || 0);
         const open = before ? cin(before) - cout(before) : 0, inSum = cin(C), outSum = cout(C), cashEnd = open + inSum - outSum;
         const arRaw = cum.rev - cum.egg, ar = Math.max(0, arRaw);
+        const tgOpen = tgBooks(M).filter(b => b.bal > 0), tgBal = sumBy(tgOpen, b => b.bal), tgAccr = sumBy(tgOpen, b => b.accr);
         $('tcKpis').innerHTML =
           tbox('#1f9d55', '#e8f5ec', 'Doanh thu bán trứng', mf(C.rev), `${numberFormat.format(C.eggs)} quả đã xuất`, 'rev') +
           tbox(C.net >= 0 ? '#1f9d55' : '#e5533d', C.net >= 0 ? '#e8f5ec' : '#fdecea', 'Lợi nhuận ròng', mf(C.net), `Sau khấu hao ${mf(C.dep)}`, 'net') +
-          tbox('#2f6fb0', '#eaf2fb', 'Tồn quỹ cuối kỳ', mf(cashEnd), (() => { const g = tgBooks(M).filter(b => b.bal > 0), v = sumBy(g, b => b.bal); return v > 0 ? `Tiền mặt · đang gửi NH ${mf(v)}` : 'Tiền vào − tiền ra luỹ kế'; })(), 'cashEnd') +
+          tbox('#2f6fb0', '#eaf2fb', 'Tồn quỹ cuối kỳ', mf(cashEnd), tgBal > 0 ? 'Tiền mặt, chưa gồm tiền gửi' : 'Tiền vào − tiền ra luỹ kế', 'cashEnd') +
+          tbox('#0f766e', '#e6f6f4', 'Tiền gửi ngân hàng', mf(tgBal), `Lãi tạm tính ${mf(tgAccr)}`).replace('<div class="card kpi"', '<div class="card kpi" data-tgk role="button" tabindex="0"') +
           tbox('#b7791f', '#fdf5e6', 'Phải thu khách hàng', mf(ar), 'Trứng đã xuất chưa thu tiền', 'ar');
         renderQt(M, R, C); renderDiv(M, R); renderTg(M);
         // 1. P&L
@@ -4151,7 +4146,7 @@
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('txModal').hidden) txClose(); });
       $('txQ').addEventListener('input', txRender);
       $('txAct').addEventListener('click', () => { const E = txState && txState.e; if (!E || !E.action) return; E.action.fn(); txClose(); renderTc(); showToast('Đã ghi nhận. Các khoản này không bị cảnh báo nữa.'); });
-      $('tcView').addEventListener('click', e => { const t = e.target.closest('[data-tx]'); if (t && !e.target.closest('button, a, select, input')) txOpen(t.dataset.tx); });
+      $('tcView').addEventListener('click', e => { const t = e.target.closest('[data-tx]'); if (e.target.closest('[data-tgk]')) { popOpen('tgList'); return; } if (t && !e.target.closest('button, a, select, input')) txOpen(t.dataset.tx); });
 
       // ---------- thẻ Cài đặt khấu hao ----------
       let tcCfgDraft = null;
@@ -5382,6 +5377,7 @@
         if (kind === 'cat') { const sel = $('finCat'); $('popBody').innerHTML = `<div class="cat-chips">${[...sel.options].map(o => `<button type="button" data-cv="${escapeHtml(o.value)}" class="${o.value === sel.value ? 'on' : ''}">${escapeHtml(o.value ? o.textContent : 'Tất cả')}</button>`).join('')}</div>`; $('popTitle').textContent = 'Lọc theo mục chi'; }
         else if (kind === 'div') { $('popBody').innerHTML = divPopHtml(); $('popTitle').textContent = 'Lập đợt tạm chia lợi nhuận'; divPreview(); }
         else if (kind === 'tgNew') { $('popBody').innerHTML = tgNewHtml(); $('popTitle').textContent = 'Gửi tiền vào ngân hàng'; tgNewPreview(); }
+        else if (kind === 'tgList') { $('popBody').innerHTML = tgListHtml(); $('popTitle').textContent = 'Tiền gửi ngân hàng'; }
         else if (kind === 'tgBook') { $('popBody').innerHTML = tgBookHtml(arg); $('popTitle').textContent = 'Sổ tiền gửi'; tgBookPreview(); }
         else if (kind === 'labk') { $('popBody').innerHTML = labDash.html[arg] || ''; $('popTitle').textContent = labDash.title[arg] || ''; }
         else if (kind === 'day') { $('popBody').innerHTML = salesDayHtml(arg); $('popTitle').textContent = 'Ngày ' + dmy(arg) + ' (' + WD7[new Date(arg + 'T00:00:00Z').getUTCDay()] + ')'; }
@@ -5737,9 +5733,9 @@
         });
         return tesseractPromise;
       }
-      async function prepareImage(file) {
+      async function prepareImage(file, width) {
         const bitmap = await createImageBitmap(file);
-        const scale = Math.min(3, Math.max(1, 1400 / bitmap.width));
+        const scale = width ? Math.min(3, width / bitmap.width) : Math.min(3, Math.max(1, 1400 / bitmap.width));   // z23: ảnh sổ tiết kiệm chụp 2.000–4.000px → đưa về ~2.000px (đọc ổn định nhất khi thử ảnh thật)
         const canvas = document.createElement('canvas'); canvas.width = Math.round(bitmap.width * scale); canvas.height = Math.round(bitmap.height * scale);
         const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
         const img = ctx.getImageData(0, 0, canvas.width, canvas.height), d = img.data;
@@ -6098,7 +6094,8 @@
       function tgParse(t) {
         t = String(t || '').normalize('NFC');
         const rate = /(\d+(?:[.,]\d+)?)\s*%/.exec(t), term = /k[ỳy]\s*h[ạa]n\s*(\d+)\s*th[áa]ng/i.exec(t), bank = /g[ửu]i\s*ti[ếe]t\s*ki[ệe]m\s+([^·\[]+?)(?:\s+s[ốo]\s*th[ẻe]\s*(\w+))?\s*(?:·|\[|$)/i.exec(t);
-        return { rate: rate ? Number(rate[1].replace(',', '.')) : 0, term: term ? +term[1] : 0, cap: /nh[ậa]p\s*g[ốo]c/i.test(t), bank: bank ? bank[1].trim() : '', no: bank && bank[2] ? bank[2] : '' };
+        const due = /đ[ếe]n\s*h[ạa]n\s*(\d{2})\/(\d{2})\/(\d{4})/i.exec(t);
+        return { due: due ? `${due[3]}-${due[2]}-${due[1]}` : '', rate: rate ? Number(rate[1].replace(',', '.')) : 0, term: term ? +term[1] : 0, cap: /nh[ậa]p\s*g[ốo]c/i.test(t), bank: bank ? bank[1].trim() : '', no: bank && bank[2] ? bank[2] : '' };
       }
       function tgBooks(M) {
         const map = new Map(), get = id => { let b = map.get(id); if (!b) map.set(id, b = { id, deps: [], lais: [], outs: [] }); return b; }, tagOf = r => { const m = TG_TAG.exec(String(r.text || '')); return m ? m[1] : '~'; };
@@ -6112,30 +6109,40 @@
           const closed = b.outs.length > 0 && outSum >= principal, bal = closed ? 0 : principal - outSum;
           // Liam 17/12: lãi CHỈ ghi vào dự án khi rút tiền về (tổng lãi = tiền nhận về − gốc). Trong lúc gửi chỉ hiện LÃI TẠM TÍNH:
           // kỳ trả lãi 1 tháng, lãi nhập gốc (lãi kép) – ngân hàng tính theo số ngày thực tế / 365; chỉ tính các kỳ ĐÃ tròn tháng.
-          let est = bal, d = start, n = 0;
-          while (bal > 0 && p.rate && addMonthsIso(start, n + 1) <= today && n < 600) { const nd = addMonthsIso(start, n + 1), base = p.cap ? est : bal; est += Math.round(base * p.rate / 100 * dd(d, nd) / 365); d = nd; n++; }
-          const next = addMonthsIso(start, n + 1), nextLai = bal && p.rate ? Math.round((p.cap ? est : bal) * p.rate / 100 * dd(d, next) / 365) : 0;
-          const roll = p.cap && p.term > 0, mat = p.term ? addMonthsIso(start, roll ? p.term * (Math.floor(n / p.term) + 1) : p.term) : '';
+          // z23 (Liam 17/12): kỳ đầu kết thúc đúng NGÀY ĐẾN HẠN ghi trên sổ (vd gửi 17/12/2026 → đến hạn 18/01/2027 vì 17/01 là Chủ nhật);
+          // kỳ sau = ngày đến hạn kỳ trước + kỳ hạn (rơi vào thứ Bảy/Chủ nhật → sang thứ Hai). Lãi mỗi kỳ = gốc × lãi suất × số ngày thực / 365.
+          const nb = (d0, k) => k === 0 && p.due && p.due > start ? p.due : p.term ? tgWk(addMonthsIso(d0, p.term)) : addMonthsIso(start, k + 1);
+          let est = bal, d = start, n = 0, nd = nb(start, 0);
+          while (bal > 0 && p.rate && nd <= today && n < 600) { const base = p.cap ? est : bal; est += Math.round(base * p.rate / 100 * dd(d, nd) / 365); d = nd; n++; nd = nb(d, n); }
+          const next = nd, nextLai = bal && p.rate ? Math.round((p.cap ? est : bal) * p.rate / 100 * dd(d, next) / 365) : 0;
+          const roll = p.cap && p.term > 0, mat = p.term ? (roll ? next : nb(start, 0)) : '';
           const st = closed ? ['done', 'Đã rút về'] : !roll && mat && today >= mat ? ['due', 'Đã đáo hạn'] : !roll && mat && dd(today, mat) <= 7 ? ['', 'Sắp đáo hạn'] : ['', ''];
           return { ...p, roll, id: b.id, bank: p.bank || (b.id === '~' ? 'Chưa gắn mã sổ' : 'Ngân hàng'), start, bal, principal, lai, accr: est - bal, est, n, next, nextLai, mat, closed, st, rows: b };
         }).sort((x, y) => (x.closed - y.closed) || x.start.localeCompare(y.start));
       }
+      const tgWk = iso => { const w = new Date(iso + 'T00:00:00Z').getUTCDay(), add = w === 6 ? 2 : w === 0 ? 1 : 0; return add ? new Date(Date.parse(iso + 'T00:00:00Z') + add * 864e5).toISOString().slice(0, 10) : iso; };   // ngày đến hạn rơi vào T7/CN → ngày làm việc tiếp theo (quy định trên thẻ tiết kiệm)
+      const tgDays = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
       let tgCtx = null;
       const tgRate = v => String(v).replace('.', ',') + '%/năm', tgTerm = b => b.term ? b.term + ' tháng' : 'không kỳ hạn';
-      function renderTg(M) {
-        const card = $('tcTgCard'), books = tgBooks(M), cash = tcCashOf(tcCalc(M, '0000-01-01', M.today, true)), mf = moneyFull;
+      function renderTg(M) {   // z23: bỏ thẻ riêng ở Tài chính (Liam 17/12) – chỉ còn ô "Tiền gửi ngân hàng" trên hàng ô tóm tắt; bấm ô → popup danh sách sổ
+        const books = tgBooks(M), cash = tcCashOf(tcCalc(M, '0000-01-01', M.today, true));
         tgCtx = { M, books, cash };
-        card.hidden = !books.length && !isAdmin(); $('tcTgAdd').hidden = !isAdmin();
-        const open = books.filter(b => !b.closed), box = (cls, lab, v) => `<div class="${cls}"><span>${lab}</span><b>${v}</b></div>`;
-        $('tcTgKpis').innerHTML = box('paid', 'Tiền gốc đang gửi', mf(sumBy(open, b => b.bal))) + box('left', 'Lãi tạm tính (chưa ghi)', mf(sumBy(open, b => b.accr))) + box('', 'Lãi đã ghi khi rút về', mf(sumBy(books, b => b.lai))) + box('cash', 'Tiền mặt hiện có', mf(cash));
-        $('tcTgList').innerHTML = books.length ? `<thead><tr><th>Sổ tiền gửi</th><th class="number">Tiền gốc</th><th class="number">Lãi tạm tính</th><th class="number">Số dư tạm tính</th></tr></thead><tbody>${books.map(b => `<tr data-tgb="${escapeHtml(b.id)}"><td><b>${escapeHtml(b.bank)}</b><span class="tc-pct">${b.start ? dmy(b.start) : '—'}${b.rate ? ' · ' + tgRate(b.rate) : ''} · ${tgTerm(b)}${b.cap ? ' · lãi nhập gốc' : ''}${b.roll ? ', tự gửi tiếp' : ''}</span>${b.st[1] ? `<br><span class="tg-st ${b.st[0]}">${b.st[1]}${b.mat && !b.closed && !b.roll ? ' · đáo hạn ' + dmy(b.mat) : ''}${b.closed && b.lai ? ' · lãi ' + mf(b.lai) : ''}</span>` : ''}</td><td class="number" data-l="Tiền gốc">${mf(b.closed ? b.principal : b.bal)}</td><td class="number" data-l="Lãi tạm tính">${b.closed ? '—' : `${mf(b.accr)}<br><span class="tc-pct">${b.n} kỳ · kỳ tới ${dmy(b.next)}</span>`}</td><td class="number" data-l="Số dư tạm tính">${b.closed ? '—' : mf(b.est)}</td></tr>`).join('')}</tbody>` : `<tbody><tr><td class="alt-note">Chưa có sổ tiền gửi nào. Bấm "Gửi tiền" khi đưa tiền mặt đi gửi ngân hàng.</td></tr></tbody>`;
+      }
+      function tgListHtml() {
+        const c = tgCtx, books = c ? c.books : [], mf = moneyFull, open = books.filter(b => !b.closed);
+        const box = (cls, lab, v) => `<div class="${cls}"><span>${lab}</span><b>${v}</b></div>`;
+        return `<div class="div-pop"><div class="div-kpis">${box('paid', 'Tiền đang gửi', mf(sumBy(open, b => b.bal)))}${box('left', 'Lãi tạm tính (chưa ghi)', mf(sumBy(open, b => b.accr)))}</div>
+          <div class="table-wrap"><table class="alt-table tc-table stk stk-w tg-tab" id="tcTgList">${books.length ? `<thead><tr><th>Sổ tiền gửi</th><th class="number">Tiền gốc</th><th class="number">Lãi tạm tính</th><th class="number">Số dư tạm tính</th></tr></thead><tbody>${books.map(b => `<tr data-tgb="${escapeHtml(b.id)}"><td><b>${escapeHtml(b.bank)}</b>${b.no ? ` <span class="tc-pct nw">số thẻ ${escapeHtml(b.no)}</span>` : ''}<br><span class="tc-pct">${b.start ? dmy(b.start) : '—'}${b.rate ? ' · ' + tgRate(b.rate) : ''} · ${tgTerm(b)}${b.cap ? ' · lãi nhập gốc' : ''}${b.roll ? ', tự gửi tiếp' : ''}</span>${b.st[1] ? `<br><span class="tg-st ${b.st[0]}">${b.st[1]}${b.mat && !b.closed && !b.roll ? ' · đáo hạn ' + dmy(b.mat) : ''}${b.closed && b.lai ? ' · lãi ' + mf(b.lai) : ''}</span>` : ''}</td><td class="number" data-l="Tiền gốc">${mf(b.closed ? b.principal : b.bal)}</td><td class="number" data-l="Lãi tạm tính">${b.closed ? '—' : `${mf(b.accr)}<br><span class="tc-pct nw">${b.n} kỳ · đến hạn ${dmy(b.next)}</span>`}</td><td class="number" data-l="Số dư tạm tính">${b.closed ? '—' : mf(b.est)}</td></tr>`).join('')}</tbody>` : `<tbody><tr><td class="alt-note">Chưa có sổ tiền gửi nào. Gửi tiền: tab Thu chi → ＋ → "Gửi tiết kiệm ngân hàng".</td></tr></tbody>`}</table></div>
+          ${open.length && isAdmin() ? '<p class="alt-note">Bấm vào một sổ để xem chi tiết hoặc ghi rút tiền về.</p>' : ''}
+          <p class="tc-note alt-note">Gửi tiền là chuyển tiền mặt sang ngân hàng, <b>không phải chi phí</b>: lợi nhuận không đổi, tồn quỹ tiền mặt giảm. Lãi chỉ là <b>tạm tính</b> (gốc × lãi suất × số ngày thực / 365, các kỳ đã đến hạn), <b>chưa ghi vào dự án</b>. Khi rút về: tiền gốc về tiền mặt (không phải thu nhập), <b>tổng lãi = tiền ngân hàng trả − tiền gốc</b> ghi vào "Lãi tiền gửi tiết kiệm".</p>
+          <div class="div-act"><button type="button" class="button button-secondary" data-tgx>Đóng</button></div></div>`;
       }
       function tgNum(id) { return Math.round(Number(String(($(id) || {}).value || '').replace(/\D/g, '')) || 0); }
       function tgNewHtml() {
         const c = tgCtx || { cash: 0 };
         return `<form class="div-pop" id="tgNewForm" novalidate><div class="tg-ocr"><button type="button" class="rpt-btn" id="tgOcrBtn" title="Chụp / chọn ảnh sổ tiết kiệm để app tự điền"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Đọc từ ảnh sổ</span></button><input type="file" id="tgOcrFile" accept="image/*" multiple hidden><span class="alt-note" id="tgOcrMsg"></span></div><p class="alt-note" style="margin-top:0">Tiền mặt hiện có <b>${moneyFull(c.cash)}</b></p>
           <div class="div-f"><label>Ngày gửi<input type="date" id="tgDate" value="${escapeHtml(serverToday())}" required></label><label>Ngân hàng<input type="text" id="tgBank" maxlength="40" placeholder="Vietcombank" required></label><label class="tg-wide">Số tiền gửi (đ)<input type="text" inputmode="numeric" id="tgAmt" autocomplete="off" placeholder="2.500.000.000"></label>
-          <label>Lãi suất (%/năm)<input type="text" inputmode="decimal" id="tgRate" autocomplete="off" placeholder="4,75"></label><label>Kỳ hạn<select id="tgTerm"><option value="0">Không kỳ hạn</option>${[1, 2, 3, 6, 9, 12, 13, 18, 24, 36].map(n => `<option value="${n}">${n} tháng</option>`).join('')}</select></label><label>Tiền lãi<select id="tgCap"><option value="1">Nhập gốc, tự gửi tiếp</option><option value="0">Rút về tiền mặt</option></select></label><label>Số thẻ / số sổ<input type="text" id="tgNo" maxlength="20" autocomplete="off" placeholder="không bắt buộc"></label></div>
+          <label>Lãi suất (%/năm)<input type="text" inputmode="decimal" id="tgRate" autocomplete="off" placeholder="4,75"></label><label>Kỳ hạn<select id="tgTerm"><option value="0">Không kỳ hạn</option>${[1, 2, 3, 6, 9, 12, 13, 18, 24, 36].map(n => `<option value="${n}">${n} tháng</option>`).join('')}</select></label><label>Ngày đến hạn<input type="date" id="tgDue"></label><label>Tiền lãi<select id="tgCap"><option value="1">Nhập gốc</option><option value="0">Trả về tiền mặt</option></select></label><label>Số thẻ / số sổ<input type="text" id="tgNo" maxlength="20" autocomplete="off" placeholder="không bắt buộc"></label></div>
           <div id="tgPrev" class="div-sum"></div><p class="alt-note" id="tgMsg" role="status"></p>
           <div class="div-act"><button type="button" class="button button-secondary" data-tgx>Huỷ</button><button type="submit" class="button button-primary" id="tgGo" disabled>Ghi khoản gửi</button></div></form>`;
       }
@@ -6144,7 +6151,7 @@
       const TG_BANKS = [['Vietcombank', /vietcom|\bvcb\b|ngo[aạ]i\s*th[uư][oơ]ng/i], ['Agribank', /agri|n[oô]ng\s*nghi[eệ]p/i], ['BIDV', /bidv|đ[aầ]u\s*t[uư]\s*v[aà]\s*ph[aá]t/i], ['VietinBank', /vietin|c[oô]ng\s*th[uư][oơ]ng/i], ['Techcombank', /techcom/i], ['MB', /\bmb\s*bank|qu[aâ]n\s*đ[oộ]i/i], ['ACB', /\bacb\b|[aá]\s*ch[aâ]u/i], ['Sacombank', /sacom/i], ['VPBank', /vpbank/i], ['LienVietPostBank', /lienviet|lpbank/i]];
       function tgOcrWords(t) {   // "Hai ty nam tram trieu dong chan" → 2.500.000.000 (số tiền bằng chữ in trên sổ, không dấu)
         const D = { khong: 0, mot: 1, mots: 1, hai: 2, ba: 3, bon: 4, tu: 4, nam: 5, lam: 5, sau: 6, bay: 7, tam: 8, chin: 9, muoi: 10, muoj: 10 };
-        const w = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().match(/[a-z]+/g) || [];
+        const w = (String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().match(/[a-z]+/g) || []).map(x => /^tri[eu]?/.test(x) && x.length <= 6 ? 'trieu' : x);   // OCR hay cắt "trieu" thành "tri"/"triu"
         const i0 = w.findIndex((x, i) => x in D && /^(ty|trieu|nghin|ngan|tram|muoi|dong)$/.test(w[i + 1] || '')); if (i0 < 0) return 0;
         let total = 0, grp = 0, cur = 0, seen = false;
         for (let i = i0; i < w.length && i < i0 + 30; i++) {
@@ -6163,9 +6170,9 @@
       function tgOcrParse(text) {
         const t = String(text || '').normalize('NFC').replace(/[lI|T](?=\d\s*[-/.]\s*\d{1,2}\s*[-/.]\s*\d)/g, '1'), out = {};   // OCR hay đọc nhầm 1 thành l / I / T trước ngày
         const b = TG_BANKS.find(x => x[1].test(t)); if (b) out.bank = b[0];
-        const nums = (t.match(/\d{1,3}(?:[ .,]\d{3}){2,}/g) || []).map(x => Number(x.replace(/\D/g, ''))).filter(v => v >= 1e6 && v < 1e12);
+        const nums = (t.match(/(?<![\d.,])\d{1,3}(?:[ .,]\d{3}){2,}(?![\d]|[.,]\d)/g) || []).map(x => Number(x.replace(/\D/g, ''))).filter(v => v >= 1e6 && v < 1e12);
         const byWords = tgOcrWords(t);
-        if (byWords >= 1e6 && (!nums.length || nums.includes(byWords))) out.amount = byWords; else if (nums.length) out.amount = Math.max(...nums); else if (byWords >= 1e6) out.amount = byWords;
+        if (byWords >= 1e6 && (!nums.length || nums.some(v => String(v).endsWith(String(byWords)))))   /* dấu * trước số tiền hay bị đọc thành 7 */ out.amount = byWords; else if (nums.length) out.amount = Math.max(...nums); else if (byWords >= 1e6) out.amount = byWords;
         const now = Number(serverToday().slice(0, 4)), dates = [];
         t.replace(/(?<![\d.,])(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4}|\d{2})(?![\d.,])/g, (_, d, m, y) => { y = +y < 100 ? 2000 + +y : +y; if (y >= now - 2 && y <= now + 5 && +m >= 1 && +m <= 12 && +d >= 1 && +d <= 31) dates.push(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`); return _; });
         const ds = [...new Set(dates)].sort(); if (ds.length) { out.date = ds[0]; if (ds.length > 1 && ds[ds.length - 1] > ds[0]) out.due = ds[ds.length - 1]; }
@@ -6175,7 +6182,7 @@
         const rs = [...t.matchAll(/(?<![\d.,\-/])(\d{1,2}[.,]\d{1,4})(?![\d\-/]|[.,]\d)\s*(%)?/g)].map(m => ({ v: Number(m[1].replace(',', '.')), pct: !!m[2], ctx: /l[aã]i\s*su[aấ]t|int\.?\s*rate|%\s*\/?\s*n[aă]m|gui|gửi/i.test(t.slice(Math.max(0, m.index - 60), m.index)) })).filter(x => x.v >= 0.1 && x.v <= 15 && (x.pct || x.ctx));
         if (rs.length) out.rate = (rs.find(x => x.pct) || rs[0]).v;
         if (/nh[aậ]p\s*g[oọốộ]c/i.test(t)) out.cap = true;
-        const no = /s[ốo]\s*th[ẻe][^\d\n]{0,15}(\d{6,12})\b/i.exec(t) || /s[ốo]\s*s[ổo][^\d\n]{0,15}(\d{6,12})\b/i.exec(t); if (no) out.no = no[1];
+        const no = /s[ốo]\s*(?:th[ẻe]|s[ổo])[^\d\n]{0,15}((?:\d ?){6,12})(?![ >]*\d)/i.exec(t); if (no) out.no = no[1].replace(/\D/g, '');
         return out;
       }
       async function tgOcrRun(files) {
@@ -6184,35 +6191,41 @@
         try {
           const T = await loadTesseract(); let text = '';
           for (let i = 0; i < files.length && i < 3; i++) {
-            const canvas = await prepareImage(files[i]);
+            const canvas = await prepareImage(files[i], 2000);
             const r = await T.recognize(canvas, 'vie', { logger: m => { if (m.status === 'recognizing text' && $('tgOcrMsg')) $('tgOcrMsg').textContent = `Đang đọc ảnh ${i + 1}/${files.length}… ${Math.round((m.progress || 0) * 100)}%`; } });
             text += '\n' + String(r && r.data && r.data.text || '');
           }
           if (!$('tgNewForm')) return;
           const o = tgOcrParse(text), got = [], miss = [], fmt = v => numberFormat.format(v);
-          const set = (id, v, lab) => { if (v === undefined || v === '') { miss.push(lab); return; } $(id).value = v; got.push(lab); };
+          const set = (id, v, lab) => { if (v === undefined || v === '') { if (!$(id).value || (id === 'tgDate' && !got.includes(lab) && $(id).value === serverToday() && !$(id).dataset.ocr)) miss.push(lab); return; } $(id).value = v; $(id).dataset.ocr = '1'; got.push(lab); };   // ô đã điền từ ảnh trước thì giữ, không báo thiếu
           set('tgBank', o.bank, 'ngân hàng'); set('tgDate', o.date, 'ngày gửi'); set('tgAmt', o.amount ? fmt(o.amount) : undefined, 'số tiền');
           set('tgRate', o.rate ? String(o.rate).replace('.', ',') : undefined, 'lãi suất');
-          if (o.term && [...$('tgTerm').options].some(x => +x.value === o.term)) set('tgTerm', String(o.term), 'kỳ hạn'); else miss.push('kỳ hạn');
-          if (o.cap) $('tgCap').value = '1'; if (o.no) $('tgNo').value = o.no;
+          if (o.term && [...$('tgTerm').options].some(x => +x.value === o.term)) set('tgTerm', String(o.term), 'kỳ hạn'); else if (!+$('tgTerm').value) miss.push('kỳ hạn');
+          if (o.cap) $('tgCap').value = '1'; if (o.no) { $('tgNo').value = o.no; got.push('số thẻ'); }
+          if (o.due && o.due > ($('tgDate').value || '')) { $('tgDue').value = o.due; $('tgDue').dataset.man = '1'; got.push('ngày đến hạn'); }
           tgNewPreview();
-          msg.textContent = got.length ? `Đã điền: ${got.join(', ')}${o.due ? ' · ngày đến hạn ' + dmy(o.due) : ''}.${miss.length ? ' Chưa đọc được: ' + miss.join(', ') + ' – nhập tay.' : ''} Hãy kiểm tra lại trước khi ghi.` : 'Không đọc được thông tin từ ảnh – hãy chụp rõ, thẳng, đủ sáng hoặc nhập tay.';
+          const tip = miss.some(x => x !== 'lãi suất') && files.length < 2 ? ' Mẹo: chọn cả 2 trang (trang thẻ có ngày đến hạn, số thẻ và trang giao dịch có số tiền) – có thể bấm đọc thêm ảnh, ô đã điền vẫn giữ.' : '';
+          msg.textContent = (got.length ? `Đã điền: ${got.join(', ')}.${miss.length ? ' Chưa đọc được: ' + miss.join(', ') + ' – nhập tay.' : ''} Hãy kiểm tra lại trước khi ghi.` : 'Không đọc được thông tin từ ảnh – hãy chụp rõ, thẳng, đủ sáng hoặc nhập tay.') + tip;
         } catch (e) { msg.textContent = 'Chưa đọc được ảnh: ' + (e && e.message || e); }
         finally { if ($('tgOcrBtn')) $('tgOcrBtn').disabled = false; if ($('tgOcrFile')) $('tgOcrFile').value = ''; }
       }
       function tgNewPreview() {
         const c = tgCtx; if (!c || !$('tgPrev')) return;
         const amt = tgNum('tgAmt'), rate = Number(String($('tgRate').value).replace(',', '.')) || 0, mf = moneyFull, over = amt > c.cash;
-        $('tgPrev').innerHTML = amt > 0 ? `<span>Tiền mặt sau khi gửi: <b class="${over ? 'tc-neg' : ''}">${mf(c.cash - amt)}</b></span>${rate ? `<span>Lãi tạm tính mỗi tháng: <b>~ ${mf(Math.round(amt * rate / 100 / 12))}</b> <span class="tc-pct">chỉ ghi vào dự án khi rút về</span></span>` : ''}${+$('tgTerm').value ? `<span>${$('tgCap').value === '1' ? 'Hết kỳ đầu' : 'Đáo hạn'}: <b>${dmy(addMonthsIso($('tgDate').value || serverToday(), +$('tgTerm').value))}</b>${$('tgCap').value === '1' ? ' – chưa rút thì tự gửi tiếp kỳ mới' : ''}</span>` : ''}` : '';
+        const date = $('tgDate').value || serverToday(), term = +$('tgTerm').value, dueEl = $('tgDue');
+        if (dueEl && !dueEl.dataset.man) dueEl.value = term ? tgWk(addMonthsIso(date, term)) : '';
+        const due = term && dueEl ? dueEl.value : '', days = due ? tgDays(date, due) : 30, badDue = !!(term && (!due || days < 1));
+        $('tgPrev').innerHTML = amt > 0 ? `<span>Tiền mặt sau khi gửi: <b class="${over ? 'tc-neg' : ''}">${mf(c.cash - amt)}</b></span>${rate && !badDue ? `<span>Lãi tạm tính ${due ? `kỳ đầu (${days} ngày)` : '1 tháng (30 ngày)'}: <b>~ ${mf(Math.round(amt * rate / 100 * days / 365))}</b> <span class="tc-pct">chỉ ghi vào dự án khi rút về</span></span>` : ''}${due && !badDue ? `<span>Đến hạn: <b>${dmy(due)}</b> (${WD7[new Date(due + 'T00:00:00Z').getUTCDay()]})${$('tgCap').value === '1' ? ' – chưa rút thì tự gửi tiếp kỳ mới' : ''}</span>` : ''}` : '';
         $('tgMsg').textContent = over ? 'Không đủ tiền mặt: số gửi lớn hơn tồn quỹ hiện có.' : ''; $('tgMsg').classList.toggle('tc-neg', over);
-        $('tgGo').disabled = !(amt > 0 && !over && $('tgDate').value && $('tgBank').value.trim() && rate > 0 && rate < 30);
+        if (badDue && !over) { $('tgMsg').textContent = 'Ngày đến hạn phải sau ngày gửi.'; $('tgMsg').classList.add('tc-neg'); }
+        $('tgGo').disabled = !(amt > 0 && !over && !badDue && $('tgDate').value && $('tgBank').value.trim() && rate > 0 && rate < 30);
       }
       async function tgNewSubmit() {
         const c = tgCtx; if (!c || c.busy) return; tgNewPreview(); if ($('tgGo').disabled) return;
-        const date = $('tgDate').value, bank = $('tgBank').value.trim().replace(/[·\[\]]/g, ' ').replace(/\s+/g, ' '), amt = tgNum('tgAmt'), rate = Number(String($('tgRate').value).replace(',', '.')), term = +$('tgTerm').value, cap = $('tgCap').value === '1';
+        const date = $('tgDate').value, bank = $('tgBank').value.trim().replace(/[·\[\]]/g, ' ').replace(/\s+/g, ' '), amt = tgNum('tgAmt'), rate = Number(String($('tgRate').value).replace(',', '.')), term = +$('tgTerm').value, cap = $('tgCap').value === '1', due = term ? $('tgDue').value : '';
         const pre = 'TG-' + date.replace(/-/g, '').slice(2) + '-', n = c.books.filter(b => b.id.startsWith(pre)).length + 1, id = pre + n;
         const no = ($('tgNo').value || '').replace(/[^\w-]/g, '').slice(0, 20);
-        const text = `${TG_CAT} ${bank}${no ? ' số thẻ ' + no : ''} · ${tgRate(rate)} · ${term ? 'kỳ hạn ' + term + ' tháng' : 'không kỳ hạn'} · ${cap ? 'lãi nhập gốc' : 'lãi rút về'} [${id}]`;
+        const text = `${TG_CAT} ${bank}${no ? ' số thẻ ' + no : ''} · ${tgRate(rate)} · ${term ? 'kỳ hạn ' + term + ' tháng' : 'không kỳ hạn'}${due ? ' · đến hạn ' + dmy(due) : ''} · ${cap ? 'lãi nhập gốc' : 'lãi rút về'} [${id}]`;
         if (!window.confirm(`Ghi khoản gửi ${moneyFull(amt)} vào ${bank} ngày ${dmy(date)}? (chuyển tiền mặt sang tiền gửi – không phải chi phí)`)) return;
         c.busy = true; $('tgGo').disabled = true;
         const r = await finCall({ action: 'finAddMany', kind: 'chi', rows: [{ date, text, amount: amt, cat: TG_CAT, lua: 'CHUNG' }] }, $('tgMsg'), 'Đang ghi…');
@@ -6249,20 +6262,12 @@
         c.busy = false; if (!r) { tgBookPreview(); return; }
         popClose(); showToast('Đã ghi ' + what + '.'); loadFin(true);
       }
-      const TGTG_KEY = 'trai-v2-tgtg'; let tgTg = { card: true, note: false };
-      try { tgTg = { ...tgTg, ...JSON.parse(localStorage.getItem(TGTG_KEY) || '{}') }; } catch (_) { /* mặc định */ }
-      function tgTgApply() { document.querySelectorAll('#tcTgCard [data-gt]').forEach(b => { const k = b.dataset.gt, on = tgTg[k] !== false; b.setAttribute('aria-expanded', String(on)); document.querySelectorAll(`#tcTgCard [data-gtb="${k}"]`).forEach(x => { x.hidden = !on; }); }); }
-      $('tcTgCard').addEventListener('click', e => {
-        const b = e.target.closest('[data-gt]'); if (b) { const k = b.dataset.gt; tgTg[k] = tgTg[k] === false; try { localStorage.setItem(TGTG_KEY, JSON.stringify(tgTg)); } catch (_) { /* bỏ qua */ } tgTgApply(); return; }
-        const r = e.target.closest('[data-tgb]'); if (r) popOpen('tgBook', r.dataset.tgb);
-      });
-      tgTgApply();
-      $('tcTgAdd').addEventListener('click', () => popOpen('tgNew'));
       // z22 (Liam 17/12): nhập gửi tiết kiệm ngay từ popup ＋ của tab Thu chi – vẫn ghi vào Sheet THU CHI (khoản chi mục "Gửi tiết kiệm" + mã [TG-…])
       $('finTgBtn').addEventListener('click', () => { if (!fin.loaded) { showToast('Đang tải số liệu thu chi, thử lại sau giây lát.', true); return; } try { renderTg(tcModel()); } catch (_) { /* dùng số đã có */ } popOpen('tgNew'); });
-      $('popBody').addEventListener('input', e => { if (e.target.closest('#tgNewForm')) tgNewPreview(); if (e.target.closest('#tgBookForm')) tgBookPreview(); });
+      $('finTgOut').addEventListener('click', () => { if (!fin.loaded) { showToast('Đang tải số liệu thu chi, thử lại sau giây lát.', true); return; } try { renderTg(tcModel()); } catch (_) { /* dùng số đã có */ } const o = tgCtx ? tgCtx.books.filter(b => !b.closed) : []; if (o.length === 1) popOpen('tgBook', o[0].id); else popOpen('tgList'); });
+      $('popBody').addEventListener('input', e => { if (e.target.id === 'tgDue') e.target.dataset.man = '1'; if (e.target.closest('#tgNewForm')) tgNewPreview(); if (e.target.closest('#tgBookForm')) tgBookPreview(); });
       $('popBody').addEventListener('change', e => { if (e.target.closest('#tgNewForm')) tgNewPreview(); if (e.target.closest('#tgBookForm')) tgBookPreview(); });
-      $('popBody').addEventListener('click', e => { if (e.target.closest('[data-tgx]')) popClose(); if (e.target.closest('#tgOcrBtn')) $('tgOcrFile').click(); });
+      $('popBody').addEventListener('click', e => { if (e.target.closest('[data-tgx]')) popClose(); if (e.target.closest('#tgOcrBtn')) $('tgOcrFile').click(); const r = e.target.closest('#tcTgList [data-tgb]'); if (r) popOpen('tgBook', r.dataset.tgb); });
       $('popBody').addEventListener('change', e => { if (e.target.id === 'tgOcrFile') tgOcrRun([...e.target.files]); });
       $('popBody').addEventListener('submit', e => { if (e.target.id === 'tgNewForm') { e.preventDefault(); tgNewSubmit(); } if (e.target.id === 'tgBookForm') { e.preventDefault(); tgBookSubmit(); } });
       function renderQt(M, R, C) {
