@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '16/12/2026-i';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '17/12/2026-j';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -849,8 +849,17 @@ function finWrite_(ss, who, action, body) {
   // các dòng liền nhau; cùng mã thao tác (opId) nên gửi lại không ghi trùng. Đủ hoặc không ghi dòng nào.
   if (action === 'finAddMany') {
     if (kind !== 'chi') return reject_('chỉ ghi nhiều khoản chi.');
-    const list = Array.isArray(body.rows) ? body.rows : [];
-    if (!list.length || list.length > 50) return reject_('cần 1–50 khoản.');
+    const list = Array.isArray(body.rows) ? body.rows : [], tlist = Array.isArray(body.thu) ? body.thu : [];
+    // z22 (tiền gửi ngân hàng): kèm tối đa 10 khoản THU trong cùng yêu cầu (vd đáo hạn: lãi + rút gốc + gửi lại) – đủ hoặc không ghi khoản nào
+    if (list.length + tlist.length < 1 || list.length > 50 || tlist.length > 10) return reject_('cần 1–50 khoản.');
+    const tvals = [];
+    for (let i = 0; i < tlist.length; i++) {
+      const x = tlist[i] || {}, date = String(x.date || ''), text = cleanText_(x.text, 200), amount = Number(x.amount);
+      if (!isDate_(date)) return reject_('khoản thu ' + (i + 1) + ': ngày không hợp lệ.');
+      if (!text) return reject_('khoản thu ' + (i + 1) + ': chưa có nội dung.');
+      if (!isFinite(amount) || amount <= 0 || amount > 1e12) return reject_('khoản thu ' + (i + 1) + ': số tiền không hợp lệ.');
+      tvals.push([dateCell_(date, ss), lit_(text), Math.round(amount)]);
+    }
     const vals = [];
     for (let i = 0; i < list.length; i++) {
       const x = list[i] || {}, date = String(x.date || ''), text = cleanText_(x.text, 200), cat = cleanText_(x.cat, 60), amount = Number(x.amount), lua = cleanText_(x.lua, 20).toUpperCase();
@@ -860,13 +869,22 @@ function finWrite_(ss, who, action, body) {
       if (lua && lua !== 'CHUNG' && !catRead_().luas.some(function (l) { return l.code === lua && l.farm === FARM_; })) return reject_('lứa "' + lua + '" không có trong danh mục của trại ' + FARM_ + '.');
       vals.push([dateCell_(date, ss), lit_(text), Math.round(amount), lit_(cat), lua]);
     }
+    let trows = [];
+    if (tvals.length) {
+      let tr = cullFreeRow_(sheet, lastRowOf_(sheet, [6, 7, 8]) + 1);
+      for (let i = 0; i < tvals.length; i++) {   // từng dòng: bỏ qua dòng còn sót ghi chú mã bán gà loại
+        if (i) tr = cullFreeRow_(sheet, tr + 1);
+        const g = sheet.getRange(tr, 6, 1, 3); g.setValues([tvals[i]]); g.setNumberFormats([['dd/MM/yyyy', 'General', '#,##0']]); trows.push(tr);
+      }
+    }
+    if (!vals.length) return out_({ ok: true, row: 0, rows: [], thuRows: trows });
     const row = lastRowOf_(sheet, [1, 2, 3]) + 1, n = vals.length;
     if (row > FIRST_ROW) { try { sheet.getRange(row - 1, 1, 1, 4).copyTo(sheet.getRange(row, 1, n, 4), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false); } catch (e) { /* định dạng mặc định */ } }
     if (!String(sheet.getRange(2, 5).getValue() || '').trim()) sheet.getRange(2, 5).setValue('Lứa');
     const rng = sheet.getRange(row, 1, n, 5);
     rng.setValues(vals);
     rng.setNumberFormats(vals.map(function () { return ['dd/MM/yyyy', 'General', '#,##0', 'General', '@']; }));
-    return out_({ ok: true, row: row, rows: vals.map(function (_, i) { return row + i; }) });
+    return out_({ ok: true, row: row, rows: vals.map(function (_, i) { return row + i; }), thuRows: trows });
   }
 
   if (action === 'finAdd' || action === 'finEdit') {

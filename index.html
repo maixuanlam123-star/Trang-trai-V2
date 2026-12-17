@@ -893,6 +893,14 @@
     .div-pop input { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; width: 100%; box-sizing: border-box; }
     @media (max-width: 560px) { .div-pop .div-f { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .div-pop .div-f label:last-child { grid-column: 1 / -1; } }
     .div-pop .div-sum { margin: 10px 0 4px; display: grid; gap: 3px; font-size: .9rem; } .div-pop .div-sum b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #tcTgCard .div-sub { display: flex; align-items: center; gap: 8px; margin: 12px 0 6px; padding: 8px 2px; border-top: 1px solid var(--line); } #tcTgCard .div-sub h3 { flex: 1 1 auto; margin: 0; font-size: 1rem; }
+    #tcTgCard [data-gtb][hidden] { display: none !important; } #tcTgCard .care-chevron { flex: none; font-size: 1.4rem; line-height: 1; color: var(--green-800); }
+    .tg-tab tbody tr { cursor: pointer; } .tg-st { display: inline-block; margin-top: 2px; font-size: .78rem; font-weight: 700; color: #b7791f; } .tg-st.due { color: #c2410c; } .tg-st.done { color: var(--muted); }
+    .div-pop select { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; width: 100%; box-sizing: border-box; background: #fff; }
+    .fin-tg { margin: 0 0 12px; } .tg-ocr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; } .tg-ocr .alt-note { flex: 1 1 200px; margin: 0; }
+    .tc-pct.nw { white-space: nowrap; }
+    .tg-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; margin: 0 0 10px; font-size: .9rem; } .tg-info b { font-variant-numeric: tabular-nums; white-space: nowrap; } @media (max-width: 560px) { .div-pop .div-f .tg-wide { grid-column: 1 / -1; } .tg-info { grid-template-columns: minmax(0, 1fr); } }
+    .tg-mode { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; } .tg-mode button { flex: 1 1 0; min-width: 120px; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--z1); font: inherit; font-weight: 700; } .tg-mode button.on { background: var(--green-800, #1f6f43); color: #fff; border-color: transparent; }
     .div-pop .div-act { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
     .cull-ask { margin: 6px 0; padding-left: 18px; display: grid; gap: 6px; } .cull-ask .button { margin-left: 6px; padding: 4px 10px; min-height: 0; }
     .rpt-btn { display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; border: 1px solid var(--line); background: #fff; color: #b4471f; border-radius: 12px; font: inherit; font-size: .9rem; font-weight: 800; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 2px rgba(120, 60, 20, .06); transition: background .15s; }
@@ -1559,7 +1567,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z21<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z22<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1698,6 +1706,7 @@
         <button type="button" class="care-toggle" id="finFormToggle" aria-expanded="false" aria-controls="finFormBody"><h2 class="section-title care-heading" id="finFormTitle" style="margin:0">Thêm khoản thu / chi</h2><span class="care-age" id="finFormHint">Bấm để mở</span><span class="care-chevron" aria-hidden="true">›</span></button>
         <div id="finFormBody" hidden>
         <p class="section-description" id="finFormDesc">Chọn loại, nhập ngày, số tiền và nội dung rồi bấm Lưu vào sổ. Khoản mới được ghi vào dòng trống tiếp theo trong Sheet.</p>
+        <button type="button" class="rpt-btn fin-tg" id="finTgBtn" title="Đưa tiền mặt đi gửi tiết kiệm ngân hàng (không phải chi phí)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/></svg><span>Gửi tiết kiệm ngân hàng</span></button>
         <div class="fields fin-fields" id="finFormCard">
           <label>Loại
             <select id="fKind"><option value="chi">Chi</option><option value="thu">Thu</option></select>
@@ -1765,6 +1774,11 @@
         <div class="table-wrap" data-dtb="hold"><table class="alt-table tc-table stk stk-w" id="tcDivHold"></table></div>
         <button type="button" class="lab-tg div-sub" data-dt="note" aria-expanded="true"><h3>Cách tính</h3><span class="care-chevron" aria-hidden="true">›</span></button>
         <p class="tc-note alt-note" id="tcDivNote" data-dtb="note"></p></div></article>
+      <article class="card rep-card" id="tcTgCard" hidden><div class="card-head div-head"><button type="button" class="lab-tg div-tg" data-gt="card" aria-expanded="true"><h2>Tiền gửi ngân hàng</h2><span class="care-chevron" aria-hidden="true">›</span></button><button type="button" class="rpt-btn tc-noprint" id="tcTgAdd" hidden title="Ghi khoản đưa tiền mặt đi gửi ngân hàng"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Gửi tiền</span></button></div>
+        <div class="div-kpis" id="tcTgKpis"></div><div data-gtb="card">
+        <div class="table-wrap"><table class="alt-table tc-table stk stk-w tg-tab" id="tcTgList"></table></div>
+        <button type="button" class="lab-tg div-sub" data-gt="note" aria-expanded="true"><h3>Cách ghi</h3><span class="care-chevron" aria-hidden="true">›</span></button>
+        <p class="tc-note alt-note" data-gtb="note">Gửi tiền là chuyển tiền mặt sang ngân hàng, <b>không phải chi phí</b>: lợi nhuận không đổi, tồn quỹ tiền mặt giảm, số đang gửi tăng. Trong lúc gửi, lãi nhập gốc chỉ hiện là <b>lãi tạm tính</b> (theo số ngày thực tế / 365, các kỳ đã tròn tháng), <b>chưa ghi vào dự án</b>. Khi rút về: app ghi hai khoản thu – tiền gốc (không phải thu nhập) và <b>tổng lãi = tiền ngân hàng trả về − tiền gốc</b> (thu khác · lãi tiền gửi, tính vào lợi nhuận của lứa vào ngày rút). Mỗi sổ có mã [TG-…] trong nội dung các dòng ở Sổ thu chi. Tạm chia lợi nhuận chỉ dùng tiền mặt, không tính tiền đang gửi.</p></div></article>
       <article class="card rep-card tc-chk-card tc-noprint" id="tcChkCard"><button type="button" class="care-toggle" id="tcChkToggle" aria-expanded="true" aria-controls="tcChk"><h2 class="section-title care-heading" style="margin:0">Kiểm tra số liệu</h2><span class="care-age" id="tcChkNote"></span></button><div class="tc-chk" id="tcChk"></div></article>
       <div class="tc-grid">
         <article class="card rep-card"><div class="card-head"><h2>1. Kết quả kinh doanh</h2><span id="tcPlNote"></span></div><div class="table-wrap"><table class="alt-table tc-table" id="tcPl"></table></div></article>
@@ -2286,6 +2300,30 @@
         // 1) Gà chết trong ngày (% so với đàn đầu ngày)
         const dayPct = last.beginning > 0 ? last.deaths / last.beginning * 100 : 0;
         if (last.deaths > 0 && dayPct >= cfg.deathDay) items.push({ key: 'death-day', level: level(dayPct, cfg.deathDay), title: 'Gà chết trong ngày cao', text: `${last.deaths} con, bằng ${pct(dayPct)} đàn (ngưỡng ${pct(cfg.deathDay)}).` });
+        // 1b) z22 (Liam 17/12): gà chết TĂNG ĐỘT BIẾN so với chính đàn này – hôm nay ≥ 2 lần trung bình 7 ngày trước VÀ hơn ít nhất 5 con
+        //     (vd đang 3–7 con/ngày, hôm nay 14 con). Ngưỡng % đàn ở trên quá cao với đàn lớn (0,05% × 38.000 = 19 con) nên không bắt được.
+        const prev7 = rows.slice(-8, -1).filter(row => row.beginning > 0);
+        if (prev7.length >= 3 && last.deaths > 0) {
+          const avgD = prev7.reduce((t, row) => t + safeNumber(row.deaths), 0) / prev7.length;
+          if (last.deaths >= Math.max(2 * avgD, avgD + 5) && !items.some(x => x.key === 'death-day')) items.push({ key: 'death-jump', level: last.deaths >= 3 * Math.max(avgD, 1) ? 'danger' : 'warn', title: 'Gà chết tăng đột biến', text: `Hôm nay ${last.deaths} con, gấp ${(last.deaths / Math.max(avgD, 0.1)).toFixed(1).replace('.', ',')} lần trung bình ${prev7.length} ngày trước (${avgD.toFixed(1).replace('.', ',')} con/ngày). Kiểm tra đàn: thức ăn, nước, nhiệt độ, dấu hiệu bệnh.` });
+        }
+        // 1c) z22 (Liam 17/12 "chỉ số nào bất thường trội cũng phải báo"): so từng chỉ số của hôm nay với CHÍNH đàn này 7 ngày trước
+        //     (trung bình ± độ dao động thường ngày). Lệch vượt cả 3 lần độ dao động lẫn một mức tối thiểu thì báo – không báo vì dao động nhỏ hằng ngày.
+        const base = rows.slice(-8, -1);
+        if (base.length >= 5) {
+          const nf = v => numberFormat.format(Math.round(v));
+          const anom = (key, name, f, up, rel, abs, needData) => {
+            const v = base.map(f); if (needData && v.filter(x => x > 0).length < 5) return;   // chỉ số mới bắt đầu ghi (7 ngày trước gần như toàn 0) → chưa có mức bình thường để so
+            const m = v.reduce((a, b) => a + b, 0) / v.length, sd = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length), x = f(last);
+            const lim = Math.max(3 * sd, rel * m, abs), dev = up ? x - m : m - x;
+            if (dev >= lim && dev > 0) items.push({ key, level: dev >= 2 * lim ? 'danger' : 'warn', title: `${name} ${up ? 'tăng' : 'giảm'} bất thường`, text: `Hôm nay ${nf(x)}, trung bình ${base.length} ngày trước ${nf(m)} (thường ${nf(Math.min(...v))}–${nf(Math.max(...v))}), ${up ? 'cao' : 'thấp'} hơn ${nf(dev)}${m > 0 ? ` (${up ? '+' : '−'}${Math.round(dev / m * 100)}%)` : ''}.` });
+          };
+          anom('white-drop', 'Trứng trắng', r => safeNumber(r.whiteEggs), false, 0.02, 200);
+          anom('red-up', 'Trứng đỏ', r => safeNumber(r.redEggs), true, 0.5, 30, true);
+          anom('red-drop', 'Trứng đỏ', r => safeNumber(r.redEggs), false, 0.5, 30, true);
+          anom('broken-up', 'Trứng vỡ', r => safeNumber(r.brokenEggs), true, 0.6, 50);
+          anom('huy-up', 'Trứng huỷ', r => safeNumber(r.huyEggs), true, 1, 30);
+        }
         // 2) Gà chết cộng dồn 7 ngày gần nhất
         const week = rows.slice(-7);
         if (week.length >= 3) {
@@ -2326,7 +2364,9 @@
             if (wp >= cfg.broken7 && bd !== null && bd >= cfg.broken7) items.push({ key: 'broken-week', level: wp >= cfg.brokenDay ? 'danger' : 'warn', title: 'Trứng vỡ trung bình 7 ngày cao', text: `${numberFormat.format(sumB)} trứng vỡ trong ${wk.length} ngày gần nhất, bằng ${pct(wp)} tổng trứng (ngưỡng ${pct(cfg.broken7)}).` });
           }
         }
-        return { date: last.date, items };
+        // bỏ trùng: đã có cảnh báo cụ thể thì không lặp cảnh báo "bất thường" cùng chỉ số
+        const has = k => items.some(x => x.key === k), drop = new Set([...(has('rate-drop') || has('rate-min') ? ['white-drop'] : []), ...(has('broken-day') ? ['broken-up'] : [])]);
+        return { date: last.date, items: items.filter(x => !drop.has(x.key)) };
       }
       // ---- Tuần tuổi: tính từ mốc trong file Excel (05/06/2026 = 112 ngày tuổi = 16 tuần)
       const AGE_REF = { date: '2026-06-05', days: 112 };
@@ -2746,7 +2786,11 @@
         const flockBefore = isEntry() ? Infinity : flockBeforeDate(date, editingDate || date);
         if (record.deaths > flockBefore) { showToast(`Số gà chết không thể lớn hơn ${numberFormat.format(flockBefore)} gà hiện có vào ngày này.`, true); return; }
         if (existing >= 0) { state.records.splice(existing, 1, record); } else { state.records.push(record); }
-        if (existing < 0) historyPage = 1; saveState(); render(); const updated = existing >= 0; if (editingDate && editingDate !== date) queueSync(editingDate, 'd'); queueSync(date, 'u'); resetForm(); showToast(updated ? 'Đã cập nhật số liệu.' : 'Đã lưu số liệu trong ngày.'); if (popEl) popClose();
+        if (existing < 0) historyPage = 1; saveState(); render(); const updated = existing >= 0; if (editingDate && editingDate !== date) queueSync(editingDate, 'd'); queueSync(date, 'u'); resetForm(); if (popEl) popClose();
+          // z22: báo NGAY lúc lưu nếu số liệu ngày vừa nhập bất thường (trước đây thông báo "Đã lưu" che mất cảnh báo)
+          const rowsNow = computedRecords(), ix = rowsNow.findIndex(r => r.date === date), al = ix >= 0 ? computeAlerts(rowsNow.slice(0, ix + 1), normalizeAlerts(state.alerts)).items.filter(x => !x.single) : [];
+          if (al.length) { showToast(`Đã lưu. ⚠ ${al.map(x => x.title).join(' · ')}`, true); setTimeout(() => popOpen('alert'), 400); }
+          else showToast(updated ? 'Đã cập nhật số liệu.' : 'Đã lưu số liệu trong ngày.');
       });
       ['white', 'red', 'broken', 'deaths'].forEach(key => {
         els[key].addEventListener('focus', () => setTimeout(() => els[key].select(), 0));
@@ -2788,6 +2832,7 @@
       const dm = iso => iso.slice(8) + '/' + iso.slice(5, 7);
       const ymKey = iso => iso.slice(0, 7);
       const monthLabel = ym => ym.slice(5) + '/' + ym.slice(2, 4);
+      const addMonthsIso = (iso, n) => { const [y, m, d] = iso.split('-').map(Number), t = new Date(Date.UTC(y, m - 1 + n, 1)), last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate(); t.setUTCDate(Math.min(d, last)); return t.toISOString().slice(0, 10); };
       const addDaysIso = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
       // Khoản thu là tiền bán trứng khi: ghi số quả ("514,730q ..."), hoặc có chữ "bán trứng" / "tiền trứng" / "trứng gà",
       // hoặc nhắc tên đợt xuất hàng ("Đợt 10", "Dot 10"). Khoản hoàn tiền / lãi / góp vốn không tính là bán trứng.
@@ -2812,6 +2857,12 @@
       // là phân phối vốn chủ sở hữu: giảm tồn quỹ + giảm lợi nhuận chưa phân phối; phần vượt lãi tạm tính của lứa coi là hoàn vốn (giảm vốn góp theo tỷ lệ).
       const DIV_CAT = 'Tạm chia lợi nhuận';
       const DIV_RE = /t[ạa]m\s*chia|chia\s*(l[ãa]i|l[ợo]i\s*nhu[ậa]n|c[ổo]\s*t[ứu]c)|c[ổo]\s*t[ứu]c|t[ạa]m\s*[ứu]ng\s*(l[ãa]i|c[ổo]\s*t[ứu]c)|ph[âa]n\s*ph[ốo]i\s*l[ợo]i\s*nhu[ậa]n/;
+      // z22: TIỀN GỬI NGÂN HÀNG – đưa tiền mặt đi gửi là CHUYỂN TIỀN (tiền mặt → tiền gửi), không phải chi phí; rút gốc về không phải thu nhập;
+      // chỉ tiền LÃI là thu nhập (thu khác · lãi tiền gửi). Mỗi sổ có mã [TG-…] ghi ở nội dung các dòng của sổ đó.
+      const TG_CAT = 'Gửi tiết kiệm', TG_TAG = /\[(TG-[\w-]+)\]/;
+      const tgNorm = r => (String(r.text || '') + ' ' + String(r.cat || '')).normalize('NFC').toLowerCase();
+      const isDep = r => TG_TAG.test(String(r.text || '')) || /g[ửu]i\s*ti[ếe]t\s*ki[ệe]m|ti[ềe]n\s*g[ửu]i\s*c[óo]\s*k[ỳy]\s*h[ạa]n/.test(tgNorm(r));
+      const isDepBack = r => { const t = tgNorm(r); return !/l[ãa]i/.test(t) && (TG_TAG.test(String(r.text || '')) || /t[ấa]t\s*to[áa]n\s*(s[ổo]|ti[ềe]n\s*g[ửu]i|ti[ếe]t\s*ki[ệe]m|th[ẻe]\s*ti[ếe]t)|r[úu]t\s*(g[ốo]c\s*(ti[ếe]t\s*ki[ệe]m|ti[ềe]n\s*g[ửu]i|s[ổo])|ti[ếe]t\s*ki[ệe]m|ti[ềe]n\s*g[ửu]i|s[ổo]\s*ti[ếe]t)/.test(t)); };
       const isDiv = r => DIV_RE.test((String(r.text || '') + ' ' + String(r.cat || '')).normalize('NFC').toLowerCase());
       // Khoản thu bán gà loại cuối lứa (thanh lý đàn gà): "bán gà, bán xác, gà loại, gà thải, thanh lý"
       const isCullSale = r => /b[áa]n\s*(g[àa]|x[áa]c)|g[àa]\s*(lo[ạa]i|th[ảa]i|x[áa]c)|thanh\s*l[ýy]/i.test(String(r.text || '').normalize('NFC'));
@@ -2822,12 +2873,12 @@
       const isExpRefund = r => /ho[àa]n|tr[ảa]\s*l[ạa]i|chuy[ểe]n\s*tr[ảa]/i.test(String(r.text || '').normalize('NFC'));
       // Bên khác góp chung tiền đầu tư (vd "Trại lợn góp TBA"): không phải vốn góp cổ đông, không phải thu nhập → giảm nguyên giá khoản đầu tư
       const isCoInvest = r => /(^|[^\p{L}])g[óo]p([^\p{L}]|$)/u.test(String(r.text || '').normalize('NFC').toLowerCase());
-      const thuKindOf = r => isCapital(r) ? 'von' : isCoInvest(r) ? 'gopdt' : isCullSale(r) ? 'tl' : isLoanIn(r) ? 'vay' : isEggSale(r) ? 'egg' : isExpRefund(r) ? 'hoancp' : 'khac';
+      const thuKindOf = r => isDepBack(r) ? 'tgrut' : isCapital(r) ? 'von' : isCoInvest(r) ? 'gopdt' : isCullSale(r) ? 'tl' : isLoanIn(r) ? 'vay' : isEggSale(r) ? 'egg' : isExpRefund(r) ? 'hoancp' : 'khac';
       // Nhóm con của thu khác (thu nhập khác)
-      const KHAC_SUB = [['lai', 'Lãi tiền gửi ngân hàng', /l[ãa]i\s*(ti[ềe]n\s*)?g[ửu]i|l[ãa]i\s*(ng[âa]n\s*h[àa]ng|nh|tk|t[àa]i\s*kho[ảa]n)|l[ãa]i\s*kh[ôo]ng\s*k[ỳy]\s*h[ạa]n/i], ['phan', 'Bán phân', /b[áa]n\s*ph[âa]n|ph[âa]n\s*g[àa]/i]];
+      const KHAC_SUB = [['tk', 'Lãi tiền gửi tiết kiệm', /\[TG-|l[ãa]i\s*(ti[ềe]n\s*)?g[ửu]i\s*ti[ếe]t\s*ki[ệe]m|l[ãa]i\s*(s[ổo]\s*)?ti[ếe]t\s*ki[ệe]m/i], ['lai', 'Lãi tiền gửi ngân hàng', /l[ãa]i\s*(ti[ềe]n\s*)?g[ửu]i|l[ãa]i\s*(ng[âa]n\s*h[àa]ng|nh|tk|t[àa]i\s*kho[ảa]n)|l[ãa]i\s*kh[ôo]ng\s*k[ỳy]\s*h[ạa]n/i], ['phan', 'Bán phân', /b[áa]n\s*ph[âa]n|ph[âa]n\s*g[àa]/i]];
       const khacSubOf = r => { const t = String(r.text || '').normalize('NFC'); const h = KHAC_SUB.find(k => k[2].test(t)); return h ? h[0] : 'khac'; };
-      const KHAC_SUB_VN = { lai: 'Lãi tiền gửi ngân hàng', phan: 'Bán phân', khac: 'Thu khác' };
-      const THU_KIND_VN = { egg: 'Bán trứng', von: 'Góp vốn', tl: 'Bán gà loại', vay: 'Tiền vay', hoancp: 'Hoàn chi phí', gopdt: 'Thu khác', khac: 'Thu khác' };
+      const KHAC_SUB_VN = { tk: 'Lãi tiền gửi tiết kiệm', lai: 'Lãi tiền gửi ngân hàng', phan: 'Bán phân', khac: 'Thu khác' };
+      const THU_KIND_VN = { egg: 'Bán trứng', von: 'Góp vốn', tl: 'Bán gà loại', vay: 'Tiền vay', hoancp: 'Hoàn chi phí', gopdt: 'Thu khác', khac: 'Thu khác', tgrut: 'Rút tiền gửi' };
       const isEggSale = r => {
         const t = String(r.text || '').normalize('NFC').toLowerCase();
         if (/ho[àa]n\s*(l[ạa]i|ti[ềe]n)|chuy[ểe]n\s*sai|l[ãa]i\s*(ti[ềe]n|su[ấa]t|ng[âa]n)|g[óo]p\s*v[ốo]n/.test(t)) return false;
@@ -3199,7 +3250,7 @@
       function fdRender() {
         if (!fdState) return;
         const st = fdState, isThu = st.kind === 'thu', all = (isThu ? finRep.tIn : finRep.cIn).slice();
-        const catOf = r => isThu ? THU_KIND_VN[r.kind] || 'Thu khác' : r.div ? DIV_CAT : r.refund ? 'Hoàn trả vốn góp' : (r.cat || '(chưa phân loại)');
+        const catOf = r => isThu ? THU_KIND_VN[r.kind] || 'Thu khác' : r.div ? DIV_CAT : r.dep ? TG_CAT : r.refund ? 'Hoàn trả vốn góp' : (r.cat || '(chưa phân loại)');
         const groups = new Map(); all.forEach(r => { const k = catOf(r); groups.set(k, (groups.get(k) || 0) + r.amount); });
         const isOther = k => /^chi ph[ií] kh[aá]c$/i.test(String(k).trim());
         const gList = [...groups.entries()].sort((a, b) => (isOther(a[0]) - isOther(b[0])) || b[1] - a[1]);
@@ -3244,14 +3295,14 @@
       function finDataBuild() {
         const today = serverToday(), mark = r => ({ ...r, future: !!r.date && r.date > today, noYear: !r.date });
         capExcess = (fin.holders || []).map(h => { const n = normName(h.name); return Math.round(sumBy((fin.thu || []).filter(t => normName(t.text) === n), t => t.amount) - h.total); }).filter(v => v > 1000);
-        const chi = fin.chi.map(r => { const dv = isDiv(r), rf = !dv && isCapRefund(r); return { ...mark(r), div: dv, refund: rf, loanPay: !rf && !dv && isLoanPay(r) }; }), thu = fin.thu.map(r => { const k = thuKindOf(r); return { ...mark(r), kind: k, egg: k === 'egg' }; });
+        const chi = fin.chi.map(r => { const dv = isDiv(r), dp = !dv && isDep(r), rf = !dv && !dp && isCapRefund(r); return { ...mark(r), div: dv, dep: dp, refund: rf, loanPay: !rf && !dv && !dp && isLoanPay(r) }; }), thu = fin.thu.map(r => { const k = thuKindOf(r); return { ...mark(r), kind: k, egg: k === 'egg' }; });
         // Khoản chuyển nhầm rồi được hoàn lại: khoản CHI có chữ "chuyển sai/nhầm, hoàn lại, chuyển hoàn, hoàn tiền, trả lại" + khoản THU cùng số tiền (không phải bán trứng/góp vốn), ngày cách nhau ≤ 180 ngày.
         // Cả cặp vẫn hiện ở Thu chi, nhưng báo cáo tài chính không tính (không phải chi phí, không phải thu nhập).
         const PASS_RE = /chuy[ểe]n\s*(sai|nh[ầa]m)|ho[àa]n\s*l[ạa]i|chuy[ểe]n\s*ho[àa]n|ho[àa]n\s*ti[ềe]n|tr[ảa]\s*l[ạa]i|nh[ầa]m\s*t[àa]i\s*kho[ảa]n/;
         const dn = r => r.date ? Date.parse(r.date + 'T00:00:00Z') / 864e5 : null, used = new Set();
         const isPassCat = r => /chuy[ểe]n\s*nh[ầa]m|ho[àa]n\s*l[ạa]i/i.test(String(r.cat || ''));
-        chi.filter(r => !r.refund && !r.div && r.amount > 0 && (isPassCat(r) || PASS_RE.test(String(r.text || '').normalize('NFC').toLowerCase()))).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).forEach(c => {
-          const m = thu.filter(t => !used.has(t.row) && (t.kind === 'khac' || t.kind === 'hoancp') && Math.round(t.amount) === Math.round(c.amount) && (dn(t) === null || dn(c) === null || Math.abs(dn(t) - dn(c)) <= 180))
+        chi.filter(r => !r.refund && !r.div && !r.dep && r.amount > 0 && (isPassCat(r) || PASS_RE.test(String(r.text || '').normalize('NFC').toLowerCase()))).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).forEach(c => {
+          const m = thu.filter(t => !used.has(t.row) && (t.kind === 'khac' || t.kind === 'hoancp') && !TG_TAG.test(String(t.text || '')) && Math.round(t.amount) === Math.round(c.amount) && (dn(t) === null || dn(c) === null || Math.abs(dn(t) - dn(c)) <= 180))
             .sort((a, b) => (/ho[àa]n|nh[ầa]m|sai/i.test(b.text || '') - /ho[àa]n|nh[ầa]m|sai/i.test(a.text || '')) || Math.abs((dn(a) || 0) - (dn(c) || 0)) - Math.abs((dn(b) || 0) - (dn(c) || 0)))[0];
           if (m) { used.add(m.row); c.pass = m.row; m.pass = c.row; } else c.passWant = true;
         });
@@ -3271,7 +3322,7 @@
         const box = (color, bg, label, value, sub, delta, fd) => `<div class="card kpi${fd ? ' kpi-click' : ''}"${fd ? ` data-fd="${fd}" tabindex="0" role="button"` : ''} style="--kc:${color};--kb:${bg}"><div class="k-label">${label}${fd ? '<span class="k-more">Xem chi tiết ›</span>' : ''}</div><div class="k-value">${value}</div><div class="k-sub">${sub}</div>${delta || ''}</div>`;
         $('finKpis').innerHTML =
           box('#1f9d55', '#e8f5ec', 'Tổng thu', moneyFull(tSum), `Bán trứng ${moneyFull(eggSum)} · Góp vốn ${moneyFull(vonSum)}${cIn.some(r => r.refund) ? ` (thực góp ${moneyFull(vonSum - sumBy(cIn.filter(r => r.refund), r => r.amount))} sau hoàn trả)` : ''} · Khác ${moneyFull(tSum - eggSum - vonSum)}`, dl(tSum, pThu, true), 'thu') +
-          box('#d04a25', '#fdeee4', 'Tổng chi', moneyFull(cSum), `${cIn.length} khoản chi${cIn.some(r => r.refund) ? ` · gồm hoàn trả vốn ${moneyFull(sumBy(cIn.filter(r => r.refund), r => r.amount))}` : ''}${cIn.some(r => r.div) ? ` · gồm tạm chia lợi nhuận ${moneyFull(sumBy(cIn.filter(r => r.div), r => r.amount))}` : ''}`, dl(cSum, pChi, false), 'chi') +
+          box('#d04a25', '#fdeee4', 'Tổng chi', moneyFull(cSum), `${cIn.length} khoản chi${cIn.some(r => r.refund) ? ` · gồm hoàn trả vốn ${moneyFull(sumBy(cIn.filter(r => r.refund), r => r.amount))}` : ''}${cIn.some(r => r.div) ? ` · gồm tạm chia lợi nhuận ${moneyFull(sumBy(cIn.filter(r => r.div), r => r.amount))}` : ''}${cIn.some(r => r.dep) ? ` · gồm gửi tiết kiệm ${moneyFull(sumBy(cIn.filter(r => r.dep), r => r.amount))}` : ''}`, dl(cSum, pChi, false), 'chi') +
           box(tSum - cSum >= 0 ? '#1f9d55' : '#e5533d', tSum - cSum >= 0 ? '#e8f5ec' : '#fdecea', 'Còn lại (thu − chi)', moneyFull(tSum - cSum), 'Thu trừ chi', '');
         // cảnh báo dữ liệu
         const fut = chi.concat(thu).filter(r => r.future), noYear = thu.filter(r => r.noYear).length + chi.filter(r => r.noYear).length;
@@ -3280,10 +3331,10 @@
         if (noYear) warn.push(`${noYear} khoản không có ngày đầy đủ (ví dụ chỉ ghi "26/02"): chỉ tính khi chọn "Tất cả", không tính vào các khoảng thời gian.`);
         $('finWarn').hidden = !warn.length; $('finWarn').innerHTML = warn.map(escapeHtml).join('<br>');
         // chi theo mục (biểu đồ tròn)
-        const cats = new Map(); cIn.filter(r => !r.refund && !r.div && r.cat !== PASS_CAT).forEach(r => { const k = r.cat || '(chưa phân loại)'; cats.set(k, (cats.get(k) || 0) + r.amount); });
+        const cats = new Map(); cIn.filter(r => !r.refund && !r.div && !r.dep && r.cat !== PASS_CAT).forEach(r => { const k = r.cat || '(chưa phân loại)'; cats.set(k, (cats.get(k) || 0) + r.amount); });
         const isOther = k => /^chi ph[ií] kh[aá]c$/i.test(String(k).trim()), sorted = [...cats.entries()].sort((a, b) => (isOther(a[0]) - isOther(b[0])) || b[1] - a[1]); const CAT_MAX = 12, top = sorted.length <= CAT_MAX ? sorted.slice() : sorted.slice(0, CAT_MAX - 1), rest = sorted.length <= CAT_MAX ? 0 : sumBy(sorted.slice(CAT_MAX - 1), x => x[1]);   // hiện đủ từng mục (kể cả lương nhân công), chỉ gộp khi quá 12 mục if (rest) top.push(['Mục khác', rest]);
         if (fdState) setTimeout(fdRender, 0);
-        $('catNote').textContent = `${sorted.length} mục · ${rg ? rg.label : 'toàn bộ sổ'}${cIn.some(r => r.refund || r.div) ? ' · không gồm ' + [cIn.some(r => r.refund) ? 'hoàn trả vốn' : '', cIn.some(r => r.div) ? 'tạm chia lợi nhuận' : ''].filter(Boolean).join(', ') : ''}`;
+        $('catNote').textContent = `${sorted.length} mục · ${rg ? rg.label : 'toàn bộ sổ'}${cIn.some(r => r.refund || r.div || r.dep) ? ' · không gồm ' + [cIn.some(r => r.refund) ? 'hoàn trả vốn' : '', cIn.some(r => r.div) ? 'tạm chia lợi nhuận' : '', cIn.some(r => r.dep) ? 'gửi tiết kiệm' : ''].filter(Boolean).join(', ') : ''}`;
         finRep = { cIn, tIn, label: rg ? rg.label : 'Toàn bộ sổ', other: top.length < sorted.length ? sorted.slice(CAT_MAX - 1).map(x => x[0]) : [] };
         $('finCatChart').innerHTML = donutSvg(top.map(([k, v], i) => ({ label: k, value: v, color: CAT_COLORS[i % CAT_COLORS.length] })), { fmt: moneyFull, aria: 'Chi theo mục', center: 'Tổng chi', key: 'fdcat' });
         // vốn góp
@@ -3645,7 +3696,7 @@
         if (f && (Number(f.p) > 0) && (Number(f.w) > 0)) { const n = Number(f.n) > 0 ? Number(f.n) : liveBirds(); return { v: Math.round(Number(f.p) * Number(f.w) * n), f: { p: Number(f.p), w: Number(f.w), n, auto: !(Number(f.n) > 0) } }; }
         return { v: Math.max(0, Number(c.salv && c.salv[group]) || 0), f: null }; }
       const TC_LIFE_R = r => r._life !== undefined ? r._life : TC_LIFE_R0(r);
-      const TC_LIFE_R0 = r => r.refund || r.div || r.pass ? 0 : tcRuleOf(r).months;
+      const TC_LIFE_R0 = r => r.refund || r.div || r.dep || r.pass ? 0 : tcRuleOf(r).months;
       const dayN = iso => Math.round(Date.parse(iso + 'T00:00:00Z') / 864e5);
       const isFeed = cat => /th[ứu]c\s*[ăa]n|c[áa]m/i.test(String(cat || ''));
       function tcModel() {
@@ -3659,8 +3710,8 @@
         const cfgM = tcCfg(), preOn = cfgM.preCap === true;
         const gaGroup = (() => { const hit = chi.map(r => ({ r, m: TC_LIFE_R0(r) })).find(o => o.m > 0 && /h[ậa]u\s*b[ịi]/i.test(tcRuleOf(o.r).group)); return hit ? { g: tcRuleOf(hit.r).group, m: hit.m } : { g: 'Gà hậu bị', m: Object.prototype.hasOwnProperty.call(cfgM.cats, 'Gà hậu bị') ? cfgM.cats['Gà hậu bị'] || 18 : 18 }; })();
         chi.forEach(r => {
-          r._life = r.loanPay ? 0 : TC_LIFE_R0(r); r._grp = r._life ? tcRuleOf(r).group : ''; r._pre = false;
-          if (preOn && !r._life && !r.refund && !r.div && !r.loanPay && r.date && !r.future && r.date < start && gaGroup.m > 0) { r._life = gaGroup.m; r._grp = gaGroup.g; r._pre = true; }
+          r._life = r.loanPay || r.dep ? 0 : TC_LIFE_R0(r); r._grp = r._life ? tcRuleOf(r).group : ''; r._pre = false;
+          if (preOn && !r._life && !r.refund && !r.div && !r.dep && !r.loanPay && r.date && !r.future && r.date < start && gaGroup.m > 0) { r._life = gaGroup.m; r._grp = gaGroup.g; r._pre = true; }
         });
         const assets0 = chi.filter(r => TC_LIFE_R(r) > 0).map(r => { const m = TC_LIFE_R(r), from = (r.date && !r.future && r.date > start) ? r.date : start; return { ...r, life: m, lifeDays: m * 30.4375, d0: dayN(from), group: r._grp }; });
         // Khoản bên khác góp chung đầu tư: ghi giảm nguyên giá của khoản đầu tư cùng hạng mục (trạm biến áp/TBA → Điện mặt trời; còn lại tìm theo từ khoá: điện, đường, giếng, xây…)
@@ -3693,7 +3744,7 @@
         const todayN = dayN(today);
         pool.forEach(p => { if (p.last && p.left > 0 && p.end <= todayN + 1) { p.last.salvUsed += p.left; p.last.gain -= p.left; p.left = 0; } });
         const tlGainOf = new Map(tlRows.map(r => [r.row, r]));
-        return { today, chi, thu, sales, start, assets, salvG, coInv: assets.filter(x => x.contrib), depIn, tlRows, tlGainOf, opex: (() => { const o = chi.filter(r => !TC_LIFE_R(r) && !r.refund && !r.div && !r.loanPay); o.forEach(r => { r._pd = r.date && !r.future && r.date < start ? start : null; }); return o; })(), opexEarly: chi.filter(r => !r.refund && !r.div && !r.loanPay && r.date && !r.future && r.date < start && (r._pre || !TC_LIFE_R0(r))), refunds: chi.filter(r => r.refund), divs: chi.filter(r => r.div), loanPays: chi.filter(r => r.loanPay), pre: chi.filter(r => r._pre), gaGroup, passPairs, passWant };
+        return { today, chi, thu, sales, start, assets, salvG, coInv: assets.filter(x => x.contrib), depIn, tlRows, tlGainOf, opex: (() => { const o = chi.filter(r => !TC_LIFE_R(r) && !r.refund && !r.div && !r.dep && !r.loanPay); o.forEach(r => { r._pd = r.date && !r.future && r.date < start ? start : null; }); return o; })(), opexEarly: chi.filter(r => !r.refund && !r.div && !r.dep && !r.loanPay && r.date && !r.future && r.date < start && (r._pre || !TC_LIFE_R0(r))), refunds: chi.filter(r => r.refund), divs: chi.filter(r => r.div), deps: chi.filter(r => r.dep), loanPays: chi.filter(r => r.loanPay), pre: chi.filter(r => r._pre), gaGroup, passPairs, passWant };
       }
       function tcRange(M) {
         const rg = periodRange(tcP);
@@ -3712,10 +3763,11 @@
         const dep = b >= a ? M.depIn(a, b) : 0;
         const th = M.thu.filter(inR), thP = lua ? th0 : th, inv = M.chi.filter(r => TC_LIFE_R(r) > 0 && inR(r)), refund = sumBy(M.refunds.filter(inR), r => r.amount), div = sumBy((M.divs || []).filter(inR), r => r.amount);
         return { rev, revW, revR, eggs, opex, cats, dep, feed: sumBy(op.filter(r => isFeed(r.cat)), r => r.amount),
-          von: sumBy(th.filter(r => r.kind === 'von'), r => r.amount), egg: sumBy(th.filter(r => r.kind === 'egg'), r => r.amount), khac: sumBy(th.filter(r => r.kind === 'khac'), r => r.amount), khacSub: (() => { const m = { lai: 0, phan: 0, khac: 0 }; thP.filter(r => r.kind === 'khac').forEach(r => { m[khacSubOf(r)] += r.amount; }); return m; })(),
+          von: sumBy(th.filter(r => r.kind === 'von'), r => r.amount), egg: sumBy(th.filter(r => r.kind === 'egg'), r => r.amount), khac: sumBy(th.filter(r => r.kind === 'khac'), r => r.amount), khacSub: (() => { const m = { tk: 0, lai: 0, phan: 0, khac: 0 }; thP.filter(r => r.kind === 'khac').forEach(r => { m[khacSubOf(r)] += r.amount; }); return m; })(),
           passIn: sumBy(M.passPairs.filter(o => o.t && inR(o.t)), o => o.t.amount), passOut: sumBy(M.passPairs.filter(o => inR(o.c)), o => o.c.amount),
           vay: sumBy(th.filter(r => r.kind === 'vay'), r => r.amount), gopdt: sumBy(th.filter(r => r.kind === 'gopdt'), r => r.amount), loanPay: sumBy(M.loanPays.filter(inR), r => r.amount),
           tl: sumBy(th.filter(r => r.kind === 'tl'), r => r.amount), tlGain: sumBy(thP.filter(r => r.kind === 'tl'), r => (M.tlGainOf.get(r.row) || {}).gain || 0),
+          tgIn: sumBy(th.filter(r => r.kind === 'tgrut'), r => r.amount), tgOut: sumBy((M.deps || []).filter(inR), r => r.amount),
           invest: sumBy(inv, r => r.amount), opexCash, opexGross, hoancp, refund, div, opProfit: rev - opex, net: rev - opex - dep + sumBy(thP.filter(r => r.kind === 'khac'), r => r.amount) + sumBy(thP.filter(r => r.kind === 'tl'), r => (M.tlGainOf.get(r.row) || {}).gain || 0) };
       }
       function fillTcPSel(M) { fillPSel(tcP, M.sales.map(r => r.date).concat(M.chi.concat(M.thu).filter(r => r.date && !r.future).map(r => r.date)), 'tcP'); }
@@ -3732,15 +3784,15 @@
         const gopIn = M.coInv.filter(x => (x.date && !x.future) ? x.date >= R.from && x.date <= R.to : R.all), gopNames = [...new Set(gopIn.map(x => String(x.text || '').trim()).filter(Boolean))];
         const gopLabel = gopNames.length === 1 ? gopNames[0] : 'Bên khác góp chung đầu tư', gopGroups = [...new Set(gopIn.map(x => x.group))].join(', ') || 'đầu tư';
         // Dòng tiền = đúng sổ thu chi: tổng tiền vào/ra khớp TỔNG THU / TỔNG CHI của Sheet (kể cả các khoản không phải thu nhập/chi phí)
-        const cin = X0 => X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn, cout = X0 => X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut;
+        const cin = X0 => X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn + (X0.tgIn || 0), cout = X0 => X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut + (X0.tgOut || 0);
         const open = before ? cin(before) - cout(before) : 0, inSum = cin(C), outSum = cout(C), cashEnd = open + inSum - outSum;
         const arRaw = cum.rev - cum.egg, ar = Math.max(0, arRaw);
         $('tcKpis').innerHTML =
           tbox('#1f9d55', '#e8f5ec', 'Doanh thu bán trứng', mf(C.rev), `${numberFormat.format(C.eggs)} quả đã xuất`, 'rev') +
           tbox(C.net >= 0 ? '#1f9d55' : '#e5533d', C.net >= 0 ? '#e8f5ec' : '#fdecea', 'Lợi nhuận ròng', mf(C.net), `Sau khấu hao ${mf(C.dep)}`, 'net') +
-          tbox('#2f6fb0', '#eaf2fb', 'Tồn quỹ cuối kỳ', mf(cashEnd), 'Tiền vào − tiền ra luỹ kế', 'cashEnd') +
+          tbox('#2f6fb0', '#eaf2fb', 'Tồn quỹ cuối kỳ', mf(cashEnd), (() => { const g = tgBooks(M).filter(b => b.bal > 0), v = sumBy(g, b => b.bal); return v > 0 ? `Tiền mặt · đang gửi NH ${mf(v)}` : 'Tiền vào − tiền ra luỹ kế'; })(), 'cashEnd') +
           tbox('#b7791f', '#fdf5e6', 'Phải thu khách hàng', mf(ar), 'Trứng đã xuất chưa thu tiền', 'ar');
-        renderQt(M, R, C); renderDiv(M, R);
+        renderQt(M, R, C); renderDiv(M, R); renderTg(M);
         // 1. P&L
         const catRows = [...C.cats.entries()].sort((x, y) => (/^chi ph[ií] kh[aá]c$/i.test(x[0]) - /^chi ph[ií] kh[aá]c$/i.test(y[0])) || y[1] - x[1]).map(([k, v]) => `<tr data-tx="cat:${escapeHtml(k)}"><td class="tc-ind">${escapeHtml(k)}</td><td class="number">${mf(v)}${pct(v, C.rev)}</td></tr>`).join('');
         $('tcPl').innerHTML = `<tbody>
@@ -3752,7 +3804,7 @@
           ${C.hoancp ? `<tr data-tx="in:hoancp"><td class="tc-ind">Trừ: chi phí được hoàn lại</td><td class="number tc-pos">−${mf(C.hoancp)}</td></tr>` : ''}
           <tr class="tc-sum" data-tx="opex"><td>Tổng chi phí vận hành</td><td class="number">${mf(C.opex)}${pct(C.opex, C.rev)}</td></tr>
           <tr class="tc-sum" data-tx="opProfit"><td>Lợi nhuận vận hành</td><td class="number ${sign(C.opProfit)}">${mf(C.opProfit)}${pct(C.opProfit, C.rev)}</td></tr>
-          <tr data-tx="dep"><td class="tc-ind">Khấu hao đầu tư và chi phí trả trước</td><td class="number">${mf(C.dep)}${pct(C.dep, C.rev)}</td></tr>${['lai', 'phan', 'khac'].filter(k => C.khacSub[k]).map(k => `<tr data-tx="ks:${k}"><td class="tc-ind">${KHAC_SUB_VN[k]}</td><td class="number tc-pos">${mf(C.khacSub[k])}</td></tr>`).join('')}${C.tl ? `<tr data-tx="tlGain"><td class="tc-ind">Lãi / lỗ bán gà loại</td><td class="number ${sign(C.tlGain)}">${mf(C.tlGain)}</td></tr>` : ''}
+          <tr data-tx="dep"><td class="tc-ind">Khấu hao đầu tư và chi phí trả trước</td><td class="number">${mf(C.dep)}${pct(C.dep, C.rev)}</td></tr>${['tk', 'lai', 'phan', 'khac'].filter(k => C.khacSub[k]).map(k => `<tr data-tx="ks:${k}"><td class="tc-ind">${KHAC_SUB_VN[k]}</td><td class="number tc-pos">${mf(C.khacSub[k])}</td></tr>`).join('')}${C.tl ? `<tr data-tx="tlGain"><td class="tc-ind">Lãi / lỗ bán gà loại</td><td class="number ${sign(C.tlGain)}">${mf(C.tlGain)}</td></tr>` : ''}
           <tr class="tc-big" data-tx="net"><td>Lợi nhuận ròng <span class="tc-pct">trước thuế</span></td><td class="number ${sign(C.net)}">${mf(C.net)}${pct(C.net, C.rev)}</td></tr></tbody>`;
         $('tcPlNote').textContent = R.label;
         // 2. Cash flow
@@ -3761,11 +3813,11 @@
           <tr class="tc-sec"><td colspan="2">Tiền vào</td></tr>
           <tr data-tx="in:egg"><td class="tc-ind">Thu tiền bán trứng</td><td class="number">${mf(C.egg)}</td></tr>
           <tr data-tx="in:von"><td class="tc-ind">Vốn góp${C.refund ? '<span class="tc-pct">thực góp</span>' : ''}</td><td class="number">${mf(C.von - C.refund)}</td></tr>${C.refund ? `<tr data-tx="refund"><td class="tc-ind">Tiền góp thừa<span class="tc-pct">đã hoàn trả – xem phần tiền ra</span></td><td class="number">${mf(C.refund)}</td></tr>` : ''}${C.gopdt ? `<tr data-tx="in:gopdt"><td class="tc-ind">${escapeHtml(gopLabel)}<span class="tc-pct">không phải thu nhập · giảm chi phí ${escapeHtml(gopGroups)}</span></td><td class="number">${mf(C.gopdt)}</td></tr>` : ''}
-          ${C.tl ? `<tr data-tx="in:tl"><td class="tc-ind">Bán gà loại</td><td class="number">${mf(C.tl)}</td></tr>` : ''}${C.vay ? `<tr data-tx="in:vay"><td class="tc-ind">Tiền vay</td><td class="number">${mf(C.vay)}</td></tr>` : ''}${C.hoancp ? `<tr data-tx="in:hoancp"><td class="tc-ind">Chi phí được hoàn lại</td><td class="number">${mf(C.hoancp)}</td></tr>` : ''}${['lai', 'phan', 'khac'].filter(k => C.khacSub[k]).map(k => `<tr data-tx="ks:${k}"><td class="tc-ind">${KHAC_SUB_VN[k]}</td><td class="number">${mf(C.khacSub[k])}</td></tr>`).join('')}${C.passIn ? `<tr data-tx="chk:pass"><td class="tc-ind">Tiền chuyển nhầm được trả về<span class="tc-pct">không phải thu nhập</span></td><td class="number">${mf(C.passIn)}</td></tr>` : ''}
+          ${C.tl ? `<tr data-tx="in:tl"><td class="tc-ind">Bán gà loại</td><td class="number">${mf(C.tl)}</td></tr>` : ''}${C.vay ? `<tr data-tx="in:vay"><td class="tc-ind">Tiền vay</td><td class="number">${mf(C.vay)}</td></tr>` : ''}${C.hoancp ? `<tr data-tx="in:hoancp"><td class="tc-ind">Chi phí được hoàn lại</td><td class="number">${mf(C.hoancp)}</td></tr>` : ''}${['tk', 'lai', 'phan', 'khac'].filter(k => C.khacSub[k]).map(k => `<tr data-tx="ks:${k}"><td class="tc-ind">${KHAC_SUB_VN[k]}</td><td class="number">${mf(C.khacSub[k])}</td></tr>`).join('')}${C.tgIn ? `<tr data-tx="tg:in"><td class="tc-ind">Rút tiền gửi ngân hàng về<span class="tc-pct">tiền gốc · không phải thu nhập</span></td><td class="number">${mf(C.tgIn)}</td></tr>` : ''}${C.passIn ? `<tr data-tx="chk:pass"><td class="tc-ind">Tiền chuyển nhầm được trả về<span class="tc-pct">không phải thu nhập</span></td><td class="number">${mf(C.passIn)}</td></tr>` : ''}
           <tr class="tc-sum" data-tx="inAll"><td>Tổng tiền vào</td><td class="number tc-pos">${mf(inSum)}</td></tr>
           <tr class="tc-sec"><td colspan="2">Tiền ra</td></tr>
           <tr data-tx="opexCash"><td class="tc-ind">Chi phí vận hành</td><td class="number">${mf(C.opexCash)}</td></tr>
-          <tr data-tx="inv"><td class="tc-ind">Chi đầu tư</td><td class="number">${mf(C.invest)}</td></tr>${C.loanPay ? `<tr data-tx="loanPay"><td class="tc-ind">Trả nợ gốc vay</td><td class="number">${mf(C.loanPay)}</td></tr>` : ''}${C.refund ? `<tr data-tx="refund"><td class="tc-ind">Hoàn trả tiền góp thừa<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.refund)}</td></tr>` : ''}${C.div ? divGroups((M.divs || []).filter(r => txInR(r, R.from, R.to, R.all))).map(g => `<tr data-tx="div:${escapeHtml(g.key)}"><td class="tc-ind">Tạm chia lợi nhuận ${escapeHtml(g.key.replace(/^Đợt/, 'đợt'))}<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(g.amount)}</td></tr>`).join('') : ''}${C.passOut ? `<tr data-tx="chk:pass"><td class="tc-ind">Chuyển nhầm (đã được trả về)<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.passOut)}</td></tr>` : ''}
+          <tr data-tx="inv"><td class="tc-ind">Chi đầu tư</td><td class="number">${mf(C.invest)}</td></tr>${C.loanPay ? `<tr data-tx="loanPay"><td class="tc-ind">Trả nợ gốc vay</td><td class="number">${mf(C.loanPay)}</td></tr>` : ''}${C.refund ? `<tr data-tx="refund"><td class="tc-ind">Hoàn trả tiền góp thừa<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.refund)}</td></tr>` : ''}${C.div ? divGroups((M.divs || []).filter(r => txInR(r, R.from, R.to, R.all))).map(g => `<tr data-tx="div:${escapeHtml(g.key)}"><td class="tc-ind">Tạm chia lợi nhuận ${escapeHtml(g.key.replace(/^Đợt/, 'đợt'))}<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(g.amount)}</td></tr>`).join('') : ''}${C.tgOut ? `<tr data-tx="tg:out"><td class="tc-ind">Gửi tiền vào ngân hàng<span class="tc-pct">gồm lãi nhập gốc · không phải chi phí</span></td><td class="number">${mf(C.tgOut)}</td></tr>` : ''}${C.passOut ? `<tr data-tx="chk:pass"><td class="tc-ind">Chuyển nhầm (đã được trả về)<span class="tc-pct">không phải chi phí</span></td><td class="number">${mf(C.passOut)}</td></tr>` : ''}
           <tr class="tc-sum" data-tx="outAll"><td>Tổng tiền ra</td><td class="number tc-neg">${mf(outSum)}</td></tr>
           <tr class="tc-sum" data-tx="flow"><td>Lưu chuyển trong kỳ</td><td class="number ${sign(inSum - outSum)}">${mf(inSum - outSum)}</td></tr>
           <tr class="tc-big" data-tx="cashEnd"><td>Tồn quỹ cuối kỳ</td><td class="number ${sign(open + inSum - outSum)}">${mf(open + inSum - outSum)}</td></tr></tbody>`;
@@ -3869,23 +3921,26 @@
           case 'depg': { const v = sumBy(M.assets.filter(x => x.group === arg), x => depOf(x, R.from, R.to).v); return { t: 'Khấu hao: ' + arg, why: `Các khoản đầu tư thuộc nhóm <b>${escapeHtml(arg)}</b>, xếp theo ngày chi (cũ → mới). Mỗi khoản = nguyên giá (trừ thu hồi nếu có) ÷ thời gian khấu hao × số ngày nằm trong kỳ. Khoản <b>âm</b> là phần bên khác góp chung, làm giảm nguyên giá của nhóm.`,
             calc: [ln('Khấu hao trong kỳ của nhóm', v, '=', 1)], lt: 'Các khoản', cols: ['Ngày chi', 'Khoản đầu tư', 'Cách tính', 'Khấu hao trong kỳ'], rows: depRows(arg) }; }
           case 'net': return { t: 'Lợi nhuận ròng', why: 'Lãi thực sau khi trừ cả chi phí vận hành và phần hao mòn của tài sản đầu tư (khấu hao), cộng thu nhập khác (lãi tiền gửi…) và lãi/lỗ bán gà loại. Chưa trừ thuế thu nhập doanh nghiệp.',
-            calc: [ln('Doanh thu', C.rev, '+'), ln('Chi phí vận hành', C.opex, '−'), ln('Khấu hao đầu tư và chi phí trả trước', C.dep, '−'), ...['lai', 'phan', 'khac'].filter(k => C.khacSub[k]).map(k => ln(KHAC_SUB_VN[k], C.khacSub[k], '+')), ...(C.tl ? [ln('Lãi / lỗ bán gà loại', C.tlGain, '+')] : []), ln('Lợi nhuận ròng (trước thuế)', C.net, '=', 1)] };
+            calc: [ln('Doanh thu', C.rev, '+'), ln('Chi phí vận hành', C.opex, '−'), ln('Khấu hao đầu tư và chi phí trả trước', C.dep, '−'), ...['tk', 'lai', 'phan', 'khac'].filter(k => C.khacSub[k]).map(k => ln(KHAC_SUB_VN[k], C.khacSub[k], '+')), ...(C.tl ? [ln('Lãi / lỗ bán gà loại', C.tlGain, '+')] : []), ln('Lợi nhuận ròng (trước thuế)', C.net, '=', 1)] };
           case 'open': return { t: 'Tồn quỹ đầu kỳ', why: 'Toàn bộ tiền vào trừ tiền ra từ đầu sổ đến trước ngày ' + dmy(R.from) + '.',
-            calc: [ln('Thu bán trứng', X.before.egg, '+'), ln('Vốn góp (gồm tiền góp thừa)', X.before.von, '+'), ...(X.before.gopdt ? [ln(gopLabelOf(), X.before.gopdt, '+')] : []), ...(X.before.passIn ? [ln('Tiền chuyển nhầm được trả về', X.before.passIn, '+')] : []), ln('Thu khác', X.before.khac, '+'), ...(X.before.hoancp ? [ln('Chi phí được hoàn lại', X.before.hoancp, '+')] : []), ln('Chi vận hành', X.before.opexCash, '−'), ln('Chi đầu tư', X.before.invest, '−'), ...(X.before.refund ? [ln('Hoàn trả tiền góp thừa', X.before.refund, '−')] : []), ...(X.before.loanPay ? [ln('Trả nợ gốc vay', X.before.loanPay, '−')] : []), ...(X.before.passOut ? [ln('Chuyển nhầm', X.before.passOut, '−')] : []), ln('Tồn quỹ đầu kỳ', X.open, '=', 1)] };
+            calc: [ln('Thu bán trứng', X.before.egg, '+'), ln('Vốn góp (gồm tiền góp thừa)', X.before.von, '+'), ...(X.before.gopdt ? [ln(gopLabelOf(), X.before.gopdt, '+')] : []), ...(X.before.passIn ? [ln('Tiền chuyển nhầm được trả về', X.before.passIn, '+')] : []), ln('Thu khác', X.before.khac, '+'), ...(X.before.hoancp ? [ln('Chi phí được hoàn lại', X.before.hoancp, '+')] : []), ln('Chi vận hành', X.before.opexCash, '−'), ln('Chi đầu tư', X.before.invest, '−'), ...(X.before.tgIn ? [ln('Rút tiền gửi ngân hàng về', X.before.tgIn, '+')] : []), ...(X.before.tgOut ? [ln('Gửi tiền vào ngân hàng', X.before.tgOut, '−')] : []), ...(X.before.div ? [ln('Tạm chia lợi nhuận', X.before.div, '−')] : []), ...(X.before.refund ? [ln('Hoàn trả tiền góp thừa', X.before.refund, '−')] : []), ...(X.before.loanPay ? [ln('Trả nợ gốc vay', X.before.loanPay, '−')] : []), ...(X.before.passOut ? [ln('Chuyển nhầm', X.before.passOut, '−')] : []), ln('Tồn quỹ đầu kỳ', X.open, '=', 1)] };
           case 'in': { const nm = { egg: 'Thu tiền bán trứng', von: 'Vốn góp', tl: 'Bán gà loại', vay: 'Tiền vay', hoancp: 'Chi phí được hoàn lại', gopdt: (() => { const n = [...new Set(M.coInv.map(x => String(x.text || '').trim()).filter(Boolean))]; return n.length === 1 ? n[0] : 'Bên khác góp chung đầu tư'; })(), khac: 'Thu khác / thu nhập khác' }[arg];
             const why = { egg: 'Các khoản trong Sổ thu là tiền bán trứng (nội dung có số quả "…q", "bán trứng", "tiền trứng" hoặc tên đợt).', von: 'Các khoản trong Sổ thu có nội dung trùng đúng tên người góp ở bảng Vốn góp và cổ phần.', tl: 'Các khoản trong Sổ thu có chữ "bán gà, bán xác, gà loại, gà thải, thanh lý" – tiền bán gà cuối lứa. Là tiền vào; riêng phần chênh so với giá trị thu hồi đã ước tính mới tính vào lợi nhuận.', gopdt: 'Khoản thu có chữ "góp" nhưng không phải tên cổ đông (vd "Trại lợn góp TBA"): tiền bên khác góp chung để đầu tư. <b>Không phải thu nhập</b>; được <b>ghi giảm nguyên giá</b> khoản đầu tư tương ứng (trạm biến áp/TBA → Điện mặt trời; còn lại tìm theo từ khoá: điện, đường, giếng, xây…) nên khấu hao cũng giảm theo. Ở Dòng tiền vẫn là tiền vào (để tổng khớp Sheet), ghi chú rõ không phải thu nhập.', hoancp: 'Khoản thu có chữ "hoàn / trả lại" (vd "chuyển hoàn cước xe") mà không ghép được với một khoản chuyển nhầm. Đây là tiền chi phí được trả lại nên <b>ghi giảm chi phí vận hành</b>, không phải thu nhập. Vẫn là tiền vào ở Dòng tiền.', vay: 'Các khoản trong Sổ thu có chữ "vay / mượn" (không có chữ "lãi"). Đây là khoản nợ phải trả, không phải thu nhập nên không tính vào lợi nhuận.', khac: 'Các khoản thu còn lại (lãi tiền gửi, thu nhập khác…). Được tính vào <b>lợi nhuận</b> (thu nhập khác) và vào <b>tiền vào</b>. Không gồm: bán trứng, góp vốn, góp chung đầu tư, bán gà loại, tiền vay, tiền chi phí được hoàn lại, khoản chuyển nhầm được hoàn lại.' }[arg];
             const list = thIn.filter(r => r.kind === arg);
             if (arg === 'von') return { t: 'Vốn góp (thực góp)', why: why + ' Tiền đã trả lại cho người góp (hoàn trả vốn) được trừ ra, nên đây là số vốn thực góp.', calc: [ln('Tiền góp đã nhận', sumBy(list, r => r.amount), '+'), ln('Hoàn trả vốn góp', C.refund, '−'), ln('Vốn thực góp', sumBy(list, r => r.amount) - C.refund, '=', 1)], lt: 'Các khoản góp và hoàn trả', cols: thuCols, rows: thuRows(list).concat(refIn.map(r => ({ c: [r.date ? dmy(r.date) : (r.dateText || '—'), `${r.text || '—'} (hoàn trả · Chi dòng ${r.row})`, 'Hoàn trả vốn', mf(-r.amount)], v: -r.amount }))) };
             return { t: nm, why, calc: [ln(nm, sumBy(list, r => r.amount), '=', 1)], lt: 'Các khoản thu', cols: thuCols, rows: thuRows(list) }; }
+          case 'tg': { const inn = arg === 'in', list = inn ? M.thu.filter(r => r.kind === 'tgrut' && txInR(r, R.from, R.to, R.all)) : (M.deps || []).filter(r => txInR(r, R.from, R.to, R.all));
+            return inn ? { t: 'Rút tiền gửi ngân hàng về', why: 'Tiền GỐC rút từ sổ tiết kiệm về tiền mặt (tất toán). Đây là tiền của trại quay về két, <b>không phải thu nhập</b>; chỉ tiền lãi mới tính vào lợi nhuận (dòng "Lãi tiền gửi ngân hàng").', calc: [ln('Rút gốc về', sumBy(list, r => r.amount), '=', 1)], lt: 'Các khoản thu', cols: thuCols, rows: thuRows(list) }
+              : { t: 'Gửi tiền vào ngân hàng', why: 'Tiền mặt đưa đi gửi tiết kiệm và lãi nhập gốc. Đây là <b>chuyển tiền</b> từ két sang ngân hàng, <b>không phải chi phí</b>: lợi nhuận không đổi, chỉ tồn quỹ tiền mặt giảm. Số đang gửi xem ở thẻ "Tiền gửi ngân hàng".', calc: [ln('Gửi tiền', sumBy(list, r => r.amount), '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(list) }; }
           case 'loanPay': { const list = M.loanPays.filter(r => txInR(r, R.from, R.to, R.all)); return { t: 'Trả nợ gốc vay', why: 'Khoản chi có chữ "trả nợ / trả gốc / trả vay" (không có chữ "lãi"). Trả gốc làm giảm nợ, <b>không phải chi phí</b>; lãi vay vẫn tính là chi phí.', calc: [ln('Trả nợ gốc vay', sumBy(list, r => r.amount), '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(list) }; }
           case 'ks': { const list = thIn.filter(r => r.kind === 'khac' && khacSubOf(r) === arg); const nm = KHAC_SUB_VN[arg] || 'Thu khác';
-            const why = { lai: 'Khoản thu có chữ "lãi tiền gửi / lãi ngân hàng". Là <b>thu nhập tài chính</b>: tính vào lợi nhuận và vào tiền vào.', phan: 'Khoản thu có chữ "bán phân". Là <b>thu nhập khác</b> từ sản phẩm phụ: tính vào lợi nhuận và vào tiền vào.', khac: 'Các khoản thu còn lại không thuộc loại nào ở trên: tính vào lợi nhuận và vào tiền vào.' }[arg] || '';
+            const why = { tk: 'Tổng lãi của sổ tiết kiệm, ghi <b>một lần khi rút tiền về</b> (= tiền ngân hàng trả về − tiền gốc). Tách riêng với lãi hằng tháng của tài khoản thanh toán. Là <b>thu nhập tài chính</b>: tính vào lợi nhuận và vào tiền vào.', lai: 'Khoản thu có chữ "lãi tiền gửi / lãi ngân hàng". Là <b>thu nhập tài chính</b>: tính vào lợi nhuận và vào tiền vào.', phan: 'Khoản thu có chữ "bán phân". Là <b>thu nhập khác</b> từ sản phẩm phụ: tính vào lợi nhuận và vào tiền vào.', khac: 'Các khoản thu còn lại không thuộc loại nào ở trên: tính vào lợi nhuận và vào tiền vào.' }[arg] || '';
             return { t: nm, why, calc: [ln(nm, sumBy(list, r => r.amount), '=', 1)], lt: 'Các khoản thu', cols: thuCols, rows: thuRows(list) }; }
           case 'tlGain': { const list = M.tlRows.filter(r => txInR(r, R.from, R.to, R.all)); return { t: 'Lãi / lỗ bán gà loại', why: 'Tiền bán gà loại cuối lứa trừ đi <b>giá trị thu hồi đã ước tính</b> (phần này đã không bị khấu hao, nên không tính lại vào lợi nhuận). Bán được nhiều hơn ước tính là lãi, ít hơn là lỗ. Giá trị thu hồi đặt ở thẻ "Cài đặt khấu hao".',
             calc: [ln('Tiền bán gà loại', sumBy(list, r => r.amount), '+'), ln('Giá trị thu hồi đã ước tính', sumBy(list, r => r.salvUsed), '−'), ln('Lãi / lỗ', sumBy(list, r => r.gain), '=', 1)], lt: 'Các lần bán', cols: ['Ngày', 'Nội dung', 'Thu hồi đã ước tính', 'Lãi / lỗ'], rows: list.map(r => ({ c: [r.date ? dmy(r.date) : (r.dateText || '—'), `${r.text || '—'} · ${mf(r.amount)}`, mf(r.salvUsed), mf(r.gain)], v: r.gain })) }; }
-          case 'inAll': return { t: 'Tổng tiền vào', why: 'Toàn bộ các khoản trong Sổ thu trong kỳ – khớp "TỔNG THU" của Google Sheet. Gồm cả các khoản <b>không phải thu nhập</b> (vốn góp, góp chung đầu tư, tiền chi phí được hoàn lại, tiền chuyển nhầm được trả về…); các khoản này không tính vào lợi nhuận.', calc: [ln('Thu bán trứng', C.egg, '+'), ln('Vốn góp (gồm tiền góp thừa)', C.von, '+'), ...(C.gopdt ? [ln(gopLabelOf(), C.gopdt, '+')] : []), ...(C.tl ? [ln('Bán gà loại', C.tl, '+')] : []), ...(C.vay ? [ln('Tiền vay', C.vay, '+')] : []), ...(C.hoancp ? [ln('Chi phí được hoàn lại', C.hoancp, '+')] : []), ...['lai', 'phan', 'khac'].filter(k => C.khacSub[k]).map(k => ln(KHAC_SUB_VN[k], C.khacSub[k], '+')), ...(C.passIn ? [ln('Tiền chuyển nhầm được trả về', C.passIn, '+')] : []), ln('Tổng tiền vào', X.inSum, '=', 1)], lt: 'Các khoản thu', cols: thuCols, rows: thuRows(thIn.concat(M.passPairs.filter(o => o.t && txInR(o.t, R.from, R.to, R.all)).map(o => ({ ...o.t, kind: 'khac' })))) };
+          case 'inAll': return { t: 'Tổng tiền vào', why: 'Toàn bộ các khoản trong Sổ thu trong kỳ – khớp "TỔNG THU" của Google Sheet. Gồm cả các khoản <b>không phải thu nhập</b> (vốn góp, góp chung đầu tư, tiền chi phí được hoàn lại, tiền chuyển nhầm được trả về…); các khoản này không tính vào lợi nhuận.', calc: [ln('Thu bán trứng', C.egg, '+'), ln('Vốn góp (gồm tiền góp thừa)', C.von, '+'), ...(C.gopdt ? [ln(gopLabelOf(), C.gopdt, '+')] : []), ...(C.tl ? [ln('Bán gà loại', C.tl, '+')] : []), ...(C.vay ? [ln('Tiền vay', C.vay, '+')] : []), ...(C.hoancp ? [ln('Chi phí được hoàn lại', C.hoancp, '+')] : []), ...['tk', 'lai', 'phan', 'khac'].filter(k => C.khacSub[k]).map(k => ln(KHAC_SUB_VN[k], C.khacSub[k], '+')), ...(C.tgIn ? [ln('Rút tiền gửi ngân hàng về', C.tgIn, '+')] : []), ...(C.passIn ? [ln('Tiền chuyển nhầm được trả về', C.passIn, '+')] : []), ln('Tổng tiền vào', X.inSum, '=', 1)], lt: 'Các khoản thu', cols: thuCols, rows: thuRows(thIn.concat(M.passPairs.filter(o => o.t && txInR(o.t, R.from, R.to, R.all)).map(o => ({ ...o.t, kind: 'khac' })))) };
           case 'inv': return { t: 'Chi đầu tư', why: 'Tiền đã trả ra trong kỳ cho các khoản có khấu hao (theo thẻ "Cài đặt khấu hao"). Khác với khấu hao (là phần hao mòn được tính vào chi phí).', calc: [ln('Chi đầu tư', C.invest, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(invIn) };
-          case 'outAll': return { t: 'Tổng tiền ra', why: 'Toàn bộ các khoản trong Sổ chi trong kỳ – khớp "TỔNG CHI" của Google Sheet. Gồm cả các khoản <b>không phải chi phí</b> (chi đầu tư, trả nợ gốc vay, hoàn trả tiền góp thừa, chuyển nhầm…).', calc: [ln('Chi phí vận hành', C.opexCash, '+'), ln('Chi đầu tư', C.invest, '+'), ...(C.loanPay ? [ln('Trả nợ gốc vay', C.loanPay, '+')] : []), ...(C.refund ? [ln('Hoàn trả tiền góp thừa', C.refund, '+')] : []), ...(C.passOut ? [ln('Chuyển nhầm (đã được trả về)', C.passOut, '+')] : []), ln('Tổng tiền ra', X.outSum, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(opCashIn.concat(invIn, M.loanPays.filter(r => txInR(r, R.from, R.to, R.all)), refIn, M.passPairs.filter(o => txInR(o.c, R.from, R.to, R.all)).map(o => o.c))) };
+          case 'outAll': return { t: 'Tổng tiền ra', why: 'Toàn bộ các khoản trong Sổ chi trong kỳ – khớp "TỔNG CHI" của Google Sheet. Gồm cả các khoản <b>không phải chi phí</b> (chi đầu tư, trả nợ gốc vay, hoàn trả tiền góp thừa, chuyển nhầm…).', calc: [ln('Chi phí vận hành', C.opexCash, '+'), ln('Chi đầu tư', C.invest, '+'), ...(C.loanPay ? [ln('Trả nợ gốc vay', C.loanPay, '+')] : []), ...(C.refund ? [ln('Hoàn trả tiền góp thừa', C.refund, '+')] : []), ...(C.div ? [ln('Tạm chia lợi nhuận', C.div, '+')] : []), ...(C.tgOut ? [ln('Gửi tiền vào ngân hàng', C.tgOut, '+')] : []), ...(C.passOut ? [ln('Chuyển nhầm (đã được trả về)', C.passOut, '+')] : []), ln('Tổng tiền ra', X.outSum, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(opCashIn.concat(invIn, M.loanPays.filter(r => txInR(r, R.from, R.to, R.all)), refIn, (M.divs || []).filter(r => txInR(r, R.from, R.to, R.all)), (M.deps || []).filter(r => txInR(r, R.from, R.to, R.all)), M.passPairs.filter(o => txInR(o.c, R.from, R.to, R.all)).map(o => o.c))) };
           case 'div': return { t: 'Tạm chia lợi nhuận' + (arg ? ' ' + arg.replace(/^Đợt/, 'đợt') : ''), why: 'Tiền chia cho cổ đông theo tỷ lệ vốn khi lứa còn đang nuôi (tạm ứng lợi nhuận). Đây <b>không phải chi phí</b> nên không trừ vào lợi nhuận; là phân phối vốn chủ sở hữu: làm giảm tồn quỹ và giảm lợi nhuận chưa chia. Phần chia vượt lãi tạm tính của lứa được coi là hoàn vốn. Cuối lứa quyết toán trừ lại số đã tạm chia. App nhận ra khoản này khi mục chi là "Tạm chia lợi nhuận" hoặc nội dung có chữ "tạm chia / chia lãi / chia lợi nhuận / cổ tức".', calc: [ln('Tạm chia lợi nhuận', sumBy(divIn, r => r.amount), '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(divIn) };
           case 'refund': return { t: 'Hoàn trả vốn góp', why: 'Tiền trả lại cho người góp vốn (ví dụ góp thừa). Đây <b>không phải chi phí</b> nên không trừ vào lợi nhuận; chỉ làm giảm tồn quỹ và giảm số vốn góp thực tế. App nhận ra khoản này khi nội dung có chữ "hoàn / trả lại / rút" kèm tên người góp, hoặc ghi "hoàn vốn / trả vốn / rút vốn".', calc: [ln('Hoàn trả vốn góp', C.refund, '=', 1)], lt: 'Các khoản chi', cols: chiCols, rows: chiRows(refIn) };
           case 'flow': return { t: 'Lưu chuyển trong kỳ', why: 'Tiền vào trừ tiền ra trong kỳ: dương là quỹ tăng, âm là quỹ giảm.', calc: [ln('Tổng tiền vào', X.inSum, '+'), ln('Tổng tiền ra', X.outSum, '−'), ln('Lưu chuyển', X.inSum - X.outSum, '=', 1)] };
@@ -3940,7 +3995,7 @@
         out.push({ id: 'qty', bad: diff.length, t: diff.length ? `<b>${diff.length} ngày số trứng ở Sổ xuất hàng khác tab Trang trại.</b>` : 'Số trứng ở Sổ xuất hàng khớp tab Trang trại.', h: 'Có thể do sửa tay ô số lượng trong Sheet. Doanh thu đang tính theo Sổ xuất hàng.',
           rows: () => diff.slice().reverse().map(o => ({ c: [dmy(o.r.date), `${numberFormat.format(o.r.qty)} / ${numberFormat.format(o.r.red || 0)}`, `${numberFormat.format(o.w)} / ${numberFormat.format(o.rd)}`, mf((o.w - o.r.qty) * (o.r.price || 0) + (o.rd - (o.r.red || 0)) * (o.r.redPrice || 0))], v: (o.w - o.r.qty) * (o.r.price || 0) + (o.rd - (o.r.red || 0)) * (o.r.redPrice || 0) })), cols: ['Ngày', 'Xuất hàng (trắng / đỏ)', 'Trang trại (trắng / đỏ)', 'Chênh lệch tiền'] });
         // 3. khoản chi chưa có mục
-        const noCat = M.chi.filter(r => !r.cat && !r.refund && !r.div && (R.all || inP(r)));
+        const noCat = M.chi.filter(r => !r.cat && !r.refund && !r.div && !r.dep && (R.all || inP(r)));
         out.push({ id: 'noCat', bad: noCat.length, t: noCat.length ? `<b>${noCat.length} khoản chi chưa có mục</b> (${mf(sumBy(noCat, r => r.amount))}) → đang tính là chi phí vận hành; nếu là đầu tư thì lợi nhuận đang bị tính thấp.` : 'Mọi khoản chi đều đã có mục.', h: 'Vào Thu chi → Sửa khoản đó và chọn mục.',
           rows: () => noCat.slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).map(r => ({ c: [r.date ? dmy(r.date) : (r.dateText || '—'), r.text || '—', 'dòng ' + r.row, mf(r.amount)], v: r.amount })), cols: ['Ngày', 'Nội dung', 'Vị trí trong Sheet', 'Số tiền'] });
         // 4. ngày tương lai / thiếu năm
@@ -5326,6 +5381,8 @@
         $('popSheet').classList.toggle('wide', kind === 'batch');
         if (kind === 'cat') { const sel = $('finCat'); $('popBody').innerHTML = `<div class="cat-chips">${[...sel.options].map(o => `<button type="button" data-cv="${escapeHtml(o.value)}" class="${o.value === sel.value ? 'on' : ''}">${escapeHtml(o.value ? o.textContent : 'Tất cả')}</button>`).join('')}</div>`; $('popTitle').textContent = 'Lọc theo mục chi'; }
         else if (kind === 'div') { $('popBody').innerHTML = divPopHtml(); $('popTitle').textContent = 'Lập đợt tạm chia lợi nhuận'; divPreview(); }
+        else if (kind === 'tgNew') { $('popBody').innerHTML = tgNewHtml(); $('popTitle').textContent = 'Gửi tiền vào ngân hàng'; tgNewPreview(); }
+        else if (kind === 'tgBook') { $('popBody').innerHTML = tgBookHtml(arg); $('popTitle').textContent = 'Sổ tiền gửi'; tgBookPreview(); }
         else if (kind === 'labk') { $('popBody').innerHTML = labDash.html[arg] || ''; $('popTitle').textContent = labDash.title[arg] || ''; }
         else if (kind === 'day') { $('popBody').innerHTML = salesDayHtml(arg); $('popTitle').textContent = 'Ngày ' + dmy(arg) + ' (' + WD7[new Date(arg + 'T00:00:00Z').getUTCDay()] + ')'; }
         else {
@@ -5899,7 +5956,7 @@
       // và giảm lợi nhuận chưa chia. Phần lãi của mỗi đợt xếp theo thứ tự ngày, trong giới hạn lãi tạm tính của lứa; phần chia vượt lãi = hoàn vốn
       // (giảm vốn góp của người nhận). Cuối lứa: phần còn được nhận = lãi lứa × tỷ lệ − đã tạm chia.
       const nameKey = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/\s+/g, ' ').trim();
-      const tcCashOf = X0 => (X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn) - (X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut);
+      const tcCashOf = X0 => (X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn + (X0.tgIn || 0)) - (X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut + (X0.tgOut || 0));
       const divKeyOf = r => { const m = /đ[ợo]t\s*(\d+)/i.exec(String(r.text || '').normalize('NFC')); return m ? 'Đợt ' + m[1] : 'Ngày ' + (r.date ? dmy(r.date) : '—'); };
       function divGroups(rows) { const out = []; rows.forEach(r => { const k = divKeyOf(r); let g = out.find(x => x.key === k); if (!g) out.push(g = { key: k, date: r.date || '', amount: 0 }); g.amount += r.amount; if (r.date && (!g.date || r.date < g.date)) g.date = r.date; }); return out.sort((x, y) => String(x.date || '9').localeCompare(String(y.date || '9'))); }
       function divCalc(M, l) {
@@ -6037,6 +6094,177 @@
       $('popBody').addEventListener('input', e => { if (e.target.closest('#divForm')) divPreview(); });
       $('popBody').addEventListener('click', e => { if (e.target.closest('#divCancel')) popClose(); });
       $('popBody').addEventListener('submit', e => { if (e.target.id === 'divForm') { e.preventDefault(); divSubmit(); } });
+      // ===== z22: TIỀN GỬI NGÂN HÀNG
+      function tgParse(t) {
+        t = String(t || '').normalize('NFC');
+        const rate = /(\d+(?:[.,]\d+)?)\s*%/.exec(t), term = /k[ỳy]\s*h[ạa]n\s*(\d+)\s*th[áa]ng/i.exec(t), bank = /g[ửu]i\s*ti[ếe]t\s*ki[ệe]m\s+([^·\[]+?)(?:\s+s[ốo]\s*th[ẻe]\s*(\w+))?\s*(?:·|\[|$)/i.exec(t);
+        return { rate: rate ? Number(rate[1].replace(',', '.')) : 0, term: term ? +term[1] : 0, cap: /nh[ậa]p\s*g[ốo]c/i.test(t), bank: bank ? bank[1].trim() : '', no: bank && bank[2] ? bank[2] : '' };
+      }
+      function tgBooks(M) {
+        const map = new Map(), get = id => { let b = map.get(id); if (!b) map.set(id, b = { id, deps: [], lais: [], outs: [] }); return b; }, tagOf = r => { const m = TG_TAG.exec(String(r.text || '')); return m ? m[1] : '~'; };
+        (M.deps || []).filter(r => !r.future).forEach(r => get(tagOf(r)).deps.push(r));
+        (M.thu || []).filter(r => !r.future).forEach(r => { if (r.kind === 'tgrut') get(tagOf(r)).outs.push(r); else if (r.kind === 'khac' && tagOf(r) !== '~') get(tagOf(r)).lais.push(r); });
+        const today = serverToday(), byD = (x, y) => String(x.date || '').localeCompare(String(y.date || '')) || x.row - y.row, dd = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+        return [...map.values()].filter(b => b.deps.length).map(b => {
+          b.deps.sort(byD); b.lais.sort(byD); b.outs.sort(byD);
+          const first = b.deps[0], p = b.id === '~' ? { rate: 0, term: 0, cap: false, bank: '' } : tgParse(first.text);
+          const start = first.date || today, principal = sumBy(b.deps, r => r.amount), outSum = sumBy(b.outs, r => r.amount), lai = sumBy(b.lais, r => r.amount);
+          const closed = b.outs.length > 0 && outSum >= principal, bal = closed ? 0 : principal - outSum;
+          // Liam 17/12: lãi CHỈ ghi vào dự án khi rút tiền về (tổng lãi = tiền nhận về − gốc). Trong lúc gửi chỉ hiện LÃI TẠM TÍNH:
+          // kỳ trả lãi 1 tháng, lãi nhập gốc (lãi kép) – ngân hàng tính theo số ngày thực tế / 365; chỉ tính các kỳ ĐÃ tròn tháng.
+          let est = bal, d = start, n = 0;
+          while (bal > 0 && p.rate && addMonthsIso(start, n + 1) <= today && n < 600) { const nd = addMonthsIso(start, n + 1), base = p.cap ? est : bal; est += Math.round(base * p.rate / 100 * dd(d, nd) / 365); d = nd; n++; }
+          const next = addMonthsIso(start, n + 1), nextLai = bal && p.rate ? Math.round((p.cap ? est : bal) * p.rate / 100 * dd(d, next) / 365) : 0;
+          const roll = p.cap && p.term > 0, mat = p.term ? addMonthsIso(start, roll ? p.term * (Math.floor(n / p.term) + 1) : p.term) : '';
+          const st = closed ? ['done', 'Đã rút về'] : !roll && mat && today >= mat ? ['due', 'Đã đáo hạn'] : !roll && mat && dd(today, mat) <= 7 ? ['', 'Sắp đáo hạn'] : ['', ''];
+          return { ...p, roll, id: b.id, bank: p.bank || (b.id === '~' ? 'Chưa gắn mã sổ' : 'Ngân hàng'), start, bal, principal, lai, accr: est - bal, est, n, next, nextLai, mat, closed, st, rows: b };
+        }).sort((x, y) => (x.closed - y.closed) || x.start.localeCompare(y.start));
+      }
+      let tgCtx = null;
+      const tgRate = v => String(v).replace('.', ',') + '%/năm', tgTerm = b => b.term ? b.term + ' tháng' : 'không kỳ hạn';
+      function renderTg(M) {
+        const card = $('tcTgCard'), books = tgBooks(M), cash = tcCashOf(tcCalc(M, '0000-01-01', M.today, true)), mf = moneyFull;
+        tgCtx = { M, books, cash };
+        card.hidden = !books.length && !isAdmin(); $('tcTgAdd').hidden = !isAdmin();
+        const open = books.filter(b => !b.closed), box = (cls, lab, v) => `<div class="${cls}"><span>${lab}</span><b>${v}</b></div>`;
+        $('tcTgKpis').innerHTML = box('paid', 'Tiền gốc đang gửi', mf(sumBy(open, b => b.bal))) + box('left', 'Lãi tạm tính (chưa ghi)', mf(sumBy(open, b => b.accr))) + box('', 'Lãi đã ghi khi rút về', mf(sumBy(books, b => b.lai))) + box('cash', 'Tiền mặt hiện có', mf(cash));
+        $('tcTgList').innerHTML = books.length ? `<thead><tr><th>Sổ tiền gửi</th><th class="number">Tiền gốc</th><th class="number">Lãi tạm tính</th><th class="number">Số dư tạm tính</th></tr></thead><tbody>${books.map(b => `<tr data-tgb="${escapeHtml(b.id)}"><td><b>${escapeHtml(b.bank)}</b><span class="tc-pct">${b.start ? dmy(b.start) : '—'}${b.rate ? ' · ' + tgRate(b.rate) : ''} · ${tgTerm(b)}${b.cap ? ' · lãi nhập gốc' : ''}${b.roll ? ', tự gửi tiếp' : ''}</span>${b.st[1] ? `<br><span class="tg-st ${b.st[0]}">${b.st[1]}${b.mat && !b.closed && !b.roll ? ' · đáo hạn ' + dmy(b.mat) : ''}${b.closed && b.lai ? ' · lãi ' + mf(b.lai) : ''}</span>` : ''}</td><td class="number" data-l="Tiền gốc">${mf(b.closed ? b.principal : b.bal)}</td><td class="number" data-l="Lãi tạm tính">${b.closed ? '—' : `${mf(b.accr)}<br><span class="tc-pct">${b.n} kỳ · kỳ tới ${dmy(b.next)}</span>`}</td><td class="number" data-l="Số dư tạm tính">${b.closed ? '—' : mf(b.est)}</td></tr>`).join('')}</tbody>` : `<tbody><tr><td class="alt-note">Chưa có sổ tiền gửi nào. Bấm "Gửi tiền" khi đưa tiền mặt đi gửi ngân hàng.</td></tr></tbody>`;
+      }
+      function tgNum(id) { return Math.round(Number(String(($(id) || {}).value || '').replace(/\D/g, '')) || 0); }
+      function tgNewHtml() {
+        const c = tgCtx || { cash: 0 };
+        return `<form class="div-pop" id="tgNewForm" novalidate><div class="tg-ocr"><button type="button" class="rpt-btn" id="tgOcrBtn" title="Chụp / chọn ảnh sổ tiết kiệm để app tự điền"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Đọc từ ảnh sổ</span></button><input type="file" id="tgOcrFile" accept="image/*" multiple hidden><span class="alt-note" id="tgOcrMsg"></span></div><p class="alt-note" style="margin-top:0">Tiền mặt hiện có <b>${moneyFull(c.cash)}</b></p>
+          <div class="div-f"><label>Ngày gửi<input type="date" id="tgDate" value="${escapeHtml(serverToday())}" required></label><label>Ngân hàng<input type="text" id="tgBank" maxlength="40" placeholder="Vietcombank" required></label><label class="tg-wide">Số tiền gửi (đ)<input type="text" inputmode="numeric" id="tgAmt" autocomplete="off" placeholder="2.500.000.000"></label>
+          <label>Lãi suất (%/năm)<input type="text" inputmode="decimal" id="tgRate" autocomplete="off" placeholder="4,75"></label><label>Kỳ hạn<select id="tgTerm"><option value="0">Không kỳ hạn</option>${[1, 2, 3, 6, 9, 12, 13, 18, 24, 36].map(n => `<option value="${n}">${n} tháng</option>`).join('')}</select></label><label>Tiền lãi<select id="tgCap"><option value="1">Nhập gốc, tự gửi tiếp</option><option value="0">Rút về tiền mặt</option></select></label><label>Số thẻ / số sổ<input type="text" id="tgNo" maxlength="20" autocomplete="off" placeholder="không bắt buộc"></label></div>
+          <div id="tgPrev" class="div-sum"></div><p class="alt-note" id="tgMsg" role="status"></p>
+          <div class="div-act"><button type="button" class="button button-secondary" data-tgx>Huỷ</button><button type="submit" class="button button-primary" id="tgGo" disabled>Ghi khoản gửi</button></div></form>`;
+      }
+      // Đọc ảnh sổ / thẻ tiết kiệm (chữ in của ngân hàng) → điền sẵn: ngân hàng, ngày gửi, số tiền, lãi suất, kỳ hạn, lãi nhập gốc, số thẻ.
+      // Ảnh chụp thường mờ / có dấu đỏ nên KHÔNG ghi thẳng: chỉ điền vào ô để người dùng kiểm tra rồi mới bấm Ghi.
+      const TG_BANKS = [['Vietcombank', /vietcom|\bvcb\b|ngo[aạ]i\s*th[uư][oơ]ng/i], ['Agribank', /agri|n[oô]ng\s*nghi[eệ]p/i], ['BIDV', /bidv|đ[aầ]u\s*t[uư]\s*v[aà]\s*ph[aá]t/i], ['VietinBank', /vietin|c[oô]ng\s*th[uư][oơ]ng/i], ['Techcombank', /techcom/i], ['MB', /\bmb\s*bank|qu[aâ]n\s*đ[oộ]i/i], ['ACB', /\bacb\b|[aá]\s*ch[aâ]u/i], ['Sacombank', /sacom/i], ['VPBank', /vpbank/i], ['LienVietPostBank', /lienviet|lpbank/i]];
+      function tgOcrWords(t) {   // "Hai ty nam tram trieu dong chan" → 2.500.000.000 (số tiền bằng chữ in trên sổ, không dấu)
+        const D = { khong: 0, mot: 1, mots: 1, hai: 2, ba: 3, bon: 4, tu: 4, nam: 5, lam: 5, sau: 6, bay: 7, tam: 8, chin: 9, muoi: 10, muoj: 10 };
+        const w = String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().match(/[a-z]+/g) || [];
+        const i0 = w.findIndex((x, i) => x in D && /^(ty|trieu|nghin|ngan|tram|muoi|dong)$/.test(w[i + 1] || '')); if (i0 < 0) return 0;
+        let total = 0, grp = 0, cur = 0, seen = false;
+        for (let i = i0; i < w.length && i < i0 + 30; i++) {
+          const x = w[i];
+          if (x in D && x !== 'muoi') { cur = cur >= 10 && cur % 10 === 0 ? cur + D[x] : D[x]; seen = true; }
+          else if (x === 'muoi') { cur = (cur || 1) * 10; }
+          else if (x === 'tram') { grp += (cur || 1) * 100; cur = 0; }
+          else if (x === 'ty') { total += (grp + cur) * 1e9; grp = 0; cur = 0; }
+          else if (x === 'trieu') { total += (grp + cur) * 1e6; grp = 0; cur = 0; }
+          else if (x === 'nghin' || x === 'ngan') { total += (grp + cur) * 1e3; grp = 0; cur = 0; }
+          else if (x === 'le' || x === 'linh') continue;
+          else break;
+        }
+        return seen ? total + grp + cur : 0;
+      }
+      function tgOcrParse(text) {
+        const t = String(text || '').normalize('NFC').replace(/[lI|T](?=\d\s*[-/.]\s*\d{1,2}\s*[-/.]\s*\d)/g, '1'), out = {};   // OCR hay đọc nhầm 1 thành l / I / T trước ngày
+        const b = TG_BANKS.find(x => x[1].test(t)); if (b) out.bank = b[0];
+        const nums = (t.match(/\d{1,3}(?:[ .,]\d{3}){2,}/g) || []).map(x => Number(x.replace(/\D/g, ''))).filter(v => v >= 1e6 && v < 1e12);
+        const byWords = tgOcrWords(t);
+        if (byWords >= 1e6 && (!nums.length || nums.includes(byWords))) out.amount = byWords; else if (nums.length) out.amount = Math.max(...nums); else if (byWords >= 1e6) out.amount = byWords;
+        const now = Number(serverToday().slice(0, 4)), dates = [];
+        t.replace(/(?<![\d.,])(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4}|\d{2})(?![\d.,])/g, (_, d, m, y) => { y = +y < 100 ? 2000 + +y : +y; if (y >= now - 2 && y <= now + 5 && +m >= 1 && +m <= 12 && +d >= 1 && +d <= 31) dates.push(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`); return _; });
+        const ds = [...new Set(dates)].sort(); if (ds.length) { out.date = ds[0]; if (ds.length > 1 && ds[ds.length - 1] > ds[0]) out.due = ds[ds.length - 1]; }
+        const tm = /(?:k[ỳy]\s*h[ạa]n|term)[^\d\n]{0,25}(\d{1,3})\D{0,8}(?:th[aá]ng|month)/i.exec(t) || /(?<![\d.,-])0*(\d{1,2})\D{0,6}(?:TH[AÁ]NG|th[áa]ng)(?!\s*\d)/.exec(t);
+        if (tm && +tm[1] >= 1 && +tm[1] <= 60) out.term = +tm[1];
+        else if (out.date && out.due) { const mm = Math.round((Date.parse(out.due) - Date.parse(out.date)) / 864e5 / 30.44); if (mm >= 1 && mm <= 60) out.term = mm; }
+        const rs = [...t.matchAll(/(?<![\d.,\-/])(\d{1,2}[.,]\d{1,4})(?![\d\-/]|[.,]\d)\s*(%)?/g)].map(m => ({ v: Number(m[1].replace(',', '.')), pct: !!m[2], ctx: /l[aã]i\s*su[aấ]t|int\.?\s*rate|%\s*\/?\s*n[aă]m|gui|gửi/i.test(t.slice(Math.max(0, m.index - 60), m.index)) })).filter(x => x.v >= 0.1 && x.v <= 15 && (x.pct || x.ctx));
+        if (rs.length) out.rate = (rs.find(x => x.pct) || rs[0]).v;
+        if (/nh[aậ]p\s*g[oọốộ]c/i.test(t)) out.cap = true;
+        const no = /s[ốo]\s*th[ẻe][^\d\n]{0,15}(\d{6,12})\b/i.exec(t) || /s[ốo]\s*s[ổo][^\d\n]{0,15}(\d{6,12})\b/i.exec(t); if (no) out.no = no[1];
+        return out;
+      }
+      async function tgOcrRun(files) {
+        const msg = $('tgOcrMsg'), btn = $('tgOcrBtn'); if (!files || !files.length || !msg) return;
+        btn.disabled = true; msg.textContent = 'Đang tải bộ đọc chữ… (lần đầu hơi lâu, cần có mạng)';
+        try {
+          const T = await loadTesseract(); let text = '';
+          for (let i = 0; i < files.length && i < 3; i++) {
+            const canvas = await prepareImage(files[i]);
+            const r = await T.recognize(canvas, 'vie', { logger: m => { if (m.status === 'recognizing text' && $('tgOcrMsg')) $('tgOcrMsg').textContent = `Đang đọc ảnh ${i + 1}/${files.length}… ${Math.round((m.progress || 0) * 100)}%`; } });
+            text += '\n' + String(r && r.data && r.data.text || '');
+          }
+          if (!$('tgNewForm')) return;
+          const o = tgOcrParse(text), got = [], miss = [], fmt = v => numberFormat.format(v);
+          const set = (id, v, lab) => { if (v === undefined || v === '') { miss.push(lab); return; } $(id).value = v; got.push(lab); };
+          set('tgBank', o.bank, 'ngân hàng'); set('tgDate', o.date, 'ngày gửi'); set('tgAmt', o.amount ? fmt(o.amount) : undefined, 'số tiền');
+          set('tgRate', o.rate ? String(o.rate).replace('.', ',') : undefined, 'lãi suất');
+          if (o.term && [...$('tgTerm').options].some(x => +x.value === o.term)) set('tgTerm', String(o.term), 'kỳ hạn'); else miss.push('kỳ hạn');
+          if (o.cap) $('tgCap').value = '1'; if (o.no) $('tgNo').value = o.no;
+          tgNewPreview();
+          msg.textContent = got.length ? `Đã điền: ${got.join(', ')}${o.due ? ' · ngày đến hạn ' + dmy(o.due) : ''}.${miss.length ? ' Chưa đọc được: ' + miss.join(', ') + ' – nhập tay.' : ''} Hãy kiểm tra lại trước khi ghi.` : 'Không đọc được thông tin từ ảnh – hãy chụp rõ, thẳng, đủ sáng hoặc nhập tay.';
+        } catch (e) { msg.textContent = 'Chưa đọc được ảnh: ' + (e && e.message || e); }
+        finally { if ($('tgOcrBtn')) $('tgOcrBtn').disabled = false; if ($('tgOcrFile')) $('tgOcrFile').value = ''; }
+      }
+      function tgNewPreview() {
+        const c = tgCtx; if (!c || !$('tgPrev')) return;
+        const amt = tgNum('tgAmt'), rate = Number(String($('tgRate').value).replace(',', '.')) || 0, mf = moneyFull, over = amt > c.cash;
+        $('tgPrev').innerHTML = amt > 0 ? `<span>Tiền mặt sau khi gửi: <b class="${over ? 'tc-neg' : ''}">${mf(c.cash - amt)}</b></span>${rate ? `<span>Lãi tạm tính mỗi tháng: <b>~ ${mf(Math.round(amt * rate / 100 / 12))}</b> <span class="tc-pct">chỉ ghi vào dự án khi rút về</span></span>` : ''}${+$('tgTerm').value ? `<span>${$('tgCap').value === '1' ? 'Hết kỳ đầu' : 'Đáo hạn'}: <b>${dmy(addMonthsIso($('tgDate').value || serverToday(), +$('tgTerm').value))}</b>${$('tgCap').value === '1' ? ' – chưa rút thì tự gửi tiếp kỳ mới' : ''}</span>` : ''}` : '';
+        $('tgMsg').textContent = over ? 'Không đủ tiền mặt: số gửi lớn hơn tồn quỹ hiện có.' : ''; $('tgMsg').classList.toggle('tc-neg', over);
+        $('tgGo').disabled = !(amt > 0 && !over && $('tgDate').value && $('tgBank').value.trim() && rate > 0 && rate < 30);
+      }
+      async function tgNewSubmit() {
+        const c = tgCtx; if (!c || c.busy) return; tgNewPreview(); if ($('tgGo').disabled) return;
+        const date = $('tgDate').value, bank = $('tgBank').value.trim().replace(/[·\[\]]/g, ' ').replace(/\s+/g, ' '), amt = tgNum('tgAmt'), rate = Number(String($('tgRate').value).replace(',', '.')), term = +$('tgTerm').value, cap = $('tgCap').value === '1';
+        const pre = 'TG-' + date.replace(/-/g, '').slice(2) + '-', n = c.books.filter(b => b.id.startsWith(pre)).length + 1, id = pre + n;
+        const no = ($('tgNo').value || '').replace(/[^\w-]/g, '').slice(0, 20);
+        const text = `${TG_CAT} ${bank}${no ? ' số thẻ ' + no : ''} · ${tgRate(rate)} · ${term ? 'kỳ hạn ' + term + ' tháng' : 'không kỳ hạn'} · ${cap ? 'lãi nhập gốc' : 'lãi rút về'} [${id}]`;
+        if (!window.confirm(`Ghi khoản gửi ${moneyFull(amt)} vào ${bank} ngày ${dmy(date)}? (chuyển tiền mặt sang tiền gửi – không phải chi phí)`)) return;
+        c.busy = true; $('tgGo').disabled = true;
+        const r = await finCall({ action: 'finAddMany', kind: 'chi', rows: [{ date, text, amount: amt, cat: TG_CAT, lua: 'CHUNG' }] }, $('tgMsg'), 'Đang ghi…');
+        c.busy = false; if (!r) { tgNewPreview(); return; }
+        popClose(); showToast(`Đã ghi gửi ${moneyFull(amt)} vào ${bank} (mã sổ ${id}).`); loadFin(true);
+      }
+      function tgBookHtml(id) {
+        const c = tgCtx, b = c && c.books.find(x => x.id === id); if (!b) return '<p class="alt-note">Không thấy sổ.</p>';
+        c.book = b; const mf = moneyFull;
+        const list = [...b.rows.deps.map(r => ({ r, k: 'Gửi' })), ...b.rows.outs.map(r => ({ r, k: 'Rút gốc về' })), ...b.rows.lais.map(r => ({ r, k: 'Lãi' }))].sort((x, y) => String(x.r.date || '').localeCompare(String(y.r.date || '')));
+        return `<form class="div-pop" id="tgBookForm" novalidate><div class="tg-info"><span>Ngân hàng: <b>${escapeHtml(b.bank)}</b></span><span>Ngày gửi: <b>${b.start ? dmy(b.start) : '—'}</b></span><span>Lãi suất: <b>${b.rate ? tgRate(b.rate) : '—'}</b></span><span>Kỳ hạn: <b>${tgTerm(b)}</b>${b.roll ? ' (tự gửi tiếp)' : b.mat ? ` · đáo hạn <b>${dmy(b.mat)}</b>` : ''}</span><span>Tiền gốc: <b>${mf(b.closed ? b.principal : b.bal)}</b></span>${b.closed ? `<span>Lãi đã ghi: <b>${mf(b.lai)}</b></span>` : `<span>Lãi tạm tính: <b>${mf(b.accr)}</b> (${b.n} kỳ)</span><span>Số dư tạm tính: <b>${mf(b.est)}</b></span><span>Kỳ tới ${dmy(b.next)}: <b>~ ${mf(b.nextLai)}</b></span>`}</div>
+          ${b.closed || !isAdmin() ? '' : `<h3 style="margin:12px 0 6px;font-size:1rem">Rút tiền về (tất toán)</h3><div class="div-f"><label>Ngày rút<input type="date" id="tgBDate" value="${escapeHtml(serverToday())}"></label><label class="tg-wide">Tổng tiền ngân hàng trả về (đ)<input type="text" inputmode="numeric" id="tgBGot" autocomplete="off" value="${numberFormat.format(b.est)}"></label></div>
+          <div id="tgBPrev" class="div-sum"></div><p class="alt-note" id="tgBMsg" role="status"></p>
+          <div class="div-act"><button type="button" class="button button-secondary" data-tgx>Đóng</button><button type="submit" class="button button-primary" id="tgBGo">Ghi rút tiền về</button></div>`}
+          <h3 style="margin:14px 0 6px;font-size:1rem">Các giao dịch của sổ</h3><div class="table-wrap"><table class="alt-table tc-table"><thead><tr><th>Ngày</th><th>Loại</th><th class="number">Số tiền</th></tr></thead><tbody>${list.map(x => `<tr><td>${x.r.date ? dmy(x.r.date) : '—'}</td><td>${x.k}</td><td class="number">${mf(x.r.amount)}</td></tr>`).join('')}</tbody></table></div></form>`;
+      }
+      function tgBookPreview() {
+        const c = tgCtx, b = c && c.book; if (!b || !$('tgBPrev')) return;
+        const got = tgNum('tgBGot'), lai = got - b.bal, mf = moneyFull, bad = got > 0 && lai < 0;
+        $('tgBPrev').innerHTML = got > 0 ? `<span>Tiền gốc về tiền mặt: <b>${mf(b.bal)}</b> <span class="tc-pct nw">không phải thu nhập</span></span><span>Tổng lãi ghi vào dự án: <b class="${bad ? 'tc-neg' : ''}">${mf(Math.max(0, lai))}</b> <span class="tc-pct nw">= tiền nhận về − gốc</span></span>` : '';
+        $('tgBMsg').textContent = bad ? 'Tiền nhận về nhỏ hơn tiền gốc – kiểm tra lại số ngân hàng trả.' : got && got !== b.est ? 'Rút trước kỳ, ngân hàng thường chỉ trả lãi không kỳ hạn cho kỳ đang dở – ghi đúng số thực nhận.' : '';
+        $('tgBMsg').classList.toggle('tc-neg', bad);
+        $('tgBGo').disabled = !$('tgBDate').value || !(got > 0) || bad;
+      }
+      async function tgBookSubmit() {
+        const c = tgCtx, b = c && c.book; if (!b || c.busy) return; tgBookPreview(); if ($('tgBGo').disabled) return;
+        const date = $('tgBDate').value, got = tgNum('tgBGot'), lai = got - b.bal, tag = b.id === '~' ? '' : ` [${b.id}]`;
+        const thu = [{ date, text: `Rút tiền gửi ${b.bank} về – tiền gốc${tag}`, amount: b.bal }];
+        if (lai > 0) thu.push({ date, text: `Lãi tiền gửi tiết kiệm ${b.bank} (tổng lãi khi rút về, gửi từ ${dmy(b.start)})${tag}`, amount: lai });
+        const what = `rút sổ ${b.bank} về: gốc ${moneyFull(b.bal)}${lai > 0 ? ' + lãi ' + moneyFull(lai) : ''}`;
+        if (!window.confirm(`Ghi ${what} ngày ${dmy(date)} vào Sổ thu chi?`)) return;
+        c.busy = true; $('tgBGo').disabled = true;
+        const r = await finCall({ action: 'finAddMany', kind: 'chi', rows: [], thu }, $('tgBMsg'), 'Đang ghi…');
+        c.busy = false; if (!r) { tgBookPreview(); return; }
+        popClose(); showToast('Đã ghi ' + what + '.'); loadFin(true);
+      }
+      const TGTG_KEY = 'trai-v2-tgtg'; let tgTg = { card: true, note: false };
+      try { tgTg = { ...tgTg, ...JSON.parse(localStorage.getItem(TGTG_KEY) || '{}') }; } catch (_) { /* mặc định */ }
+      function tgTgApply() { document.querySelectorAll('#tcTgCard [data-gt]').forEach(b => { const k = b.dataset.gt, on = tgTg[k] !== false; b.setAttribute('aria-expanded', String(on)); document.querySelectorAll(`#tcTgCard [data-gtb="${k}"]`).forEach(x => { x.hidden = !on; }); }); }
+      $('tcTgCard').addEventListener('click', e => {
+        const b = e.target.closest('[data-gt]'); if (b) { const k = b.dataset.gt; tgTg[k] = tgTg[k] === false; try { localStorage.setItem(TGTG_KEY, JSON.stringify(tgTg)); } catch (_) { /* bỏ qua */ } tgTgApply(); return; }
+        const r = e.target.closest('[data-tgb]'); if (r) popOpen('tgBook', r.dataset.tgb);
+      });
+      tgTgApply();
+      $('tcTgAdd').addEventListener('click', () => popOpen('tgNew'));
+      // z22 (Liam 17/12): nhập gửi tiết kiệm ngay từ popup ＋ của tab Thu chi – vẫn ghi vào Sheet THU CHI (khoản chi mục "Gửi tiết kiệm" + mã [TG-…])
+      $('finTgBtn').addEventListener('click', () => { if (!fin.loaded) { showToast('Đang tải số liệu thu chi, thử lại sau giây lát.', true); return; } try { renderTg(tcModel()); } catch (_) { /* dùng số đã có */ } popOpen('tgNew'); });
+      $('popBody').addEventListener('input', e => { if (e.target.closest('#tgNewForm')) tgNewPreview(); if (e.target.closest('#tgBookForm')) tgBookPreview(); });
+      $('popBody').addEventListener('change', e => { if (e.target.closest('#tgNewForm')) tgNewPreview(); if (e.target.closest('#tgBookForm')) tgBookPreview(); });
+      $('popBody').addEventListener('click', e => { if (e.target.closest('[data-tgx]')) popClose(); if (e.target.closest('#tgOcrBtn')) $('tgOcrFile').click(); });
+      $('popBody').addEventListener('change', e => { if (e.target.id === 'tgOcrFile') tgOcrRun([...e.target.files]); });
+      $('popBody').addEventListener('submit', e => { if (e.target.id === 'tgNewForm') { e.preventDefault(); tgNewSubmit(); } if (e.target.id === 'tgBookForm') { e.preventDefault(); tgBookSubmit(); } });
       function renderQt(M, R, C) {
         const card = $('tcQtCard'), l = R.lua ? CAT.luas.find(x => x.code === R.lua) : null;
         card.hidden = !l; if (!l) return;
@@ -6076,7 +6304,7 @@
         fin = F; if (code !== FK) state = { ...state, records: [] }; FKX = code; finDataGen++;
         try {
           const M = tcModel(), cum = tcCalc(M, '0000-01-01', M.today, true);
-          const cin = X0 => X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn, cout = X0 => X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut;
+          const cin = X0 => X0.von + X0.egg + X0.tl + X0.khac + X0.vay + X0.hoancp + X0.gopdt + X0.passIn + (X0.tgIn || 0), cout = X0 => X0.opexCash + X0.invest + X0.loanPay + X0.refund + (X0.div || 0) + X0.passOut + (X0.tgOut || 0);
           const ls = farmLuas(code), luas = ls.map((l, i) => {
             const from0 = i ? addDaysIso(ls[i - 1].end || ls[i - 1].start, 1) : '0000-01-01', a = from0 < '1900' ? M.start : from0, b0 = l.end || M.today, b = b0 > M.today ? M.today : b0;
             if (b < a) return { l, rev: 0, opex: 0, dep: 0, net: 0 };
