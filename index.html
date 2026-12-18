@@ -1579,7 +1579,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z27<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z28<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -3721,7 +3721,12 @@
           r._life = r.loanPay || r.dep ? 0 : TC_LIFE_R0(r); r._grp = r._life ? tcRuleOf(r).group : ''; r._pre = false;
           if (preOn && !r._life && !r.refund && !r.div && !r.dep && !r.loanPay && r.date && !r.future && r.date < start && gaGroup.m > 0) { r._life = gaGroup.m; r._grp = gaGroup.g; r._pre = true; }
         });
-        const assets0 = chi.filter(r => TC_LIFE_R(r) > 0).map(r => { const m = TC_LIFE_R(r), from = (r.date && !r.future && r.date > start) ? r.date : start; return { ...r, life: m, lifeDays: m * 30.4375, d0: dayN(from), group: r._grp }; });
+        // z28 (Liam 18/12 – tính đúng khi kết thúc lứa): tiền mua gà hậu bị (và chi phí nuôi trước ngày đẻ) thuộc về MỘT lứa (gán tay, hoặc theo ngày chi:
+        // trong lứa → lứa đó, trống chuồng → lứa kế tiếp). Lứa đã có ngày kết thúc → khấu hao HẾT trong lứa đó (đến đúng ngày kết thúc), không dồn sang lứa sau;
+        // tiền bán gà loại khi đó là thu nhập của lứa (không dùng giá trị thu hồi ước tính). Lứa đang nuôi: vẫn chia theo số tháng cài đặt.
+        const LS = farmLuas(), henLua = r => { if (!(r._pre || /h[ậa]u\s*b[ịi]/i.test(r._grp || ''))) return null; const c = r.lua && r.lua !== 'CHUNG' ? r.lua : (r.date && !r.future ? luaByDate(r.date) : (LS[0] || {}).code); return LS.find(l => l.code === c) || null; };
+        const assets0 = chi.filter(r => TC_LIFE_R(r) > 0).map(r => { const m = TC_LIFE_R(r), from = (r.date && !r.future && r.date > start) ? r.date : start, d0 = dayN(from), L = henLua(r), ld = L && L.end ? Math.max(1, dayN(L.end) + 1 - d0) : m * 30.4375;
+          return { ...r, life: L && L.end ? Math.max(1, Math.round(ld / 30.4375)) : m, lifeDays: ld, d0, group: r._grp, lua: L ? L.code : (r.lua || ''), luaEnd: !!(L && L.end) }; });
         // Khoản bên khác góp chung đầu tư: ghi giảm nguyên giá của khoản đầu tư cùng hạng mục (trạm biến áp/TBA → Điện mặt trời; còn lại tìm theo từ khoá: điện, đường, giếng, xây…)
         // Trạm biến áp (TBA) thuộc hạng mục Điện mặt trời (người dùng xác nhận 18/11) → trừ vào nhóm Điện mặt trời trước
         const KW = [[/bi[ếe]n\s*[áa]p|\btba\b|tr[ạa]m\s*đi[ệe]n|đi[ệe]n\s*m[ặa]t\s*tr[ờo]i/i, /đi[ệe]n\s*m[ặa]t\s*tr[ờo]i|dien\s*mat\s*troi|\bđmt\b|solar/i], [/đi[ệe]n/i, /đi[ệe]n/i], [/đ[ưu][ờo]ng/i, /đ[ưu][ờo]ng/i], [/gi[ếe]ng|n[ưu][ớo]c/i, /gi[ếe]ng|n[ưu][ớo]c/i], [/x[âa]y|chu[ồo]ng/i, /x[âa]y|chu[ồo]ng/i]];
@@ -3735,16 +3740,16 @@
         }).filter(Boolean);
         assets0.push(...coInv);
         // Giá trị thu hồi (vd tiền bán gà loại cuối lứa) chia cho các khoản trong nhóm theo tỷ lệ tiền; phần khấu hao = nguyên giá − thu hồi
-        const cfgNow = tcCfg(), gTot = new Map(), salvG = new Map(); assets0.forEach(x => gTot.set(x.group, (gTot.get(x.group) || 0) + x.amount));
+        const cfgNow = tcCfg(), gTot = new Map(), salvG = new Map(); assets0.forEach(x => gTot.set(x.group, (gTot.get(x.group) || 0) + (x.luaEnd ? 0 : x.amount)));
         [...gTot.keys()].forEach(g => salvG.set(g, salvOf(g, cfgNow)));
-        const assets = assets0.map(x => { const sv = x.contrib ? 0 : Math.min(x.amount, salvG.get(x.group).v * x.amount / (gTot.get(x.group) || 1)); return { ...x, salv: sv, base: x.amount - sv }; });
+        const assets = assets0.map(x => { const sv = x.contrib || x.luaEnd ? 0 : Math.min(x.amount, salvG.get(x.group).v * x.amount / (gTot.get(x.group) || 1)); return { ...x, salv: sv, base: x.amount - sv }; });
         const depIn = (a, b) => sumBy(assets, x => { const lo = Math.max(x.d0, dayN(a)), hi = Math.min(x.d0 + x.lifeDays, dayN(b) + 1); return hi > lo ? x.base * (hi - lo) / x.lifeDays : 0; });
         // Bán gà loại: phần chênh so với giá trị thu hồi đã ước tính mới là lãi/lỗ (phần thu hồi đã được trừ khỏi khấu hao). Trừ dần theo ngày bán.
-        const pool = assets.filter(x => x.salv > 0).sort((p, q) => p.d0 - q.d0).map(x => ({ d0: x.d0, end: x.d0 + x.lifeDays, left: x.salv, last: null }));
+        const pool = assets.filter(x => x.salv > 0).sort((p, q) => p.d0 - q.d0).map(x => ({ d0: x.d0, end: x.d0 + x.lifeDays, left: x.salv, last: null, lua: x.lua }));
         const tlRows = thu.filter(r => r.kind === 'tl').sort((p, q) => String(p.date || '9').localeCompare(String(q.date || '9'))).map(r => {
-          let need = r.amount, used = 0; const dd = r.date ? dayN(r.date) : Infinity;
+          let need = r.amount, used = 0; const dd = r.date ? dayN(r.date) : Infinity, rl = luaOfRow(r);
           const o = { ...r, salvUsed: 0, gain: 0 };
-          pool.forEach(p => { if (need <= 0 || p.d0 > dd || p.left <= 0) return; const t = Math.min(p.left, need); p.left -= t; need -= t; used += t; p.last = o; });
+          pool.forEach(p => { if (need <= 0 || p.d0 > dd || p.left <= 0 || (rl && p.lua && rl !== p.lua)) return; const t = Math.min(p.left, need); p.left -= t; need -= t; used += t; p.last = o; });
           o.salvUsed = used; o.gain = r.amount - used; return o;
         });
         // Bán xong mà tiền bán thấp hơn giá trị thu hồi đã ước tính: khi tài sản đã hết thời gian khấu hao, phần còn thiếu
@@ -3761,7 +3766,7 @@
       }
       function tcCalc(M, a, b, all, lua) {
         const inR = r => r.date && !r.future ? r.date >= a && r.date <= b : !!all;
-        const sl = M.sales.filter(r => r.date >= a && r.date <= b);
+        const sl = lua ? M.sales.filter(r => r.date <= M.today && luaOfSale(r.date) === lua) : M.sales.filter(r => r.date >= a && r.date <= b);
         const rev = sumBy(sl, r => r.total), revW = sumBy(sl, r => r.wMoney), revR = sumBy(sl, r => r.rMoney);
         const eggs = sumBy(sl, r => r.qty + r.red), qW = sumBy(sl, r => r.qty), qR = sumBy(sl, r => r.red), qWp = sumBy(sl, r => r.price ? r.qty : 0), qRp = sumBy(sl, r => r.redPrice ? r.red : 0);
         const inRp = r => r._pd ? r._pd >= a && r._pd <= b : inR(r);   // ngày tính vào lợi nhuận: khoản mua trước ngày đẻ tính ở ngày bắt đầu xuất trứng
@@ -4079,7 +4084,10 @@
           rows: () => loans.map(r => ({ c: [r.date ? dmy(r.date) : (r.dateText || '—'), r.text || '—', `${r.k} · dòng ${r.row}`, mf(r.k === 'Thu' ? r.amount : -r.amount)], v: r.k === 'Thu' ? r.amount : -r.amount })), cols: ['Ngày', 'Nội dung', 'Loại · vị trí', 'Số tiền'] });
         // 6c. bán gà loại
         const tls = M.tlRows.filter(r => R.all || inP(r));
-        if (tls.length) { const noSalv = !M.assets.some(x => x.salv > 0);
+        const tlEnd = r => { const L = farmLuas().find(l => l.code === luaOfRow(r)); return !!(L && L.end); }, tlsEnd = tls.filter(tlEnd), tlsOpen = tls.filter(r => !tlEnd(r));
+        if (tlsEnd.length) out.push({ id: 'tlEnd', bad: 1, soft: true, info: true, t: `${tlsEnd.length} khoản bán gà loại của lứa đã kết thúc (${mf(sumBy(tlsEnd, r => r.amount))}): tính là thu nhập của lứa đó; tiền mua gà của lứa đã khấu hao hết đến ngày kết thúc lứa.`, h: '',
+          rows: () => tlsEnd.map(r => ({ c: [r.date ? dmy(r.date) : (r.dateText || '—'), r.text || '—', luaName(luaOfRow(r)), mf(r.amount)], v: r.amount })), cols: ['Ngày', 'Nội dung', 'Lứa', 'Số tiền'] });
+        if (tlsOpen.length) { const tls = tlsOpen, noSalv = !M.assets.some(x => x.salv > 0);
           out.push({ id: 'tl', bad: 1, soft: !noSalv, info: !noSalv, t: noSalv ? `<b>Có ${tls.length} khoản bán gà loại (${mf(sumBy(tls, r => r.amount))}) nhưng chưa đặt "Thu hồi cuối kỳ" cho Gà hậu bị</b> → toàn bộ tiền bán đang tính là lãi, còn khấu hao gà đang tính trên cả nguyên giá.` : `${tls.length} khoản bán gà loại (${mf(sumBy(tls, r => r.amount))}): lãi/lỗ so với giá trị thu hồi ước tính ${mf(sumBy(tls, r => r.gain))}.`, h: noSalv ? 'Vào thẻ "Cài đặt khấu hao", nhập ô "Thu hồi cuối kỳ" ở dòng Gà hậu bị.' : 'Tiền bán gà loại vẫn hiện bình thường ở trang Thu chi.',
             rows: () => tls.map(r => ({ c: [r.date ? dmy(r.date) : (r.dateText || '—'), r.text || '—', `Thu · dòng ${r.row}`, mf(r.amount)], v: r.amount })), cols: ['Ngày', 'Nội dung', 'Vị trí', 'Số tiền'] }); }
         // 7. đã thu nhiều hơn doanh thu
@@ -5952,7 +5960,10 @@
         if (TC_LIFE_R(r) > 0) return '';   // tài sản / đầu tư: dùng chung, chia vào lứa qua khấu hao theo ngày
         return r.date && !r.future ? luaByDate(r.date) : '';
       }
-      function luaOfRow(r) { return 'cat' in r ? luaOfChi(r) : (r.date && !r.future ? luaByDate(r.date) : ''); }
+      function luaOfRow(r) { if ('cat' in r) return luaOfChi(r); const t = luaTag(r); return t || (r.date && !r.future ? (r.kind === 'tl' ? luaOfSale(r.date) : luaByDate(r.date)) : ''); }   // bán gà loại sau ngày kết thúc (trống chuồng) → lứa vừa kết thúc
+      function luaTag(r) { const m = /\[([A-Za-z0-9]+-L\d+)\]/.exec(String(r.text || '')); if (!m) return ''; const c = m[1].toUpperCase(); return farmLuas().some(l => l.code === c) ? c : ''; }   // z28: khoản thu ghi mã lứa (vd bán gà loại "[QN1-L1]") → tính vào đúng lứa đó dù ngày thu sau ngày kết thúc
+      // z28: trứng bán trong những ngày trống chuồng sau khi lứa kết thúc (bán nốt trứng còn lại) → doanh thu của lứa vừa kết thúc, không sang lứa sau
+      function luaOfSale(d) { const ls = farmLuas(); if (!ls.length || !d) return ''; let c = ls[0].code; ls.forEach(l => { if (l.start <= d) c = l.code; }); return c; }
       function luaName(code) { if (code === 'CHUNG') return 'Chung'; const l = CAT.luas.find(x => x.code === code); return l ? l.name : code; }
       function fillLuaSel() {
         const sel = $('fLua'); if (!sel) return; const v = sel.value;
