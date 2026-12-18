@@ -895,6 +895,14 @@
     .div-pop .div-sum { margin: 10px 0 4px; display: grid; gap: 3px; font-size: .9rem; } .div-pop .div-sum b { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .div-pop .tc-note b { white-space: nowrap; } .tg-guess { margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: #fff4e5; color: #7c2d12; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .tg-guess b { flex: 1 1 100%; } .tg-guess .rpt-btn { font-variant-numeric: tabular-nums; } .tg-tab tbody tr { cursor: pointer; } .tg-st { display: inline-block; margin-top: 2px; font-size: .78rem; font-weight: 700; color: #b7791f; } .tg-st.due { color: #c2410c; } .tg-st.done { color: var(--muted); }
     .div-pop select { font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; min-width: 0; width: 100%; box-sizing: border-box; background: #fff; }
+    #finScanMsg:empty { display: none; } #finScanMsg { margin: -4px 0 10px; }
+    .sc-list { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; margin: 8px 0; }
+    .sc-row { display: flex; gap: 10px; padding: 10px 10px 10px 8px; background: var(--z1, #fffdf9); border-left: 4px solid #c0392b; align-items: flex-start; } .sc-row:nth-child(even) { background: var(--z2, #fbefdc); }
+    .sc-row.k-thu { border-left-color: #1f8a4c; } .sc-row.k-x { border-left-color: #b7791f; } .sc-row.off { opacity: .55; }
+    .sc-ck input { width: 22px; height: 22px; margin: 4px 0 0; } .sc-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .sc-l1 { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; } .sc-d { font-weight: 700; white-space: nowrap; } .sc-l1 select { flex: 0 0 auto; width: auto; min-width: 5.2em; padding: 4px 8px; min-height: 34px; }
+    .sc-in { display: grid; gap: 6px; } @media (min-width: 600px) { .sc-in.two { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } } .sc-a { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 1.05rem; }
+    .sc-main input { width: 100%; min-height: 38px; padding: 6px 10px; } .sc-tag { align-self: flex-start; font-size: .78rem; font-weight: 700; color: var(--muted); } .sc-warn { color: #c2410c; }
     .fin-tgs { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; } .fin-tgs .fin-tg { margin: 0; } .tg-ocr { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 8px; } .tg-ocr .alt-note { flex: 1 1 200px; margin: 0; }
     .tc-pct.nw { white-space: nowrap; }
     .tg-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; margin: 0 0 10px; font-size: .9rem; } .tg-info b { font-variant-numeric: tabular-nums; white-space: nowrap; } @media (max-width: 560px) { .div-pop .div-f .tg-wide { grid-column: 1 / -1; } .tg-info { grid-template-columns: minmax(0, 1fr); } }
@@ -1579,7 +1587,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z28<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z29<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1718,7 +1726,7 @@
         <button type="button" class="care-toggle" id="finFormToggle" aria-expanded="false" aria-controls="finFormBody"><h2 class="section-title care-heading" id="finFormTitle" style="margin:0">Thêm khoản thu / chi</h2><span class="care-age" id="finFormHint">Bấm để mở</span><span class="care-chevron" aria-hidden="true">›</span></button>
         <div id="finFormBody" hidden>
         <p class="section-description" id="finFormDesc">Chọn loại, nhập ngày, số tiền và nội dung rồi bấm Lưu vào sổ. Khoản mới được ghi vào dòng trống tiếp theo trong Sheet.</p>
-        <div class="fin-tgs"><button type="button" class="rpt-btn fin-tg" id="finTgBtn" title="Đưa tiền mặt đi gửi tiết kiệm ngân hàng (không phải chi phí)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/></svg><span>Gửi tiết kiệm ngân hàng</span></button><button type="button" class="rpt-btn fin-tg" id="finTgOut" title="Rút tiền gửi tiết kiệm về tiền mặt (tất toán sổ)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg><span>Rút tiền gửi về</span></button></div>
+        <div class="fin-tgs"><button type="button" class="rpt-btn fin-tg" id="finScanBtn" title="Đọc hoá đơn, bill chuyển khoản hoặc sao kê (ảnh / PDF) để điền sẵn"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Đọc ảnh / PDF</span></button><button type="button" class="rpt-btn fin-tg" id="finTgBtn" title="Đưa tiền mặt đi gửi tiết kiệm ngân hàng (không phải chi phí)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/></svg><span>Gửi tiết kiệm ngân hàng</span></button><button type="button" class="rpt-btn fin-tg" id="finTgOut" title="Rút tiền gửi tiết kiệm về tiền mặt (tất toán sổ)"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg><span>Rút tiền gửi về</span></button></div><p class="alt-note" id="finScanMsg" role="status"></p><input type="file" id="finScanFile" accept="image/*,application/pdf,.pdf" multiple hidden>
         <div class="fields fin-fields" id="finFormCard">
           <label>Loại
             <select id="fKind"><option value="chi">Chi</option><option value="thu">Thu</option></select>
@@ -5291,7 +5299,7 @@
       function paintFinKind() { $('fCatWrap').hidden = $('fLuaWrap').hidden = $('fKind').value !== 'chi'; fillLuaSel(); $('finForm').classList.toggle('kind-thu', $('fKind').value === 'thu'); $('finForm').classList.toggle('kind-chi', $('fKind').value !== 'thu'); }
       $('fKind').addEventListener('change', paintFinKind);
       $('fDateBtn').addEventListener('click', () => { try { if ($('fDate').showPicker) { $('fDate').showPicker(); return; } } catch (_) { /* dự phòng */ } $('fDate').focus(); $('fDate').click(); });
-      function resetFinForm() { finEditRow = 0; $('finForm').reset(); $('fDate').value = serverToday(); $('fKind').disabled = false; $('fCancel').textContent = 'Nhập mới'; $('finFormTitle').textContent = 'Thêm khoản thu / chi'; $('fSave').textContent = 'Lưu vào sổ'; $('fDel').hidden = true; paintFinKind(); }
+      function resetFinForm() { finEditRow = 0; $('finForm').reset(); { const g = document.querySelector('#finFormBody .sc-guess'); if (g) g.remove(); $('finScanMsg').textContent = ''; } $('fDate').value = serverToday(); $('fKind').disabled = false; $('fCancel').textContent = 'Nhập mới'; $('finFormTitle').textContent = 'Thêm khoản thu / chi'; $('fSave').textContent = 'Lưu vào sổ'; $('fDel').hidden = true; paintFinKind(); }
       $('fCancel').addEventListener('click', () => { resetFinForm(); altMsg($('finMsg'), ''); });
       $('fDel').addEventListener('click', () => { const r = finEditRow; if (!r) return; const b = document.querySelector(`#finBody button[data-fa=del][data-r="${r}"]`); try { popClose(); } catch (e) { /* bỏ qua */ } resetFinForm(); if (b) b.click(); });
       paintFinKind();
@@ -5405,6 +5413,7 @@
         if (kind === 'cat') { const sel = $('finCat'); $('popBody').innerHTML = `<div class="cat-chips">${[...sel.options].map(o => `<button type="button" data-cv="${escapeHtml(o.value)}" class="${o.value === sel.value ? 'on' : ''}">${escapeHtml(o.value ? o.textContent : 'Tất cả')}</button>`).join('')}</div>`; $('popTitle').textContent = 'Lọc theo mục chi'; }
         else if (kind === 'div') { $('popBody').innerHTML = divPopHtml(); $('popTitle').textContent = 'Lập đợt tạm chia lợi nhuận'; divPreview(); }
         else if (kind === 'tgNew') { $('popBody').innerHTML = tgNewHtml(); $('popTitle').textContent = 'Gửi tiền vào ngân hàng'; tgNewPreview(); }
+        else if (kind === 'finScan') { $('popBody').innerHTML = scHtml(); $('popTitle').textContent = 'Nhập từ sao kê / chứng từ'; scSum(); }
         else if (kind === 'tgList') { $('popBody').innerHTML = tgListHtml(); $('popTitle').textContent = 'Tiền gửi ngân hàng'; }
         else if (kind === 'tgBook') { $('popBody').innerHTML = tgBookHtml(arg); $('popTitle').textContent = 'Sổ tiền gửi'; tgBookPreview(); }
         else if (kind === 'labk') { $('popBody').innerHTML = labDash.html[arg] || ''; $('popTitle').textContent = labDash.title[arg] || ''; }
@@ -5428,6 +5437,15 @@
       $('batchBtn').addEventListener('click', () => popOpen('batch'));
       $('chkBtn').addEventListener('click', () => popOpen('chk'));
       $('labAddBtn').addEventListener('click', () => popOpen('lab'));
+      $('finScanBtn').addEventListener('click', () => $('finScanFile').click());
+      $('finScanFile').addEventListener('change', e => scRun([...e.target.files]));
+      $('finFormBody').addEventListener('click', e => { const b = e.target.closest('[data-scv]'); if (!b) return; $('fAmount').value = b.dataset.scv; $('fAmount').dispatchEvent(new Event('input', { bubbles: true })); b.closest('.sc-guess').remove(); });
+      $('popBody').addEventListener('input', e => { const el = e.target.closest('[data-sc]'), row = el && el.closest('[data-sci]'); if (!row || !scCtx) return; const r = scCtx.rows[+row.dataset.sci]; if (el.dataset.sc === 'text') r.text = el.value; if (el.dataset.sc === 'cat') r.cat = el.value; });
+      $('popBody').addEventListener('change', e => { const el = e.target.closest('[data-sc]'), row = el && el.closest('[data-sci]'); if (!row || !scCtx) return; const r = scCtx.rows[+row.dataset.sci];
+        if (el.dataset.sc === 'on') { r.on = el.checked; row.classList.toggle('off', !r.on); }
+        if (el.dataset.sc === 'kind') { r.kind = el.value; if (r.kind) r.on = true; if (r.kind === 'chi' && !r.cat) r.cat = scCatGuess(r.text); const y = $('popSheet').scrollTop; $('popBody').innerHTML = scHtml(); $('popSheet').scrollTop = y; }
+        scSum(); });
+      $('popBody').addEventListener('click', e => { if (e.target.closest('#scGo')) scSubmit(); });
       $('finAddBtn').addEventListener('click', () => { if (finEditRow) resetFinForm(); popOpen('fin'); });
       $('popClose').addEventListener('click', popClose);
       $('farmSheetBg').addEventListener('click', popClose);
@@ -6249,6 +6267,169 @@
           if (guess.length) { const g = document.createElement('div'); g.className = 'tg-guess'; g.innerHTML = `<b>Số tiền đọc chưa chắc nên chưa điền.</b> Bấm số đúng với sổ hoặc tự gõ: ${guess.map(v => `<button type="button" class="rpt-btn" data-tgv="${v}">${fmt(v)}</button>`).join('')}`; msg.appendChild(g); }
         } catch (e) { msg.textContent = 'Chưa đọc được ảnh: ' + (e && e.message || e); }
         finally { if ($('tgOcrBtn')) $('tgOcrBtn').disabled = false; if ($('tgOcrFile')) $('tgOcrFile').value = ''; }
+      }
+      // ===== z29 (Liam 18/12): NHẬP THU / CHI BẰNG ẢNH, PDF – hoá đơn / bill 1 khoản → điền sẵn popup; sao kê nhiều dòng → danh sách tick chọn =====
+      // Số tiền là ô quan trọng nhất (bài học z24): ảnh chụp chỉ tự điền khi 2 nguồn khớp (số + bằng chữ, hoặc số tiền khớp chuỗi số dư sao kê);
+      // PDF có sẵn chữ (hoá đơn điện tử, sao kê tải từ ngân hàng) thì số đọc ra là số in thật.
+      const SC_MONEY = /(?<![\d.,])\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?(?![\d]|[.,]\d)/g;
+      function scMoney(s) { let t = String(s || '').trim(); if (/[.,]\d{1,2}$/.test(t) && !/[.,]\d{3}$/.test(t)) t = t.replace(/[.,]\d{1,2}$/, ''); const v = Number(t.replace(/\D/g, '')); return isFinite(v) ? v : 0; }
+      function scDate(s) {
+        const now = Number(serverToday().slice(0, 4)), ok = (y, m, d) => y >= now - 3 && y <= now + 1 && m >= 1 && m <= 12 && d >= 1 && d <= 31, f = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        let m = /(?<![\d.,])(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4})(?![\d])/.exec(s); if (m && ok(+m[3], +m[2], +m[1])) return f(+m[3], +m[2], +m[1]);
+        m = /ng[àa]y\s*(\d{1,2})\s*th[áa]ng\s*(\d{1,2})\s*n[ăa]m\s*(\d{4})/i.exec(s); if (m && ok(+m[3], +m[2], +m[1])) return f(+m[3], +m[2], +m[1]);
+        m = /(\d{4})-(\d{2})-(\d{2})/.exec(s); if (m && ok(+m[1], +m[2], +m[3])) return f(+m[1], +m[2], +m[3]);
+        return '';
+      }
+      const scFold = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+      // Sao kê: mỗi giao dịch bắt đầu bằng một dòng có ngày; số tiền + số dư; thu hay chi theo cột (Nợ/Có) hoặc theo số dư tăng/giảm
+      function scParseStatement(lines) {
+        const L = lines.map(l => ({ ...l, f: scFold(l.str) }));
+        const hi = L.findIndex(l => /(no|debit|rut|chi)\b/.test(l.f) && /(co|credit|gui|thu)\b/.test(l.f) && /(so tien|amount|so du|balance|phat sinh|giao dich)/.test(l.f));
+        const col = {}; if (hi >= 0) (L[hi].t || []).forEach(t => { const w = scFold(t.s), x = (t.x0 + t.x1) / 2; if (/^(no|debit|rut|chi)$/.test(w) && col.d === undefined) col.d = x; else if (/^(co|credit|gui|thu)$/.test(w) && col.c === undefined) col.c = x; else if (/^(du|balance)$/.test(w)) col.b = x; });
+        if (col.d !== undefined && col.c !== undefined && Math.abs(col.d - col.c) < 8) { delete col.d; delete col.c; }
+        let open = null; const ob = L.find(l => /(so du dau|opening balance|du dau ky|so du dau ky)/.test(l.f)); if (ob) { const ms = ob.str.match(SC_MONEY); if (ms) open = scMoney(ms[ms.length - 1]); }
+        const blocks = []; let cur = null;
+        L.forEach((l, i) => {
+          if (i <= hi) return;
+          if (/(tong cong|cong phat sinh|so du cuoi|closing balance|tong so)/.test(l.f)) { cur = null; return; }
+          const head = (l.t && l.t.length ? l.t.slice(0, 3).map(t => t.s).join(' ') : l.str.slice(0, 24)), d = scDate(head);
+          if (d) { cur = { date: d, lines: [l] }; blocks.push(cur); } else if (cur && cur.lines.length < 6) cur.lines.push(l);
+        });
+        const rows = blocks.map(b => {
+          const toks = b.lines.flatMap(l => l.t && l.t.length ? l.t : [{ s: l.str, x0: 0, x1: 0 }]), moneys = [];
+          toks.forEach(t => { const ms = String(t.s).match(SC_MONEY); if (ms) ms.forEach(m => { const v = scMoney(m); if (v >= 1000) moneys.push({ v, x: (t.x0 + t.x1) / 2, neg: /^[-−]/.test(t.s), pos: /^\+/.test(t.s) }); }); });
+          let amt = 0, kind = '', bal = null;
+          if (col.d !== undefined && col.c !== undefined && moneys.some(m => m.x)) {
+            moneys.forEach(m => { const ds = [['d', col.d], ['c', col.c], ['b', col.b]].filter(x => x[1] !== undefined).map(x => [x[0], Math.abs(m.x - x[1])]).sort((p, q) => p[1] - q[1]); const k = ds[0][0]; if (k === 'b') bal = m.v; else if (!amt) { amt = m.v; kind = k === 'd' ? 'chi' : 'thu'; } });
+          } else if (moneys.length) { amt = moneys[0].v; if (moneys[0].neg) kind = 'chi'; else if (moneys[0].pos) kind = 'thu'; if (moneys.length >= 2) bal = moneys[moneys.length - 1].v; }
+          const text = b.lines.map(l => l.str).join(' ').replace(SC_MONEY, ' ').replace(/(?<![\d])\d{1,2}\s*[-/.]\s*\d{1,2}\s*[-/.]\s*\d{4}(\s+\d{1,2}:\d{2}(:\d{2})?)?/g, ' ').split(/\s+/)
+            .filter(w => w && !/^[+\-−]$/.test(w) && !/^\d{4,}$/.test(w) && !/^(?=.*\d)[A-Z0-9.\-\/_]{9,}$/.test(w) && !/^(VND|VNĐ|đ)$/i.test(w)).join(' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+          return { date: b.date, amount: amt, kind, bal, text, ok: false };
+        }).filter(r => r.amount > 0);
+        // kiểm tra chéo bằng số dư: số dư trước ± số tiền = số dư sau → chắc chắn cả số tiền lẫn chiều thu/chi
+        let prev = open;
+        rows.forEach(r => {
+          if (prev !== null && r.bal !== null) {
+            if (Math.abs(prev - r.amount - r.bal) < 1) { if (!r.kind) r.kind = 'chi'; r.ok = r.kind === 'chi'; }
+            else if (Math.abs(prev + r.amount - r.bal) < 1) { if (!r.kind) r.kind = 'thu'; r.ok = r.kind === 'thu'; }
+          }
+          if (r.bal !== null) prev = r.bal; else prev = null;
+        });
+        // dòng đầu chưa có số dư đầu kỳ: suy ngược từ dòng sau (số dư sau − số dư dòng đầu)
+        return { rows, open, cols: col.d !== undefined };
+      }
+      function scParseReceipt(text, exact) {
+        const t = String(text || '').normalize('NFC'), f = scFold(t), out = { exact: !!exact };
+        const all = (t.match(SC_MONEY) || []).map(scMoney).filter(v => v >= 1000 && v < 1e12);
+        const lab = []; t.split('\n').forEach(l => { const fl = scFold(l); if (/(tong\s*(cong)?\s*(tien)?\s*thanh\s*toan|tong\s*thanh\s*toan|tong\s*cong|so\s*tien|amount|total|thanh\s*tien)/.test(fl) && !/(thue|vat|bang chu|truoc thue|chiet khau)/.test(fl)) (l.match(SC_MONEY) || []).forEach(m => { const v = scMoney(m); if (v >= 1000) lab.push({ v, w: /(thanh\s*toan|tong\s*cong)/.test(fl) ? 2 : 1 }); }); });
+        const words = tgOcrWords(t), tail = (v, w) => v === w || String(v).endsWith(String(w));
+        const best = lab.sort((p, q) => q.w - p.w || q.v - p.v)[0];
+        const cnt = v => all.filter(x => x === v).length;
+        if (words >= 1000 && all.some(v => tail(v, words))) out.amount = words;
+        else if (exact && best) out.amount = best.v;
+        else if (!exact && best && cnt(best.v) >= 2) out.amount = best.v;
+        else if (all.length || words >= 1000) out.amountGuess = [...new Set([words >= 1000 ? words : 0, best ? best.v : 0, ...all.sort((p, q) => q - p)].filter(Boolean))].slice(0, 4);
+        out.date = scDate(t);
+        if (/(nhan tien|ghi co|duoc chuyen den|credit|tien vao|bien dong so du \+|\+\s*\d{1,3}[.,]\d{3})/.test(f) && !/(chuyen tien thanh cong|tai khoan nguon|nguoi chuyen:?\s*$)/.test(f)) out.kind = 'thu';
+        const ln = t.split('\n').map(x => x.trim()).filter(Boolean), pick = re => { for (let i = 0; i < ln.length; i++) { const m = re.exec(ln[i]); if (m) { const v = (m[m.length - 1] || '').trim() || (ln[i + 1] || ''); if (v && !re.test(v)) return v.replace(/^[:\-–\s]+/, '').trim(); } } return ''; };
+        const nd = pick(/^(?:n[ộo]i\s*dung(?:\s*(?:chuy[ểe]n\s*(?:kho[ảa]n|ti[ềe]n)|giao\s*d[ịi]ch|ck))?|di[ễe]n\s*gi[ảa]i|l[ờo]i\s*nh[ắa]n|description|remark)\s*:?\s*(.*)$/i);
+        const sel = pick(/^(?:[đd][ơo]n\s*v[ịi]\s*b[áa]n(?:\s*h[àa]ng)?|t[êe]n\s*ng[ưu][ờo]i\s*b[áa]n|ng[ưu][ờo]i\s*b[áa]n|seller|t[êe]n\s*ng[ưu][ờo]i\s*h[ưu][ởo]ng|ng[ưu][ờo]i\s*nh[ậa]n|t[êe]n\s*t[àa]i\s*kho[ảa]n\s*nh[ậa]n)\s*:?\s*(.*)$/i);
+        const no = /(?:s[ốo]\s*(?:h[óo]a\s*[đd][ơo]n)?|invoice\s*no)\s*:?\s*(\d{3,10})\b/i.exec(t);
+        out.text = (nd || (sel ? sel + (no ? ' – HĐ ' + no[1] : '') : '')).replace(/\s+/g, ' ').slice(0, 200);
+        out.seller = sel;
+        return out;
+      }
+      function scCatGuess(text) {   // mục chi đoán theo các khoản đã ghi có chữ giống (vd "cám" → mục Cám đã dùng trước đây)
+        const ws = new Set((scFold(text).match(/[a-z]{3,}/g) || []).filter(w => !/^(mua|tien|cho|cua|thanh|toan|chuyen|khoan|cong|ty|tnhh|the|va|tai|ngay|thang|nam|vnd|hoa|don|so)$/.test(w))); if (!ws.size) return '';
+        const sc = new Map(); (finData().chi || []).forEach(r => { if (!r.cat) return; const hit = (scFold(r.text).match(/[a-z]{3,}/g) || []).filter(w => ws.has(w)).length + (ws.has(scFold(r.cat).replace(/\s+/g, '')) ? 2 : 0); if (hit) sc.set(r.cat, (sc.get(r.cat) || 0) + hit); });
+        let bestC = '', bv = 0; sc.forEach((v, k) => { if (v > bv) { bv = v; bestC = k; } }); return bestC;
+      }
+      async function scPdfLines(file, say) {
+        await loadScriptOnce(PDFJS_URL); const lib = window.pdfjsLib; if (!lib) throw new Error('Thư viện đọc PDF chưa sẵn sàng.');
+        if (!lib.GlobalWorkerOptions.workerSrc) { try { const t = await (await fetch(PDFJS_WORKER)).text(); lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([t], { type: 'text/javascript' })); } catch (_) { lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; } }
+        const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, out = []; let exact = true;
+        for (let p = 1; p <= Math.min(doc.numPages, 15); p++) {
+          const page = await doc.getPage(p), vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent();
+          const items = tc.items.filter(it => it.str && it.str.trim()).map(it => ({ s: it.str, x0: it.transform[4], x1: it.transform[4] + (it.width || 0), y: vp.height - it.transform[5] }));
+          if (items.length >= 8) { labLines(labTokens(items)).forEach(l => out.push(l)); continue; }
+          exact = false; say('Trang ' + p + ' là ảnh quét, đang đọc chữ…');
+          const vp2 = page.getViewport({ scale: 2.2 }), c = document.createElement('canvas'); c.width = Math.round(vp2.width); c.height = Math.round(vp2.height);
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp2 }).promise; (await scOcrLines(c, say)).forEach(l => out.push(l));
+        }
+        return { lines: out, exact };
+      }
+      async function scOcrLines(canvas, say) {
+        const T = await loadTesseract();
+        const r = await T.recognize(canvas, 'vie', { logger: m => { if (m.status === 'recognizing text') say(`Đang đọc chữ… ${Math.round((m.progress || 0) * 100)}%`); } }, { text: true, blocks: true });
+        const d = (r && r.data) || {}, words = d.words && d.words.length ? d.words : (d.blocks || []).flatMap(b => (b.paragraphs || []).flatMap(p => (p.lines || []).flatMap(l => l.words || [])));
+        if (!words.length) return String(d.text || '').split('\n').map(s => ({ str: s, t: [] }));
+        return labLines(words.map(w => ({ s: w.text, x0: w.bbox.x0, x1: w.bbox.x1, y: (w.bbox.y0 + w.bbox.y1) / 2 })), Math.max(6, canvas.height / 400));
+      }
+      let scCtx = null;
+      async function scRun(files) {
+        const msg = $('finScanMsg'), btn = $('finScanBtn'); if (!files || !files.length) return;
+        const say = s => { if ($('finScanMsg')) $('finScanMsg').textContent = s; };
+        btn.disabled = true; say('Đang tải bộ đọc… (lần đầu hơi lâu, cần có mạng)'); msg.classList.remove('tc-neg');
+        try {
+          let lines = [], exact = true;
+          for (let i = 0; i < files.length && i < 6; i++) {
+            const f = files[i];
+            if (/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name || '')) { const r = await scPdfLines(f, say); lines = lines.concat(r.lines); exact = exact && r.exact; }
+            else { exact = false; say(`Đang đọc ảnh ${i + 1}/${files.length}…`); lines = lines.concat(await scOcrLines(await prepareImage(f, 2000), say)); }
+          }
+          const st = scParseStatement(lines);
+          if (st.rows.length >= 2) { scOpenList(st, exact); return; }
+          const o = scParseReceipt(lines.map(l => l.str).join('\n'), exact), got = [], fmt = v => numberFormat.format(v);
+          if (o.kind && $('fKind').value !== o.kind) { $('fKind').value = o.kind; $('fKind').dispatchEvent(new Event('change', { bubbles: true })); }
+          if (o.date) { $('fDate').value = o.date; got.push('ngày'); }
+          if (o.amount) { $('fAmount').value = o.amount; $('fAmount').dispatchEvent(new Event('input', { bubbles: true })); got.push('số tiền'); }
+          if (o.text) { $('fText').value = o.text; got.push('nội dung'); }
+          if (($('fKind').value === 'chi') && o.text && !$('fCat').value) { const c = scCatGuess(o.text + ' ' + (o.seller || '')); if (c) { $('fCat').value = c; got.push('mục chi (đoán)'); } }
+          const old = document.querySelector('#finFormBody .sc-guess'); if (old) old.remove();
+          if (!o.amount && o.amountGuess && o.amountGuess.length) { const g = document.createElement('div'); g.className = 'tg-guess sc-guess'; g.innerHTML = `<b>Số tiền đọc chưa chắc nên chưa điền.</b> Bấm số đúng với chứng từ hoặc tự gõ: ${o.amountGuess.map(v => `<button type="button" class="rpt-btn" data-scv="${v}">${fmt(v)}</button>`).join(' ')}`; msg.after(g); }
+          say(got.length ? `Đã điền: ${got.join(', ')}. Hãy kiểm tra lại rồi bấm Lưu vào sổ.` : 'Không đọc được thông tin – hãy thử ảnh rõ hơn hoặc nhập tay.');
+        } catch (e) { say('Chưa đọc được: ' + (e && e.message || e)); msg.classList.add('tc-neg'); }
+        finally { if ($('finScanBtn')) $('finScanBtn').disabled = false; if ($('finScanFile')) $('finScanFile').value = ''; }
+      }
+      function scOpenList(st, exact) {
+        const F = finData(), day = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5);
+        const rows = st.rows.map((r, i) => {
+          const pool = r.kind === 'thu' ? F.thu : r.kind === 'chi' ? F.chi : F.chi.concat(F.thu);
+          const dup = pool.some(x => x.date && Math.round(x.amount) === r.amount && Math.abs(day(x.date) - day(r.date)) <= 3);
+          return { ...r, i, dup, on: !dup && !!r.kind, cat: r.kind === 'chi' ? scCatGuess(r.text) : '', sure: exact || r.ok };
+        });
+        scCtx = { rows, busy: false }; popOpen('finScan');
+      }
+      function scHtml() {
+        const c = scCtx; if (!c) return '';
+        const mf = v => numberFormat.format(v), e = escapeHtml, nd = c.rows.filter(r => r.dup).length, nu = c.rows.filter(r => !r.sure).length;
+        return `<div class="div-pop"><p class="alt-note">Đọc được <b>${c.rows.length}</b> giao dịch.${nd ? ` ${nd} khoản đã có trong sổ (cùng số tiền, lệch ≤ 3 ngày) nên bỏ chọn sẵn.` : ''}${nu ? ` <span class="tc-neg">${nu} khoản đọc từ ảnh chưa đối chiếu được số dư – kiểm tra kỹ số tiền.</span>` : ''}</p>
+          <div class="sc-list" id="scList">${c.rows.map(r => `<div class="sc-row k-${r.kind || 'x'}${r.on ? '' : ' off'}" data-sci="${r.i}">
+            <label class="sc-ck"><input type="checkbox" data-sc="on" ${r.on ? 'checked' : ''} aria-label="Chọn khoản này"></label>
+            <div class="sc-main"><div class="sc-l1"><span class="sc-d">${dmyS(r.date)}</span><select data-sc="kind" aria-label="Thu hay chi"><option value=""${r.kind ? '' : ' selected'}>Thu/Chi?</option><option value="chi"${r.kind === 'chi' ? ' selected' : ''}>Chi</option><option value="thu"${r.kind === 'thu' ? ' selected' : ''}>Thu</option></select><b class="sc-a ${r.kind === 'thu' ? 'amt-thu' : 'amt-chi'}">${r.kind === 'thu' ? '+' : r.kind === 'chi' ? '−' : ''}${mf(r.amount)}</b></div>
+            <div class="sc-in${r.kind === 'thu' ? '' : ' two'}"><input data-sc="text" value="${e(r.text)}" maxlength="200" aria-label="Nội dung" placeholder="Nội dung">${r.kind === 'thu' ? '' : `<input data-sc="cat" list="catList" value="${e(r.cat)}" placeholder="Mục chi" aria-label="Mục chi">`}</div>
+            ${r.dup ? '<span class="sc-tag">đã có trong sổ</span>' : ''}${r.sure ? '' : '<span class="sc-tag sc-warn">chưa đối chiếu số dư</span>'}</div></div>`).join('')}</div>
+          <div class="div-sum" id="scSum"></div><p class="alt-note" id="scMsg" role="status"></p>
+          <div class="div-act"><button type="button" class="button button-secondary" data-tgx>Huỷ</button><button type="button" class="button button-primary" id="scGo">Ghi vào sổ</button></div></div>`;
+      }
+      function scSum() {
+        const c = scCtx; if (!c || !$('scSum')) return; const on = c.rows.filter(r => r.on), ch = on.filter(r => r.kind === 'chi'), th = on.filter(r => r.kind === 'thu'), nk = on.filter(r => !r.kind).length, mf = moneyFull;
+        $('scSum').innerHTML = `<span>Chi: <b>${ch.length}</b> khoản · <b class="amt-chi">${mf(sumBy(ch, r => r.amount))}</b></span><span>Thu: <b>${th.length}</b> khoản · <b class="amt-thu">${mf(sumBy(th, r => r.amount))}</b></span>`;
+        $('scGo').disabled = !on.length || nk > 0 || c.busy; $('scGo').textContent = on.length ? `Ghi ${on.length} khoản vào sổ` : 'Ghi vào sổ';
+        $('scMsg').textContent = nk ? `Còn ${nk} khoản chưa chọn Thu hay Chi.` : '';
+      }
+      async function scSubmit() {
+        const c = scCtx; if (!c || c.busy) return; const on = c.rows.filter(r => r.on && r.kind); if (!on.length) return;
+        if (!window.confirm(`Ghi ${on.length} khoản vào Sổ thu chi?`)) return;
+        c.busy = true; scSum(); let done = 0;
+        const ch = on.filter(r => r.kind === 'chi'), th = on.filter(r => r.kind === 'thu');
+        while (ch.length || th.length) {   // máy chủ nhận ≤ 50 khoản chi + ≤ 10 khoản thu mỗi lần → chia thành nhiều lần ghi
+          const a = ch.splice(0, 50), b = th.splice(0, 10);
+          const r = await finCall({ action: 'finAddMany', kind: 'chi', rows: a.map(x => ({ date: x.date, text: x.text || 'Chi theo sao kê', amount: x.amount, cat: x.cat || '', lua: '' })), thu: b.map(x => ({ date: x.date, text: x.text || 'Thu theo sao kê', amount: x.amount })) }, $('scMsg'), 'Đang ghi…');
+          if (!r) { c.busy = false; scSum(); $('scMsg').textContent = (done ? `Đã ghi ${done} khoản. ` : '') + ($('scMsg').textContent || 'Chưa ghi được phần còn lại.'); a.concat(b).forEach(x => { x.on = true; }); c.rows.filter(x => x.done).forEach(x => { x.on = false; }); return; }
+          a.concat(b).forEach(x => { x.done = true; }); done += a.length + b.length;
+        }
+        c.busy = false; popClose(); showToast(`Đã ghi ${done} khoản vào Sổ thu chi.`); loadFin(true);
       }
       function tgNewPreview() {
         const c = tgCtx; if (!c || !$('tgPrev')) return;
