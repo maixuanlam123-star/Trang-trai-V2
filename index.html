@@ -1587,7 +1587,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z30<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z31<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2317,10 +2317,13 @@
         if (last.deaths > 0 && dayPct >= cfg.deathDay) items.push({ key: 'death-day', level: level(dayPct, cfg.deathDay), title: 'Gà chết trong ngày cao', text: `${last.deaths} con, bằng ${pct(dayPct)} đàn (ngưỡng ${pct(cfg.deathDay)}).` });
         // 1b) z22 (Liam 17/12): gà chết TĂNG ĐỘT BIẾN so với chính đàn này – hôm nay ≥ 2 lần trung bình 7 ngày trước VÀ hơn ít nhất 5 con
         //     (vd đang 3–7 con/ngày, hôm nay 14 con). Ngưỡng % đàn ở trên quá cao với đàn lớn (0,05% × 38.000 = 19 con) nên không bắt được.
+        // z31 (Liam 18/12: ngày 18/12 chết 11 con – sau ngày 17/12 chết 14 – mà không báo): so với MỨC THƯỜNG NGÀY = trung vị 7 ngày trước
+        //     (một ngày vọt lên không kéo mức thường lên theo), báo khi ≥ 1,6 lần VÀ hơn ít nhất 4 con; tăng liền nhiều ngày thì ghi rõ.
         const prev7 = rows.slice(-8, -1).filter(row => row.beginning > 0);
         if (prev7.length >= 3 && last.deaths > 0) {
-          const avgD = prev7.reduce((t, row) => t + safeNumber(row.deaths), 0) / prev7.length;
-          if (last.deaths >= Math.max(2 * avgD, avgD + 5) && !items.some(x => x.key === 'death-day')) items.push({ key: 'death-jump', level: last.deaths >= 3 * Math.max(avgD, 1) ? 'danger' : 'warn', title: 'Gà chết tăng đột biến', text: `Hôm nay ${last.deaths} con, gấp ${(last.deaths / Math.max(avgD, 0.1)).toFixed(1).replace('.', ',')} lần trung bình ${prev7.length} ngày trước (${avgD.toFixed(1).replace('.', ',')} con/ngày). Kiểm tra đàn: thức ăn, nước, nhiệt độ, dấu hiệu bệnh.` });
+          const ds = prev7.map(row => safeNumber(row.deaths)).sort((a, b) => a - b), med = ds.length % 2 ? ds[(ds.length - 1) / 2] : (ds[ds.length / 2 - 1] + ds[ds.length / 2]) / 2;
+          const high = v => v >= Math.max(1.6 * med, med + 4), run = (() => { let n = 0; for (let k = rows.length - 1; k >= 0 && n < 7 && high(safeNumber(rows[k].deaths)); k--) n++; return n; })();
+          if (high(last.deaths) && !items.some(x => x.key === 'death-day')) items.push({ key: 'death-jump', level: last.deaths >= 3 * Math.max(med, 1) || run >= 3 ? 'danger' : 'warn', title: run >= 2 ? `Gà chết cao ${run} ngày liền` : 'Gà chết tăng đột biến', text: `Hôm nay ${last.deaths} con, gấp ${(last.deaths / Math.max(med, 0.5)).toFixed(1).replace('.', ',')} lần mức thường ngày (${String(med).replace('.', ',')} con/ngày – 7 ngày trước: ${prev7.map(row => safeNumber(row.deaths)).join(', ')}). Kiểm tra đàn: thức ăn, nước, nhiệt độ, dấu hiệu bệnh.` });
         }
         // 1c) z22 (Liam 17/12 "chỉ số nào bất thường trội cũng phải báo"): so từng chỉ số của hôm nay với CHÍNH đàn này 7 ngày trước
         //     (trung bình ± độ dao động thường ngày). Lệch vượt cả 3 lần độ dao động lẫn một mức tối thiểu thì báo – không báo vì dao động nhỏ hằng ngày.
