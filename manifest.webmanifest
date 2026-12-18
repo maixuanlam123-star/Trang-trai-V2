@@ -1,10 +1,10 @@
 {
-  "name": "Trang trại V2",
-  "short_name": "Trang trại V2",
+  "name": "Ecotech Farm",
+  "short_name": "Ecotech Farm",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#fdf5ec",
+  "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "lang": "vi",
   "icons": [

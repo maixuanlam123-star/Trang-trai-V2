@@ -1,7 +1,7 @@
 // Trang trại V2 – service worker
 // Mở app tức thì: trả bản đã lưu trong máy ngay, đồng thời tải bản mới ở nền;
 // nếu index.html có thay đổi thì báo app hiện nút "Tải lại".
-var CACHE = 'trai-v2-2';
+var CACHE = 'trai-v2-3';
 // Chỉ đụng tới bộ nhớ đệm CỦA APP NÀY (tên bắt đầu bằng 'trai-v2-'; app V1 dùng 'trai-ga-'): các app khác cùng tên miền github.io giữ nguyên.
 var MINE = /^trai-v2-/;
 // Chỉ lưu trang app và tệp của chính trang (icon, manifest) + thư viện đọc phiếu (pdf.js, tesseract) – có giới hạn số mục.
