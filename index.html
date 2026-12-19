@@ -1240,6 +1240,7 @@
     .tx-act span { font-size: .8rem; color: var(--muted); }
     @media print { #txModal { display: none !important; } #tcView tr[data-tx] td:last-child::after, #tcView .tc-idx div[data-tx] > span::after, #tcView .kpi[data-tx] .k-label::after { content: ''; } }
     .rpt-monv tbody tr:nth-child(odd) td { background: #fffdf9; } .rpt-monv tbody tr:nth-child(even) td { background: #fbefdc; } .rpt-monv tbody tr.rpt-tot td { background: #f6ecdc; font-weight: 800; } .rpt-monv td:last-child { font-weight: 700; } .rpt-monv, .rpt-monv td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .rpt-hsub { display: block; font-size: .82em; font-weight: 700; color: #1f6f43; margin-top: 2px; white-space: nowrap; } .rpt-unit { margin: 2px 0 4px; text-align: right; font-style: italic; font-size: 11px; color: #8a7a6c; } .rpt-monv th { vertical-align: top; white-space: nowrap; } .rpt-monv { font-size: 11.5px; } .rpt-monv th, .rpt-monv td { padding-left: 5px !important; padding-right: 5px !important; } .rpt-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; } @media print { .rpt-scroll { overflow: visible; } } .rpt-monv td:last-child { font-weight: 700; }
     .rpt-chart { margin: 4px 0 10px; -webkit-print-color-adjust: exact; print-color-adjust: exact; } .rpt-chart svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; } .rpt-chart .tc-legend { justify-content: center; font-size: 11px; }
     .tc-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: .82rem; color: #6b5442; font-weight: 700; margin: 2px 0 8px; }
     #tcChart .alt-svg { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto 10px; }
@@ -1591,7 +1592,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z34<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z35<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -3648,6 +3649,18 @@
             const rows = [...(t.tBodies.length ? [...t.tBodies].flatMap(b => [...b.rows]) : [...t.rows])].filter(r => r.offsetParent !== null || getComputedStyle(r).display !== 'none').map(r => ({ cells: [...r.cells].map(cellTxt), span: r.cells.length === 1 ? +r.cells[0].colSpan || 1 : 1, kind: r.classList.contains('tc-sec') ? 'sec' : r.classList.contains('tc-sum') || r.classList.contains('tc-big') || r.classList.contains('tc-total') ? 'sum' : '' }));
             const foot = t.tFoot ? [...t.tFoot.rows].map(r => ({ cells: [...r.cells].map(cellTxt), kind: 'sum' })) : [];
             // z34 (Liam 19/12 "phần này chưa sửa à"): bảng Theo tháng in như trên app/V1 – dòng xen màu, lợi nhuận xanh/đỏ, có dòng Cộng
+            // z35 (Liam 19/12 "báo cáo làm như thế này này"): bảng Theo tháng trong báo cáo = Doanh thu (A), Chi vận hành (B), A − B, Khấu hao (C), Thu nhập khác (D), Lợi nhuận ròng (A − B − C + D), đơn vị đồng, dòng Cộng
+            if (t.id === 'tcMonths' && tcCtx) {
+              const { mrows, R, C } = tcCtx, n0 = v => (Math.round(v) < 0 ? '−' : '') + numberFormat.format(Math.abs(Math.round(v)));
+              const row = (lab, o, kind) => ({ cells: [lab, n0(o.rev), n0(o.opex), n0(o.rev - o.opex), n0(o.dep), n0(o.net - (o.rev - o.opex - o.dep)), n0(o.net)], kind: kind || '' });
+              const inR = mrows.filter(r => r.m >= R.from.slice(0, 7) && r.m <= R.to.slice(0, 7)), sr = k => sumBy(inR, r => r[k]);
+              const rest = { rev: C.rev - sr('rev'), opex: C.opex - sr('opex'), dep: C.dep - sr('dep'), net: C.net - sr('net') };
+              const rws = inR.slice().reverse().map(r => row(r.m.slice(5) + '/' + r.m.slice(0, 4), r));
+              if (Math.abs(rest.rev) + Math.abs(rest.opex) + Math.abs(rest.dep) + Math.abs(rest.net) > 1000) rws.push(row('Khác*', rest));
+              rws.push(row('Cộng', C, 'sum'));
+              tables.push({ head: ['Tháng', 'Doanh thu\n(A)', 'Chi vận hành\n(B)', 'Doanh thu − Vận hành\n(A − B)', 'Khấu hao\n(C)', 'Thu nhập khác\n(D)', 'Lợi nhuận ròng\n(A − B − C + D)'], rows: rws, mon: true, unit: 'Đơn vị: đồng' });
+              return;
+            }
             const mon = t.id === 'tcMonths', vN = c => { const m = /^([−-]?)([\d.]+) đ$/.exec(c); return m ? Number(m[2].replace(/\./g, '')) * (m[1] ? -1 : 1) : null; };
             const mSum = mon && rows.length > 1 ? [{ cells: rows[0].cells.map((_, i) => i ? (v => (v < 0 ? '−' : '') + numberFormat.format(Math.abs(v)) + ' đ')(rows.reduce((a, r) => a + (vN(r.cells[i]) || 0), 0)) : 'Cộng'), kind: 'sum' }] : [];
             tables.push({ head: head[0] || [], rows: rows.concat(foot, mSum), mon });
@@ -3665,8 +3678,9 @@
       function tcRptHtml(D) {
         const e = escapeHtml, isNum = t0 => { const t = String(t0).split('\n')[0]; return isNum0(t); }, isNum0 = t => /^[−-]?[\d.]+( đ| quả| con| ngày| tháng|%)?( \([\d,.]+%\))?$/.test(t) || /^[−-]?\d[\d.,]*%$/.test(t);
         const cell = c0 => { const [c, sub] = String(c0).split('\n'); return (/^[−-]?[\d.]+ đ$/.test(c) ? e(c.slice(0, -2)) + '<span class="rpt-u"> đ</span>' : e(c)) + (sub ? `<small class="rpt-sub2">${e(sub)}</small>` : ''); };   // bảng rộng trên điện thoại: bỏ chữ "đ" cho vừa
-        const sgn = (t, c, i, n) => t.mon && i === n - 1 && /^[−-]?[\d.]+ đ$/.test(c) ? (/^[−-]/.test(c) ? ' rpt-neg' : ' rpt-pos') : '';
-        const tbl = (t, s) => `<table class="rpt-t2 rpt-tc${t.mon ? ' rpt-monv' : ''}${Math.max(t.head.length, ...t.rows.map(r => r.cells.length)) >= 5 ? ' rpt-tc-wide' : ''}">${t.head.length ? `<thead><tr>${t.head.map((h, i) => `<th${i ? ' class="n"' : ''}>${e(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${t.rows.map(r => r.kind === 'sec' && r.cells.length === 1 ? `<tr class="rpt-sec"><td colspan="${Math.max(r.span, t.head.length || 2, ...t.rows.map(x => x.cells.length))}">${e(r.cells[0])}</td></tr>` : `<tr${r.kind === 'sum' ? ' class="rpt-tot"' : ''}>${r.cells.map((c, i) => `<td class="${i && isNum(c) ? 'n' : ''}${s && s.w && i === 2 ? ' rpt-mu' : ''}${sgn(t, c, i, r.cells.length)}">${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+        const sgn = (t, c, i, n) => false && t.mon && i === n - 1 && /^[−-]?[\d.]+ đ$/.test(c) ? (/^[−-]/.test(c) ? ' rpt-neg' : ' rpt-pos') : '';
+        const tbl = (t, s) => t.unit ? `<p class="rpt-unit">${e(t.unit)}</p><div class="rpt-scroll">${tbl0(t, s)}</div>` : tbl0(t, s);
+        const tbl0 = (t, s) => `<table class="rpt-t2 rpt-tc${t.mon ? ' rpt-monv' : ''}${Math.max(t.head.length, ...t.rows.map(r => r.cells.length)) >= 5 ? ' rpt-tc-wide' : ''}">${t.head.length ? `<thead><tr>${t.head.map((h, i) => { const [h1, h2] = String(h).split('\n'); return `<th${i ? ' class="n"' : ''}>${e(h1)}${h2 ? `<small class="rpt-hsub">${e(h2)}</small>` : ''}</th>`; }).join('')}</tr></thead>` : ''}<tbody>${t.rows.map(r => r.kind === 'sec' && r.cells.length === 1 ? `<tr class="rpt-sec"><td colspan="${Math.max(r.span, t.head.length || 2, ...t.rows.map(x => x.cells.length))}">${e(r.cells[0])}</td></tr>` : `<tr${r.kind === 'sum' ? ' class="rpt-tot"' : ''}>${r.cells.map((c, i) => `<td class="${i && isNum(c) ? 'n' : ''}${s && s.w && i === 2 ? ' rpt-mu' : ''}${sgn(t, c, i, r.cells.length)}">${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
         return `<div class="rpt-page">
           <div class="rpt-hd"><div><b>${RPT_FARM}</b><br><span class="rpt-mu">Quản lý trại gà</span></div><div class="rpt-mu" style="text-align:right">Ngày lập: ${dmy(D.today)}</div></div>
           <h1>BÁO CÁO TÀI CHÍNH</h1><p class="rpt-sub">${e(D.label)}</p>
