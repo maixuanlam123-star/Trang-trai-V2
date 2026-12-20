@@ -25,7 +25,7 @@
  */
 
 // 1) PHÂN QUYỀN — TÀI KHOẢN VÀ MẬT KHẨU QUẢN LÝ NGAY TRONG APP (Menu → Đăng nhập → "Quản lý tài khoản").
-//    Danh sách tài khoản lưu trong Script Properties (khoá 'users', mật khẩu đã mã hoá) nên dán lại Code.gs
+//    Danh sách tài khoản lưu trong Script Properties (khoá 'users', mật khẩu băm + bản đọc lại cho quản trị) nên dán lại Code.gs
 //    KHÔNG làm mất tài khoản, KHÔNG phải nhập lại mật khẩu.
 //    Lần chạy đầu tiên (chưa có danh sách): tự lấy các mã điền ở 4 khối dưới (bỏ qua mã mẫu "DOI-MA-...").
 //    Nếu không có quản trị viên nào thì tạo sẵn tài khoản Quản trị với mật khẩu "admin" — đăng nhập rồi đổi ngay.
@@ -47,15 +47,23 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '18/12/2026-k';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '20/12/2026-l';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
 function passHash_(salt, pass) {
   return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + String(pass), Utilities.Charset.UTF_8));
 }
+// z39 (Liam 20/12: "Quản trị phải thấy được tất cả"): ngoài bản băm để đăng nhập, lưu thêm bản mật khẩu ĐỌC LẠI ĐƯỢC (u.pv)
+// để quản trị xem trong Quản lý tài khoản. Mã hoá XOR với khoá ngẫu nhiên 'pvKey' trong Script Properties – chỉ chống nhìn lướt;
+// ai mở được Script Properties vẫn giải được. Tài khoản cũ chưa có pv: tự điền ở lần đăng nhập bằng mật khẩu kế tiếp.
+function pvKey_() { const p = PropertiesService.getScriptProperties(); let k = p.getProperty('pvKey'); if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); p.setProperty('pvKey', k); } return k; }
+function pvXor_(salt, str) { const k = pvKey_() + String(salt); let o = ''; for (let i = 0; i < str.length; i++) o += String.fromCharCode(str.charCodeAt(i) ^ k.charCodeAt(i % k.length)); return o; }
+function pvEnc_(salt, pw) { const x = pvXor_(salt, encodeURIComponent(String(pw))); let h = ''; for (let i = 0; i < x.length; i++) h += ('0' + x.charCodeAt(i).toString(16)).slice(-2); return h; }
+function pvDec_(u) { try { if (!u || !u.pv || !/^([0-9a-f]{2})+$/.test(u.pv)) return ''; let x = ''; for (let i = 0; i < u.pv.length; i += 2) x += String.fromCharCode(parseInt(u.pv.substr(i, 2), 16)); return decodeURIComponent(pvXor_(u.salt, x)); } catch (e) { return ''; } }
+function pvSet_(u, pw) { u.pv = pvEnc_(u.salt, pw); }
 function newSalt_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 16); }
-function userMake_(name, role, pass) { const salt = newSalt_(); return { id: newSalt_(), name: name, role: role, salt: salt, hash: passHash_(salt, pass), def: pass === DEFAULT_PASS ? 1 : 0 }; }
+function userMake_(name, role, pass) { const salt = newSalt_(); return { id: newSalt_(), name: name, role: role, salt: salt, hash: passHash_(salt, pass), pv: pvEnc_(salt, pass), def: pass === DEFAULT_PASS ? 1 : 0 }; }
 let usersMemo_ = null;
 function usersLoad_() {
   if (usersMemo_) return usersMemo_;
@@ -137,7 +145,7 @@ function roleOf_(token) {
   const who = whoOf_;
   for (let i = 0; i < list.length; i++) {
     const u = list[i];
-    if (u.hash === passHash_(u.salt, t)) return who(u);
+    if (u.hash === passHash_(u.salt, t)) { if (!u.pv) pvFill_(u.id, t); return who(u); }
   }
   // Mật khẩu tạo trên iPad/iPhone trước bản 10/12: bàn phím tự viết HOA chữ đầu hoặc thêm DẤU CÁCH cuối khi lưu,
   // còn lúc đăng nhập thì không → không khớp. Thử thêm các dạng đó (chỉ khi gõ đúng y hệt không khớp tài khoản nào).
@@ -152,19 +160,25 @@ function roleOf_(token) {
   }
   return null;
 }
+// tài khoản cũ chưa có bản đọc lại được: điền khi người đó đăng nhập đúng mật khẩu (đọc lại danh sách trong khoá, bận thì bỏ qua)
+function pvFill_(id, pw) {
+  const lk = LockService.getScriptLock(), had = lk.hasLock(); if (!had && !lk.tryLock(3000)) return;
+  try { usersMemo_ = null; const list = usersLoad_(), u = list.find(function (x) { return x.id === id; }); if (u && !u.pv && u.hash === passHash_(u.salt, pw)) { pvSet_(u, pw); usersSave_(list); } }
+  catch (e) { /* bỏ qua – lần sau điền */ } finally { if (!had) lk.releaseLock(); }
+}
 // Quản lý tài khoản (chỉ Quản trị, không phải Quản lý) + tự đổi mật khẩu (mọi người)
 function usersAct_(who, action, body) {
   const list = usersLoad_().slice(), clean = function (v) { return cleanText_(v, 40); };
   const passOk = function (pw) { pw = String(pw || ''); if (pw.length < 6) return 'mật khẩu phải có ít nhất 6 ký tự.'; if (pw.length > 64) return 'mật khẩu quá dài.'; return ''; };
   const used = function (pw, exceptId) { return list.some(function (u) { return u.id !== exceptId && u.hash === passHash_(u.salt, pw); }); };
-  const view = function () { return list.map(function (u) { return { id: u.id, name: u.name, role: u.role, farms: u.farms || '', def: !!u.def, me: u.id === who.id }; }); };
+  const view = function (l) { return (l || list).map(function (u) { return { id: u.id, name: u.name, role: u.role, farms: u.farms || '', def: !!u.def, me: u.id === who.id, pw: pvDec_(u) }; }); };   // pw chỉ trả cho quản trị (usersList/userSave/userDel đều chặn người khác ở trên)
   if (action === 'passChange') {
     const me = list.find(function (u) { return u.id === who.id; }), pw = String(body.pass || '').trim();
     if (!me) return reject_('không thấy tài khoản.');
     const e = passOk(pw); if (e) return reject_(e);
     if (pw === DEFAULT_PASS) return reject_('hãy chọn mật khẩu khác "' + DEFAULT_PASS + '".');
     if (used(pw, me.id)) return reject_('mật khẩu này trùng với tài khoản khác, hãy chọn mật khẩu khác.');
-    me.salt = newSalt_(); me.hash = passHash_(me.salt, pw); me.def = 0; usersSave_(list);
+    me.salt = newSalt_(); me.hash = passHash_(me.salt, pw); pvSet_(me, pw); me.def = 0; usersSave_(list);
     return out_({ ok: true, sess: sessNew_(me, body) });   // mọi phiên cũ của người này hết hiệu lực (dấu mật khẩu đổi); máy đang dùng nhận phiên mới
   }
   if (who.role !== 'admin' || who.mgr || who.farms) return out_({ ok: false, error: 'Chỉ quản trị viên (xem được mọi trại) mới quản lý được tài khoản.' });
@@ -181,7 +195,7 @@ function usersAct_(who, action, body) {
     if (cur && cur.role === 'admin' && role !== 'admin' && list.filter(function (x) { return x.role === 'admin'; }).length < 2) return reject_('phải còn ít nhất một quản trị viên.');
     const farms = (farmsOf_(u.farms) || []).join(',');
     if (cur && cur.id === who.id && farms) return reject_('không tự giới hạn trại của chính mình.');
-    if (cur) { cur.name = name; cur.role = role; cur.farms = farms; if (pw) { cur.salt = newSalt_(); cur.hash = passHash_(cur.salt, pw); cur.def = pw === DEFAULT_PASS ? 1 : 0; } }
+    if (cur) { cur.name = name; cur.role = role; cur.farms = farms; if (pw) { cur.salt = newSalt_(); cur.hash = passHash_(cur.salt, pw); pvSet_(cur, pw); cur.def = pw === DEFAULT_PASS ? 1 : 0; } }
     else { const nu = userMake_(name, role, pw); nu.farms = farms; list.push(nu); }
     usersSave_(list);
     const res = { ok: true, users: view() };
@@ -195,7 +209,7 @@ function usersAct_(who, action, body) {
     if (cur.role === 'admin' && list.filter(function (x) { return x.role === 'admin'; }).length < 2) return reject_('phải còn ít nhất một quản trị viên.');
     usersSave_(list.filter(function (x) { return x !== cur; }));
     try { sessPurge_(cur.id, ''); } catch (e) { /* phiên của người bị xoá vẫn tự hết vì không còn tài khoản */ }
-    return out_({ ok: true, users: list.filter(function (x) { return x !== cur; }).map(function (u) { return { id: u.id, name: u.name, role: u.role, farms: u.farms || '', def: !!u.def, me: u.id === who.id }; }) });
+    return out_({ ok: true, users: view(list.filter(function (x) { return x !== cur; })) });
   }
   return reject_('thao tác không hợp lệ.');
 }
@@ -2020,8 +2034,8 @@ function datLaiMatKhau() {
   // Mật khẩu tạm NGẪU NHIÊN (chỉ hiện trong nhật ký chạy này), không dùng "admin" ai cũng biết. Đăng nhập xong app bắt đổi ngay.
   const tmp = 'tam' + String(Math.floor(100000 + Math.random() * 900000));
   if (!ad) { const u = userMake_('Quản trị', 'admin', tmp); u.def = 1; list.unshift(u); usersSave_(list); Logger.log('Đã tạo tài khoản Quản trị, mật khẩu tạm: ' + tmp); return; }
-  list.forEach(function (u) { if (u !== ad && u.hash === passHash_(u.salt, tmp)) { u.salt = newSalt_(); u.hash = passHash_(u.salt, newSalt_()); } });
-  ad.salt = newSalt_(); ad.hash = passHash_(ad.salt, tmp); ad.def = 1; usersSave_(list);
+  list.forEach(function (u) { if (u !== ad && u.hash === passHash_(u.salt, tmp)) { u.salt = newSalt_(); u.hash = passHash_(u.salt, newSalt_()); delete u.pv; } });
+  ad.salt = newSalt_(); ad.hash = passHash_(ad.salt, tmp); pvSet_(ad, tmp); ad.def = 1; usersSave_(list);
   Logger.log('Mật khẩu của "' + ad.name + '" đã đặt lại thành mật khẩu tạm: ' + tmp + '  (đăng nhập rồi đổi ngay)');
   Logger.log('Các tài khoản: ' + list.map(function (u) { return u.name + ' (' + ({ admin: 'Quản trị', mgr: 'Quản lý', viewer: 'Chỉ xem', entry: 'Nhập liệu' }[u.role] || u.role) + ')'; }).join(', '));
 }
