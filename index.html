@@ -321,6 +321,7 @@
     body.is-admin .viewer-only { display: none !important; }
     body.is-mgr #accessOpen, body.is-mgr #usersOpen { display: none !important; }
     .us-row { display: grid; grid-template-columns: 1.2fr 1fr .8fr 1.1fr auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1e7dd; } .us-row input, .us-row select { width: 100%; min-width: 0; } .us-row .us-act { display: flex; gap: 6px; } .us-row .us-act button { white-space: nowrap; } .us-head { font-size: .76rem; color: var(--muted); font-weight: 600; padding-bottom: 4px; } .us-tag { display: inline-block; font-size: .7rem; background: #fde7d9; color: var(--green-800); border-radius: 6px; padding: 1px 6px; margin-left: 4px; font-weight: 700; } .us-new { background: #fbf6f0; border-radius: 12px; padding: 4px 10px; margin-top: 10px; border-bottom: 0; }
+    .pw-wrap { position: relative; display: block; min-width: 0; } .pw-wrap input { width: 100%; padding-right: 40px; } .pw-eye { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); display: grid; place-items: center; cursor: pointer; padding: 0; } .pw-eye.on { color: var(--green-800); background: var(--green-100); }
     @media (max-width: 640px) { .us-row { grid-template-columns: 1fr 1fr; } .us-head { display: none; } }
     .pw-def { background: #fff4e5; border: 1px solid #f3c68b; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; font-size: .9rem; }
     .rec-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: .74rem; font-weight: 800; white-space: nowrap; line-height: 1.3; }
@@ -1594,7 +1595,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z37<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z38<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2064,7 +2065,7 @@
         <p class="modal-sub">Mỗi người một tên và một mật khẩu riêng. Mật khẩu được mã hoá nên không xem lại được: muốn đổi thì gõ mật khẩu mới rồi bấm Lưu. Danh sách lưu trên máy chủ, dán lại Code.gs không bị mất.</p>
         <div class="us-row us-head"><span>Tên</span><span>Vai trò</span><span title="Để trống = xem mọi trại. Ghi mã trại, vd QN2 hoặc QN1,QN2">Trại</span><span>Mật khẩu mới</span><span></span></div>
         <div id="usersList"></div>
-        <div class="us-row us-new" id="usersNew"><input id="unName" placeholder="Tên người mới" maxlength="40"><select id="unRole"></select><input id="unFarms" placeholder="Tất cả" maxlength="60" title="Để trống = mọi trại; vd QN2"><input id="unPass" type="text" placeholder="Mật khẩu (≥ 6 ký tự)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><span class="us-act"><button type="button" class="button button-primary" id="unAdd">+ Thêm</button></span></div>
+        <div class="us-row us-new" id="usersNew"><input id="unName" placeholder="Tên người mới" maxlength="40"><select id="unRole"></select><input id="unFarms" placeholder="Tất cả" maxlength="60" title="Để trống = mọi trại; vd QN2"><span class="pw-wrap"><input id="unPass" type="password" class="pw-in" placeholder="Mật khẩu (≥ 6 ký tự)" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" class="pw-eye" aria-label="Hiện mật khẩu" title="Hiện mật khẩu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><span class="us-act"><button type="button" class="button button-primary" id="unAdd">+ Thêm</button></span></div>
         <p class="alt-note" id="usersMsg" role="status"></p>
       </div>
     </div>
@@ -7049,13 +7050,18 @@
         e.preventDefault(); const a = $('pwNew').value, b = $('pwNew2').value;
         if (a.length < 6) { altMsg($('pwMsg'), 'Mật khẩu phải có ít nhất 6 ký tự.', true); return; }
         if (a !== b) { altMsg($('pwMsg'), 'Hai lần nhập không giống nhau.', true); return; }
+        if (/[^\x21-\x7e]/.test(a)) { altMsg($('pwMsg'), 'Mật khẩu chỉ dùng chữ không dấu, số và ký hiệu (không dấu tiếng Việt, không dấu cách).', true); return; }
         $('pwSave').disabled = true; altMsg($('pwMsg'), 'Đang lưu…');
         try { const wasDef = !!sync.def; const pr = await callScript({ action: 'passChange', pass: a }); sync.token = pr && pr.sess ? String(pr.sess) : a; sync.def = false; saveSync(); syncEls.token.value = ''; pwClose(); showToast('Đã đổi mật khẩu. Lần sau đăng nhập bằng mật khẩu mới.'); if (wasDef) { applyRole(); render(); setSyncMessage('Đã đổi mật khẩu. Đang tải số liệu…', false); pullSync(true); loadFin(true); loadLab(); } }
         catch (error) { $('pwSave').disabled = false; altMsg($('pwMsg'), String(error && error.message || error).replace(/^Không được lưu: /, ''), true); }
       });
+      // z38 (Liam 20/12 "để *** để ẩn"): ô mật khẩu trong Quản lý tài khoản hiện ***, bấm nút mắt để xem chữ đang gõ
+      const PW_BAD = 'Mật khẩu chỉ dùng chữ không dấu, số và ký hiệu (không dấu tiếng Việt, không dấu cách) – bàn phím điện thoại hay tự thêm dấu làm mật khẩu khác đi.';
+      const PW_EYE = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+      document.addEventListener('click', e => { const b = e.target.closest('.pw-eye'); if (!b) return; const i = b.parentNode.querySelector('input'); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; b.classList.toggle('on', show); b.setAttribute('aria-label', show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'); b.title = b.getAttribute('aria-label'); });
       let usersData = [];
       function usersRender() {
-        $('usersList').innerHTML = usersData.map(u => `<div class="us-row" data-uid="${escapeHtml(u.id)}"><input data-uf="name" value="${escapeHtml(u.name)}" maxlength="40" aria-label="Tên">${''}<select data-uf="role" aria-label="Vai trò"${u.me ? ' disabled title="Không tự đổi vai trò của chính mình"' : ''}>${roleSel(u.role)}</select><input data-uf="farms" value="${escapeHtml(u.farms || '')}" placeholder="Tất cả" maxlength="60" aria-label="Trại được xem"${u.me ? ' disabled title="Không tự giới hạn trại của chính mình"' : ''}><input data-uf="pass" type="text" placeholder="${u.def ? 'đang là admin – nên đổi' : 'để trống = giữ nguyên'}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Mật khẩu mới"><span class="us-act"><button type="button" class="button button-secondary" data-us="save">Lưu</button>${u.me ? '<span class="us-tag">Bạn</span>' : `<button type="button" class="button button-plain" data-us="del">Xoá</button>`}</span></div>`).join('') || '<p class="alt-note">Chưa có tài khoản.</p>';
+        $('usersList').innerHTML = usersData.map(u => `<div class="us-row" data-uid="${escapeHtml(u.id)}"><input data-uf="name" value="${escapeHtml(u.name)}" maxlength="40" aria-label="Tên">${''}<select data-uf="role" aria-label="Vai trò"${u.me ? ' disabled title="Không tự đổi vai trò của chính mình"' : ''}>${roleSel(u.role)}</select><input data-uf="farms" value="${escapeHtml(u.farms || '')}" placeholder="Tất cả" maxlength="60" aria-label="Trại được xem"${u.me ? ' disabled title="Không tự giới hạn trại của chính mình"' : ''}><span class="pw-wrap"><input data-uf="pass" type="password" class="pw-in" placeholder="${u.def ? 'đang là admin – nên đổi' : 'để trống = giữ nguyên'}" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Mật khẩu mới"><button type="button" class="pw-eye" aria-label="Hiện mật khẩu" title="Hiện mật khẩu">${PW_EYE}</button></span><span class="us-act"><button type="button" class="button button-secondary" data-us="save">Lưu</button>${u.me ? '<span class="us-tag">Bạn</span>' : `<button type="button" class="button button-plain" data-us="del">Xoá</button>`}</span></div>`).join('') || '<p class="alt-note">Chưa có tài khoản.</p>';
       }
       async function usersCall(payload, okText) {
         altMsg($('usersMsg'), 'Đang lưu…');
@@ -7071,6 +7077,7 @@
         if (b.dataset.us === 'del') { if (!window.confirm('Xoá tài khoản "' + u.name + '"? Người này sẽ không đăng nhập được nữa.')) return; await usersCall({ action: 'userDel', id }, 'Đã xoá tài khoản ' + u.name + '.'); return; }
         const v = f => row.querySelector(`[data-uf="${f}"]`).value.trim(), pass = v('pass');
         if (pass && pass.length < 6) { altMsg($('usersMsg'), 'Mật khẩu phải có ít nhất 6 ký tự.', true); return; }
+        if (pass && /[^\x21-\x7e]/.test(pass)) { altMsg($('usersMsg'), PW_BAD, true); return; }   // z38: chặn mật khẩu có dấu tiếng Việt (Gboard tự sửa Hoanh → Hoành)
         const r = await usersCall({ action: 'userSave', user: { id, name: v('name'), role: u.me ? u.role : v('role'), farms: u.me ? '' : v('farms'), pass } }, 'Đã lưu ' + v('name') + (pass ? ' – mật khẩu mới: «' + pass + '» (phân biệt chữ HOA / thường)' : '') + '.');
         if (r && u.me) { sync.name = v('name'); if (pass) { sync.token = r.sess ? String(r.sess) : pass; sync.def = false; syncEls.token.value = ''; } saveSync(); refreshSyncStatus(); }
       });
@@ -7078,6 +7085,7 @@
         const name = $('unName').value.trim(), pass = $('unPass').value.trim();
         if (!name || !pass) { altMsg($('usersMsg'), 'Nhập tên và mật khẩu cho người mới.', true); return; }
         if (pass.length < 6) { altMsg($('usersMsg'), 'Mật khẩu phải có ít nhất 6 ký tự.', true); return; }
+        if (/[^\x21-\x7e]/.test(pass)) { altMsg($('usersMsg'), PW_BAD, true); return; }
         const r = await usersCall({ action: 'userSave', user: { name, role: $('unRole').value, farms: $('unFarms').value.trim(), pass } }, 'Đã thêm ' + name + ' – mật khẩu: «' + pass + '» (phân biệt chữ HOA / thường). Gửi mật khẩu này cho người đó.');
         if (r) { $('unName').value = ''; $('unPass').value = ''; $('unFarms').value = ''; }
       });
