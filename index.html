@@ -1592,7 +1592,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z35<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z36<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2486,7 +2486,7 @@
       // ---- Cảnh báo
       function alertListHtml(items, when, okTitle) {
         return items.length
-          ? items.map(item => `<div class="alert-item ${item.level}" role="alert"><span class="alert-icon" aria-hidden="true">!</span><div><div class="alert-title">${escapeHtml(item.title)}</div><div class="alert-text">${escapeHtml(item.text)}</div><div class="alert-date">Số liệu ngày ${when}</div></div></div>`).join('')
+          ? items.map(item => `<div class="alert-item ${item.level}" role="alert"><span class="alert-icon" aria-hidden="true">!</span><div><div class="alert-title">${escapeHtml(item.title)}</div><div class="alert-text">${escapeHtml(when === formatDate(serverToday()) ? item.text : String(item.text).replace(/^Hôm nay/, 'Ngày ' + String(when).slice(0, 5) + ':'))}</div><div class="alert-date">Số liệu ngày ${when}</div></div></div>`).join('')
           : `<div class="alert-item ok"><span class="alert-icon" aria-hidden="true">✓</span><div><div class="alert-title">${okTitle}</div><div class="alert-date">Số liệu ngày ${when}</div></div></div>`;
       }
       let alertFold = true; try { alertFold = localStorage.getItem('trai-v2-alertfold') !== '0'; } catch (_) { /* bỏ qua */ }
@@ -2503,7 +2503,9 @@
         }
         const watch = found.get('broken-watch'); if (watch && watch.dates[0] !== records[records.length - 1].date) found.delete('broken-watch');   // "cần theo dõi" chỉ xét theo ngày mới nhất
         if (found.has('broken-week') || found.has('broken-day')) found.delete('broken-watch');   // đã có cảnh báo vỡ thật thì bỏ dòng "cần theo dõi"
-        const items = [...found.values()];
+        // z36 (Liam 20/12 "Hôm nay 20/12. Cảnh báo lại ghi vậy"): cảnh báo của ngày trước (vd 18/12) không ghi "Hôm nay" mà ghi đúng ngày
+        const today0 = serverToday();
+        const items = [...found.values()].map(o => o.dates[0] === today0 ? o : { ...o, item: { ...o.item, text: String(o.item.text).replace(/^Hôm nay/, 'Ngày ' + o.dates[0].slice(8) + '/' + o.dates[0].slice(5, 7) + ':') } });
         const range = records.length > 1 ? `${formatDate(records[first].date)} đến ${formatDate(records[records.length - 1].date)}` : formatDate(records[0].date);
         const dayList = dates => dates.map(date => date.slice(8) + '/' + date.slice(5, 7)).join(', ');
         const alertInner = items.length
