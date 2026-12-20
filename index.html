@@ -350,6 +350,8 @@
     .date-wrap input::-webkit-calendar-picker-indicator { opacity: 0; position: absolute; right: 0; top: 0; width: 100%; height: 100%; cursor: pointer; }
     .date-btn { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border: 0; border-radius: 9px; background: var(--green-100); color: var(--green-800); display: grid; place-items: center; cursor: pointer; }
     .date-btn:hover { background: #d6eddc; }
+    .dmy-pick { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; z-index: 1; } .dmy-pick::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; } .dmy-btn { pointer-events: none; } .dmy-wrap { display: inline-block; vertical-align: middle; } label > .dmy-wrap, .div-f .dmy-wrap { display: block; } .dmy-in { font-variant-numeric: tabular-nums; } .dmy-in.dmy-bad { border-color: #d04a25 !important; }
+    .dmy-wrap .dmy-btn, .dmy-wrap .dmy-pick { width: 30px; height: 30px; right: 4px; } .dmy-wrap input.dmy-in { padding-right: 40px; } .pb-field .dmy-wrap input.dmy-in, .flt-dates .dmy-wrap input.dmy-in, td .dmy-wrap input.dmy-in { width: calc(6.6em + 44px); max-width: 100%; }
     .cp-table { width: 100%; min-width: 0 !important; table-layout: fixed; border-collapse: collapse; font-size: .88rem; margin: 8px 0; }
     .cp-table td, .cp-table th { overflow-wrap: anywhere; }
     .cp-table th:first-child { width: 34%; }
@@ -1592,7 +1594,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z36<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z37<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -3194,7 +3196,7 @@
           box('#7a8594', '#eceff3', 'Giá trứng trắng TB', aW ? numberFormat.format(Math.round(aW)) + ' đ' : '—', `Bình quân theo số lượng${ext(cur, 'price', fm)}${absd(aW, prv ? avgOf(prv, 'qty', 'price') : 0)}`) +
           box('#b5391c', '#fdeee4', 'Giá trứng đỏ TB', aR ? numberFormat.format(Math.round(aR)) + ' đ' : '—', `Bình quân theo số lượng${ext(cur, 'redPrice', fm)}${absd(aR, prv ? avgOf(prv, 'red', 'redPrice') : 0)}`);
         // gợi ý khoảng ngày cần đặt giá
-        if (!$('pFrom').value) { $('pFrom').value = noPrice.length ? noPrice[0].date : today; $('pTo').value = today; }
+        if (!$('pFrom').value && !pBlank) { $('pFrom').value = noPrice.length ? noPrice[0].date : today; $('pTo').value = today; }
         $('priceChartNote').textContent = rg ? rg.label : '90 ngày gần nhất';
         priceChart(rg ? cur : rows.slice(-90), 0, rows);
         // bảng thống kê theo đợt (đọc từ Sheet)
@@ -5151,6 +5153,7 @@
         if (!/^\d+$/.test(t)) return NaN;
         const n = Number(t); return n <= 1e9 ? n : NaN;
       }
+      let pBlank = false;   // z37: vừa lưu giá xong → để trắng, không tự điền lại khoảng ngày gợi ý (mở lại popup mới gợi ý)
       const priceNum = v => { const n = numIn(v); return n === '' || !isFinite(n) ? null : n; };
       $('priceForm').addEventListener('submit', async event => {
         event.preventDefault(); if (!isAdmin()) return;
@@ -5160,7 +5163,8 @@
         if (!window.confirm(`Đặt giá${w !== '' ? ' trứng trắng ' + numberFormat.format(Number(w)) + ' đ' : ''}${r !== '' ? ' trứng đỏ ' + numberFormat.format(Number(r)) + ' đ' : ''} cho các ngày từ ${dmy(a)} đến ${dmy(b)}? Giá cũ trong khoảng này sẽ bị thay.`)) return;
         const pw = priceNum(w), pr = priceNum(r), hit = (fin.sales || []).filter(x => x.date >= a && x.date <= b).length;
         salesWrite({ action: 'salesSet', range: { from: a, to: b }, price: w === '' ? undefined : Number(w), redPrice: r === '' ? undefined : Number(r) },
-          rows => rows.forEach(x => { if (x.date >= a && x.date <= b) { if (pw !== null) x.price = pw; if (pr !== null) x.redPrice = pr; } }), `Đã cập nhật giá cho ${hit} ngày.`);
+          rows => rows.forEach(x => { if (x.date >= a && x.date <= b) { if (pw !== null) x.price = pw; if (pr !== null) x.redPrice = pr; } }), `Đã cập nhật giá cho ${hit} ngày.`)
+          .then(res => { if (res && !(res.missing && res.missing.length)) { pBlank = true; ['pFrom', 'pTo', 'pWhite', 'pRed'].forEach(id => { $(id).value = ''; }); } });   // z37 (Liam 20/12): lưu xong thì để trắng các ô
       });
       // xem trước số quả / thành tiền ngay khi đổi ngày (chưa ghi vào Sheet, bấm Lưu mới ghi)
       // ---------- ghi tiền một đợt xuất vào sổ thu ----------
@@ -5497,7 +5501,7 @@
       }
       $('bellBtn').addEventListener('click', () => popOpen('alert'));
       $('addBtn').addEventListener('click', () => popOpen('input'));
-      $('priceBtn').addEventListener('click', () => popOpen('price'));
+      $('priceBtn').addEventListener('click', () => { if (pBlank) { pBlank = false; try { renderSales(); } catch (_) { /* bỏ qua */ } } popOpen('price'); });
       $('batchBtn').addEventListener('click', () => popOpen('batch'));
       $('chkBtn').addEventListener('click', () => popOpen('chk'));
       $('labAddBtn').addEventListener('click', () => popOpen('lab'));
@@ -7190,6 +7194,37 @@
         });
       };
       const scan = root => { if (!root.querySelectorAll) return; if (root.matches && root.matches('input[inputmode="numeric"]')) grp(root); root.querySelectorAll('input[inputmode="numeric"]').forEach(grp); };
+      const run = () => { scan(document); new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) scan(n); }).observe(document.body, { childList: true, subtree: true }); };
+      if (document.body) run(); else document.addEventListener('DOMContentLoaded', run);
+    })();
+    // z37 (Liam 20/12 "định dạng ngày đang khó đọc, 18/12 thì ở đây đang là 12/18/2026"): ô ngày của trình duyệt hiện theo ngôn ngữ máy (Windows tiếng Anh → tháng/ngày).
+    // Mọi ô type="date" đổi thành ô chữ hiện dd/mm/yyyy (gõ 18122026 tự thành 18/12/2026) + nút lịch (ô ngày gốc trong suốt nằm trên nút, bấm là mở lịch).
+    // .value vẫn đọc/ghi dạng yyyy-mm-dd như cũ nên mọi chỗ khác giữ nguyên.
+    (function () {
+      const NV = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+      const CAL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16" rx="2.5"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>';
+      const toIso = t => { t = String(t || '').trim(); if (/^\d{4}-\d{2}-\d{2}$/.test(t)) return t; const m = /^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/.exec(t); if (!m) return ''; const d = +m[1], mo = +m[2], y = +m[3], dt = new Date(Date.UTC(y, mo - 1, d)); return dt.getUTCFullYear() === y && dt.getUTCMonth() === mo - 1 && dt.getUTCDate() === d ? `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}` : ''; };
+      const toDmy = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v || '')); return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v || ''); };
+      const mask = raw => { const d = raw.replace(/\D/g, '').slice(0, 8); return d.length > 4 ? d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4) : d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; };
+      const up = el => {
+        if (el._dmy || el.type !== 'date') return; el._dmy = 1;
+        const cur = NV.get.call(el), min = el.getAttribute('min'), max = el.getAttribute('max');
+        el.type = 'text'; el.setAttribute('inputmode', 'decimal'); el.setAttribute('autocomplete', 'off'); el.setAttribute('placeholder', 'dd/mm/yyyy'); el.setAttribute('maxlength', '10'); el.classList.add('dmy-in');
+        let wrap = el.closest('.date-wrap');
+        if (!wrap || wrap.contains(el) === false) { wrap = document.createElement('span'); wrap.className = 'date-wrap dmy-wrap'; el.parentNode.insertBefore(wrap, el); wrap.appendChild(el); }
+        let btn = wrap.querySelector('.date-btn');
+        if (!btn) { btn = document.createElement('span'); btn.className = 'date-btn dmy-btn'; btn.setAttribute('aria-hidden', 'true'); btn.innerHTML = CAL; wrap.appendChild(btn); }
+        const pk = document.createElement('input'); pk.type = 'date'; pk.className = 'dmy-pick'; pk.tabIndex = -1; pk.setAttribute('aria-label', 'Chọn ngày từ lịch'); pk.title = 'Chọn ngày từ lịch';
+        if (min) pk.min = min; if (max) pk.max = max; wrap.appendChild(pk);
+        Object.defineProperty(el, 'value', { configurable: true, get() { const t = NV.get.call(this); return toIso(t) || (t.trim() ? '' : ''); }, set(v) { NV.set.call(this, toDmy(v)); } });
+        el.showPicker = () => { NV.set.call(pk, toIso(NV.get.call(el))); try { pk.showPicker(); } catch (_) { pk.focus(); pk.click(); } };
+        pk.addEventListener('change', () => { if (!pk.value) return; NV.set.call(el, toDmy(pk.value)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+        pk.addEventListener('pointerdown', () => { NV.set.call(pk, toIso(NV.get.call(el))); });
+        el.addEventListener('input', e => { if (!e.isTrusted) return; const raw = NV.get.call(el); if (/^\d{4}-/.test(raw)) return; const f = mask(raw); if (f !== raw) NV.set.call(el, f); if (f.length === 10 && toIso(f)) el.dispatchEvent(new Event('change', { bubbles: true })); });
+        el.addEventListener('blur', () => { const t = NV.get.call(el), iso = toIso(t); if (iso) NV.set.call(el, toDmy(iso)); el.classList.toggle('dmy-bad', !!t.trim() && !iso); });
+        el.value = cur;
+      };
+      const scan = root => { if (!root.querySelectorAll) return; if (root.matches && root.matches('input[type="date"]:not(.dmy-pick)')) up(root); root.querySelectorAll('input[type="date"]:not(.dmy-pick)').forEach(up); };
       const run = () => { scan(document); new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1) scan(n); }).observe(document.body, { childList: true, subtree: true }); };
       if (document.body) run(); else document.addEventListener('DOMContentLoaded', run);
     })();
