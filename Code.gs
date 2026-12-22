@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '22/12/2026-p';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '22/12/2026-q';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -2251,7 +2251,7 @@ function v1sRun_(what, force) {
   if (!force && !v1sOn_()) { res.off = 1; return res; }
   // chưa có bộ hẹn giờ 23h30 (cần dán Code.gs + chạy batChepSangV1): lần chép đầu tiên mỗi ngày đối chiếu cả 4 sổ để bù chỗ sót / sửa thẳng trong Sheet
   const pv = PropertiesService.getScriptProperties(), day = todayVn_();
-  if (what !== 'all' && pv.getProperty('v1sAll') !== day) what = 'all';
+  if (what !== 'all' && pv.getProperty('v1sAll') !== day && !v1sTried_()) { what = 'all'; v1sTry_(); }
   const keep = FARM_; farmSet_('QN1');
   try {
     const ssa = SpreadsheetApp.getActiveSpreadsheet(), ssb = v1sOpen_(), tza = ssa.getSpreadsheetTimeZone(), tzb = ssb.getSpreadsheetTimeZone(), st = v1sState_(ssa), kinds = [];
@@ -2295,16 +2295,19 @@ function v1sDueAdd_(action, finAct) {
 }
 function v1sLate_(d) { return !!(d && d.k && d.n < 3 && Date.now() - d.t > 30000); }
 // chưa đối chiếu cả 4 sổ hôm nay (thay lịch 23h30 khi chưa dán Code.gs vào Apps Script)
-function v1sDaily_(who) { try { return FARM_ === 'QN1' && !!who && who.role !== 'viewer' && who.role !== 'entry' && v1sOn_() && PropertiesService.getScriptProperties().getProperty('v1sAll') !== todayVn_(); } catch (e) { return false; } }
+function v1sDaily_(who) { try { return FARM_ === 'QN1' && !!who && who.role !== 'viewer' && who.role !== 'entry' && v1sOn_() && PropertiesService.getScriptProperties().getProperty('v1sAll') !== todayVn_() && !v1sTried_(); } catch (e) { return false; } }
+// lần đối chiếu hằng ngày lỗi (không mở được V1, thiếu tab…): chỉ thử lại 30 phút một lần, nhiều máy mở app cùng lúc cũng không chạy trùng
+function v1sTried_() { try { return !!CacheService.getScriptCache().get('v1sTry'); } catch (e) { return false; } }
+function v1sTry_() { try { CacheService.getScriptCache().put('v1sTry', '1', 1800); } catch (e) { /* bỏ qua */ } }
 function v1sPush_() {
   if (!v1sDueGet_() && !v1sDaily_(WHO_ || { role: 'admin' })) return out_({ ok: true, n: 0 });
   const lk = LockService.getScriptLock(); try { lk.waitLock(20000); } catch (e) { return out_({ ok: true, n: 0, busy: 1 }); }
   try {
-    const d = v1sDueGet_() || (v1sDaily_({ role: 'admin' }) ? { k: 'F', n: 0 } : null); if (!d || !d.k) return out_({ ok: true, n: 0 });   // việc đối chiếu hằng ngày: v1sRun_ tự đổi thành 'all'
+    let d = v1sDueGet_(); if (!d && v1sDaily_({ role: 'admin' })) { v1sTry_(); d = { k: 'all', n: 0 }; } if (!d || !d.k) return out_({ ok: true, n: 0 });   // việc đối chiếu hằng ngày: v1sRun_ tự đổi thành 'all'
     try { CacheService.getScriptCache().remove(V1S_DUE); } catch (e) { /* chép lại lần nữa cũng không trùng */ }
     let n = 0, bad = '';
-    d.k.split('').forEach(function (k) { const r = v1sRun_(k); n += r.n; if (!r.ok) bad += k; });
-    if (bad) v1sDuePut_({ k: bad, t: Date.now(), n: (d.n || 0) + 1 });   // lỗi: thử lại tối đa 3 lần, sau đó chờ lần 23h30
+    (d.k === 'all' ? ['all'] : d.k.split('')).forEach(function (k) { const r = v1sRun_(k); n += r.n; if (!r.ok) bad += k; });
+    if (bad && d.k !== 'all') v1sDuePut_({ k: bad, t: Date.now(), n: (d.n || 0) + 1 });   // lỗi: thử lại tối đa 3 lần, sau đó chờ lần 23h30
     return out_({ ok: true, n: n, bad: bad || undefined });
   } finally { lk.releaseLock(); }
 }
