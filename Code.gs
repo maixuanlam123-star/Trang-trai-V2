@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '22/12/2026-n';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '22/12/2026-o';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -2116,7 +2116,7 @@ const V1S_URL = 'https://script.google.com/macros/s/AKfycbxNbYo0YMbfCsG1GoBdvtnc
 const V1S_DCOLS = [COL.deaths, COL.white, COL.red, COL.broken, COL.huy, COL.notes, COL.by];
 const V1S_SCOLS = [2, 3, 5, 6, 7];   // xuất hàng: số lượng trắng, giá trắng, vỡ, số lượng đỏ, giá đỏ (D, H, I là công thức)
 let V1S_V1_ = null;   // cho kiểm thử: Sheet V1 giả
-function v1sOn_() { return PropertiesService.getScriptProperties().getProperty('v1sync') === 'on'; }
+function v1sOn_() { return PropertiesService.getScriptProperties().getProperty('v1sync') !== 'off'; }   // máy chủ o (Liam 22/12 duyệt bật): BẬT sẵn, không cần chạy batChepSangV1; tắt bằng tatChepSangV1
 function v1sOpen_() { return V1S_V1_ || SpreadsheetApp.openById(V1_SHEET_ID); }
 function v1sNorm_(v, tz) { if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd'); if (v === null || v === undefined) return ''; return typeof v === 'number' ? v : String(v).replace(/\s+/g, ' ').trim(); }
 function v1sState_(ss) {
@@ -2249,6 +2249,9 @@ function v1sPeriods_(a, b, st, log) {
 function v1sRun_(what, force) {
   const res = { ok: true, n: 0, log: [] };
   if (!force && !v1sOn_()) { res.off = 1; return res; }
+  // chưa có bộ hẹn giờ 23h30 (cần dán Code.gs + chạy batChepSangV1): lần chép đầu tiên mỗi ngày đối chiếu cả 4 sổ để bù chỗ sót / sửa thẳng trong Sheet
+  const pv = PropertiesService.getScriptProperties(), day = todayVn_();
+  if (what !== 'all' && pv.getProperty('v1sAll') !== day) what = 'all';
   const keep = FARM_; farmSet_('QN1');
   try {
     const ssa = SpreadsheetApp.getActiveSpreadsheet(), ssb = v1sOpen_(), tza = ssa.getSpreadsheetTimeZone(), tzb = ssb.getSpreadsheetTimeZone(), st = v1sState_(ssa), kinds = [];
@@ -2263,6 +2266,7 @@ function v1sRun_(what, force) {
     if (all || what === 'L') { const p = pair(SHEET_LAB, V1_TABS.l); if (p) { const k = v1sLab_(p[0], p[1], st, tza, tzb, ssb, res.log); res.n += k; if (k) kinds.push('L'); } }
     if (res.n) { SpreadsheetApp.flush(); v1sBump_(kinds); }
     v1sStateSave_(st);
+    if (all && !res.log.some(function (x) { return /^thiếu tab/.test(x); })) pv.setProperty('v1sAll', day);
   } catch (e) { res.ok = false; res.log.push('LỖI: ' + (e && e.message || e)); }
   finally { farmSet_(keep); }
   try { PropertiesService.getScriptProperties().setProperty('v1syncLast', JSON.stringify({ at: new Date().toISOString(), what: what, ok: res.ok, n: res.n, log: res.log.slice(0, 5) })); } catch (e) { /* bỏ qua */ }
