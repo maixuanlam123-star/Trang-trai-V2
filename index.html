@@ -9,6 +9,8 @@
   <meta name="copyright" content="Toàn bộ bản quyền thuộc Mai Xuân Lâm">
   <title>Ecotech Farm</title>
   <link rel="icon" type="image/png" id="favIcon" href="data:,">
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <script>
     // Cài như ứng dụng (PWA) khi chạy trên GitHub Pages: bấm icon ngoài màn hình chờ sẽ mở lại đúng cửa sổ app, không tạo thêm tab mới.
     (function () {
@@ -1530,6 +1532,7 @@
     td button.ic-btn svg { width: 18px; height: 18px; flex: none; pointer-events: none; }
     td button.ic-btn .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     td.row-act:has(.ic-btn) { white-space: nowrap; }
+    @media (max-width: 380px) { #tcPMode { flex-wrap: wrap; } }   /* z41: điện thoại nhỏ + chữ lớn: không tràn ngang trang Tài chính */
   </style>
 </head>
 <!-- © Toàn bộ bản quyền thuộc Mai Xuân Lâm. -->
@@ -1595,7 +1598,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z39<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z41<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2243,15 +2246,14 @@
       const VN_MS = 7 * 3600e3, isoVN = ms => new Date(ms + VN_MS).toISOString().slice(0, 10), timeVN = ms => new Date(ms + VN_MS).toISOString().slice(11, 16);
       function todayIso() { return isoVN(Date.now()); }
       function parseDate(date) { return new Date(`${date}T12:00:00+07:00`); }
-      // Mọi máy cùng một bản: 3 phút một lần (và khi mở lại app) hỏi GitHub bản index.html mới nhất; khác bản đang chạy thì cập nhật bộ nhớ đệm rồi tải lại
-      const APP_VER = ((document.querySelector('.copyright') || {}).textContent || '').match(/Bản (\d{2}\/\d{2}\/\d{4}-[a-z]+)/)?.[1] || '';
+      // Mọi máy cùng một bản: 3 phút một lần (và khi mở lại app) hỏi GitHub bản index.html mới nhất; khác bản đang chạy thì tải lại (sw.js đã cất sẵn bản mới)
+      const APP_VER = ((document.querySelector('.copyright') || {}).textContent || '').match(/Bản (\d{2}\/\d{2}\/\d{4}-[a-z]+\d*)/)?.[1] || '';
       async function checkAppUpdate() {
         if (!APP_VER || !window.appUpdate || !(location.protocol === 'https:' || location.hostname === 'localhost') || /google(usercontent)?\.com$/.test(location.hostname)) return;
         try {
           const url = new URL('./', location.href).href, r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) return;
-          const t = await r.clone().text(), v = (t.match(/Bản (\d{2}\/\d{2}\/\d{4}-[a-z]+)</) || [])[1];
+          const t = await r.text(), v = (t.match(/Bản (\d{2}\/\d{2}\/\d{4}-[a-z]+\d*)</) || [])[1];
           if (!v || v === APP_VER) return;
-          try { if (window.caches) await (await caches.open('trai-ga-v2')).put(url, r); } catch (_) { /* không có bộ nhớ đệm */ }
           window.appUpdate(v);
         } catch (_) { /* mất mạng */ }
       }
@@ -2916,7 +2918,7 @@
 
       // Đời dữ liệu (gen) của máy chủ: đổi mỗi khi Sheet có thay đổi. Chỉ tải lại phần nào có gen khác bản đang có.
       let srvGen = '', srvFin = '', srvLab = '', listGen = '', finGen = '', labGen = '';   // đời dữ liệu máy chủ (chung + từng nhóm) và đời của bản đang có trong máy
-      function loadFinCache() { try { const c = JSON.parse(localStorage.getItem(FIN_KEY)); if (c && Array.isArray(c.sales)) fin = { ...fin, ...c, loaded: true }; } catch (_) { /* bỏ qua */ } }
+      function loadFinCache() { try { const c = JSON.parse(localStorage.getItem(FIN_KEY)); if (c && Array.isArray(c.sales)) { fin = { ...fin, ...c, loaded: true }; delete fin.gen; delete fin.av; if (c.gen && c.av === APP_VER) finGen = c.gen; } } catch (_) { /* bỏ qua */ } }
       function clearFin() { fin = { sales: [], chi: [], thu: [], holders: [], loaded: false, error: '' }; try { localStorage.removeItem(FIN_KEY); } catch (_) { /* bỏ qua */ } }
       async function loadFin(fresh) {
         if (!syncReady() || !sync.role || isEntry() || sync.def) return;
@@ -2927,7 +2929,7 @@
           fin = { dupOk: Array.isArray(data.dupOk) ? data.dupOk : (fin.dupOk || []), tcCfg: data.tcCfg || null, sales: data.sales || [], periods: data.periods || [], periodTotal: data.periodTotal || null, chi: data.chi || [], thu: data.thu || [], holders: data.holders || [], sheetTotals: data.sheetTotals || null, loaded: true, error: '' };
           if (data.gen) finGen = String(data.gen);
           applySalesPatches(); finLoadedAt = Date.now(); salesCheck(); setTimeout(outboxReplay, 0);
-          try { localStorage.setItem(FIN_KEY, JSON.stringify(fin)); } catch (_) { /* bỏ qua */ }
+          try { localStorage.setItem(FIN_KEY, JSON.stringify({ ...fin, gen: salesPatches.length ? '' : String(data.gen || ''), av: APP_VER })); } catch (_) { /* bỏ qua */ }
         } catch (error) {
           if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); finBusy = false; return; }
           fin.error = String(error && error.message || error);
@@ -6005,14 +6007,14 @@
         } catch (_) { showToast('Không đọc được file sao lưu. Hãy chọn file JSON được tạo từ ứng dụng này.', true); }
         finally { els.importFile.value = ''; }
       });
-      window.addEventListener('resize', () => { renderChart(computedRecords()); renderReport(computedRecords()); });
+      let rzRaf = 0; window.addEventListener('resize', () => { if (!rzRaf) rzRaf = requestAnimationFrame(() => { rzRaf = 0; const c = computedRecords(); renderChart(c); renderReport(c); }); });
       // Vẽ lại biểu đồ ngay khi khung có kích thước thật (lần tải đầu, mở/đóng tab, xoay màn hình...), không cần tải lại trang
       if (typeof ResizeObserver !== 'undefined') {
         const seen = new Map(); let raf = 0;
         const ro = new ResizeObserver(entries => {
           let changed = false;
           entries.forEach(en => { const k = Math.round(en.contentRect.width) + 'x' + Math.round(en.contentRect.height); if (seen.get(en.target) !== k) { seen.set(en.target, k); changed = true; } });
-          if (changed && !raf) raf = requestAnimationFrame(() => { raf = 0; renderChart(computedRecords()); renderReport(computedRecords()); });
+          if (changed && !raf) raf = requestAnimationFrame(() => { raf = 0; const c = computedRecords(); renderChart(c); renderReport(c); });
         });
         [els.chart, els.rateChart, els.weekChart].forEach(c => { if (c && c.parentElement) ro.observe(c.parentElement); });
       }
@@ -6703,7 +6705,7 @@
       themeApply(themeCur());
       $('farmSel').addEventListener('change', () => {
         const v = $('farmSel').value; if (!v || v === FK) return;
-        if (outboxMine().length) { $('farmSel').value = FK; alert('Còn thao tác chưa gửi lên máy chủ. Hãy chờ gửi xong rồi đổi trại.'); return; }
+        if (outboxMine().length || Object.keys(sync.pending).length || sync.flockPending) { $('farmSel').value = FK; alert('Còn thao tác chưa gửi lên máy chủ. Hãy chờ gửi xong rồi đổi trại.'); return; }
         try { localStorage.setItem(FARM_KEY, v); } catch (_) { /* bỏ qua */ }
         location.reload();
       });
@@ -6845,11 +6847,19 @@
         els.formDesc.textContent = sync.role === 'entry' ? 'Chọn ngày cần nhập (mặc định hôm nay). Số liệu sẽ được gửi cho quản trị viên duyệt rồi mới ghi vào sổ; ngày đã được duyệt thì không sửa được (nhờ quản trị viên).' : 'Mỗi ngày có một bản ghi. Lưu lại ngày đã có dữ liệu sẽ cập nhật bản ghi đó.';
         if (sync.role === 'entry' && !editingDate && !els.date.value) els.date.value = serverToday();
       }
+      const PEND_PRE = 'trai-v2-pend-';
+      function pendClear() { try { Object.keys(localStorage).filter(k => k.indexOf(PEND_PRE) === 0).forEach(k => localStorage.removeItem(k)); } catch (_) { /* bỏ qua */ } }
       function loadSync() {
         try {
           const saved = JSON.parse(localStorage.getItem(SYNC_KEY));
-          if (saved && typeof saved === 'object') sync = { urlCustom: !!saved.urlCustom, url: String(saved.url || ''), token: String(saved.token || ''), role: ['admin', 'viewer', 'entry'].includes(saved.role) ? saved.role : '', mgr: !!saved.mgr, def: !!saved.def, name: String(saved.name || ''), uid: String(saved.uid || ''), today: String(saved.today || ''), flockPending: !!saved.flockPending, pending: saved.pending && typeof saved.pending === 'object' ? saved.pending : {} };
+          if (saved && typeof saved === 'object') sync = { urlCustom: !!saved.urlCustom, url: String(saved.url || ''), token: String(saved.token || ''), role: ['admin', 'viewer', 'entry'].includes(saved.role) ? saved.role : '', mgr: !!saved.mgr, def: !!saved.def, name: String(saved.name || ''), uid: String(saved.uid || ''), today: String(saved.today || ''), flockPending: !!saved.flockPending, pf: String(saved.pf || ''), pending: saved.pending && typeof saved.pending === 'object' ? saved.pending : {} };
         } catch (_) { /* dùng cấu hình mặc định */ }
+        // số liệu ngày chưa gửi của trại KHÁC (vd vừa bị chuyển trại): cất riêng, về lại trại đó mới gửi – không gửi nhầm sang trại đang mở
+        try {
+          if (sync.pf && sync.pf !== FK && (Object.keys(sync.pending).length || sync.flockPending)) { localStorage.setItem(PEND_PRE + sync.pf, JSON.stringify({ p: sync.pending, f: sync.flockPending })); sync.pending = {}; sync.flockPending = false; saveSync(); }
+          const back = JSON.parse(localStorage.getItem(PEND_PRE + FK) || 'null');
+          if (back) { sync.pending = { ...back.p, ...sync.pending }; sync.flockPending = sync.flockPending || !!back.f; sync.pf = FK; localStorage.removeItem(PEND_PRE + FK); saveSync(); }
+        } catch (_) { /* bỏ qua */ }
         if (!sync.token) sync.role = '';
         if (!sync.url && DEFAULT_SYNC_URL) sync.url = DEFAULT_SYNC_URL;
         // mọi máy dùng chung MỘT máy chủ: địa chỉ cũ còn lưu trong máy (từ trước khi cài sẵn) → chuyển về địa chỉ cài sẵn; chỉ giữ địa chỉ khác nếu người dùng tự đổi
@@ -6901,7 +6911,7 @@
       async function callScriptRaw(payload, retried) {
         const t0 = Date.now(), rd = !!READ_ACTIONS[payload.action] && payload.action !== 'labFile' && payload.action !== 'diag';
         const ac = typeof AbortController === 'function' ? new AbortController() : null, timer = ac ? setTimeout(() => ac.abort(), rd && !retried ? 15000 : 60000) : 0;
-        let data; const sentBody = { token: sync.token, dev: DEVICE.dev, did: DEVICE.did, farm: FK, ...payload };
+        let data; const sentBody = { token: sync.token, dev: DEVICE.dev, did: DEVICE.did, farm: FK, v1bg: 1, ...payload };
         try {
           const response = await fetch(sync.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(sentBody), signal: ac ? ac.signal : undefined });
           data = await response.json();
@@ -6916,8 +6926,11 @@
         if (!data.ok) { const e = new Error(data.error || 'Google Sheet báo lỗi'); e.srv = true; e.conflict = !!data.conflict; throw e; }   // máy chủ đã chạy và trả lời: kết quả chắc chắn
         if (!rd && data.farm && sentBody.farm && data.farm !== String(sentBody.farm).toUpperCase()) { const e = new Error('Máy chủ ghi vào trại ' + data.farm + ' thay vì ' + sentBody.farm + '. Hãy báo quản trị viên kiểm tra.'); e.srv = true; throw e; }   // đối chiếu trại thực tế
         if (data.cat && Array.isArray(data.cat.farms)) catSet(data.cat);
+        if (data.v1) v1Push();
         return data;
       }
+      // Máy chủ báo còn số liệu chờ chép sang app V1: gọi ở nền, không chờ kết quả (keepalive: vừa lưu xong đóng app vẫn gửi được)
+      function v1Push() { try { fetch(sync.url, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: sync.token, dev: DEVICE.dev, did: DEVICE.did, farm: FK, action: 'v1Push' }) }).catch(() => { /* máy khác hoặc lần 23h30 chép bù */ }); } catch (_) { /* bỏ qua */ } }
       function nowTime() { return timeVN(Date.now()); }
       // Nhận diện thiết bị (gửi kèm mọi yêu cầu để quản trị xem được ai đăng nhập bằng máy nào)
       const DEVICE = (() => {
@@ -6931,7 +6944,7 @@
 
       // Xóa phiên đăng nhập và số liệu lưu tạm trên máy này
       function forceLogout(message) {
-        sync.role = ''; sync.mgr = false; sync.name = ''; sync.uid = ''; sync.token = ''; sync.pending = {}; sync.flockPending = false; subs = [];
+        sync.role = ''; sync.mgr = false; sync.name = ''; sync.uid = ''; sync.token = ''; sync.pending = {}; sync.flockPending = false; subs = []; pendClear();
         clearFin(); clearLab(); try { accessRows = []; $('accessModal').hidden = true; $('fdModal').hidden = true; $('txModal').hidden = true; $('seModal').hidden = true; salesEditDate = ''; } catch (_) { /* chưa khởi tạo */ }
         state = { version: DATA_VERSION, initialFlock: 0, records: [], alerts: { ...DEFAULT_ALERTS } }; saveState(); saveSync();
         editingDate = null; syncEls.token.value = '';
@@ -6940,32 +6953,34 @@
       }
 
       // Có thay đổi trên máy này: ghi nhớ để gửi lên Sheet (chỉ quản trị viên mới có thay đổi)
+      const pendRev = {};   // lần sửa gần nhất của từng ngày: sửa tiếp trong lúc đang gửi thì vẫn còn phải gửi lần nữa
       function queueSync(date, action) {
         changeStamp++;
         if (!canWrite() || !syncReady()) return;
-        sync.pending[date] = action; saveSync(); refreshSyncStatus(); flushSync();
+        pendRev[date] = changeStamp; sync.pending[date] = action; sync.pf = FK; saveSync(); refreshSyncStatus(); flushSync();
       }
       function queueFlock() {
         changeStamp++; if (!isAdmin()) return;
-        sync.flockPending = true; saveSync();
+        sync.flockPending = true; sync.pf = FK; saveSync();
         if (syncReady()) flushFlock();
       }
       async function flushFlock() {
         if (!isAdmin() || !sync.flockPending || !syncReady()) return;
-        try { await callScript({ action: 'setConfig', initialFlock: state.initialFlock, alerts: normalizeAlerts(state.alerts) }); sync.flockPending = false; saveSync(); } catch (error) { if (isAuthError(error)) forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); }
+        const st = changeStamp;
+        try { await callScript({ action: 'setConfig', initialFlock: state.initialFlock, alerts: normalizeAlerts(state.alerts) }); if (st === changeStamp) sync.flockPending = false; saveSync(); } catch (error) { if (isAuthError(error)) forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); }
       }
       async function flushSync() {
         if (syncing || !canWrite() || !syncReady() || !Object.keys(sync.pending).length) return;
         syncing = true; setSyncStatus('Đang gửi…');
-        const snapshot = { ...sync.pending };
+        const snapshot = { ...sync.pending }, rev = { ...pendRev };
         try {
           const rows = [], deletes = [];
           Object.entries(snapshot).forEach(([date, action]) => {
             const record = action === 'u' ? (isEntry() ? subs.find(item => item.date === date) : state.records.find(item => item.date === date)) : null;
-            if (record) rows.push(rowPayload(record)); else deletes.push(date);
+            if (record) rows.push(rowPayload(record)); else if (action === 'd') deletes.push(date);   // chỉ xoá khi người dùng bấm Xoá
           });
           const result = await callScript({ action: 'sync', rows, deletes });
-          Object.entries(snapshot).forEach(([date, action]) => { if (sync.pending[date] === action) delete sync.pending[date]; });
+          Object.entries(snapshot).forEach(([date, action]) => { if (sync.pending[date] === action && rev[date] === pendRev[date]) delete sync.pending[date]; });
           saveSync(); if (isEntry()) render();
           const missing = result.missing || [];
           if (missing.length) { setSyncStatus('Có ngày chưa có trong Sheet', 'error'); setSyncMessage(`Sheet chưa có dòng cho ngày: ${missing.map(formatDate).join(', ')}. Hãy thêm các ngày này vào cột A của tab TRANG TRẠI Q.NINH-QB.${result.debug ? ' Chi tiết: ' + JSON.stringify(result.debug) : ''}`, true); }
@@ -6995,6 +7010,8 @@
           const stamp = changeStamp; const subsSig = JSON.stringify(subs);
           const data = await callScript(fresh ? { action: 'list', fresh: true } : { action: 'list' });
           if (data.gen && !data.stale) listGen = String(data.gen);   // bản gần nhất (máy chủ bận) thì lần sau vẫn tải lại
+          if (data.gs) srvFin = String(data.gs); if (data.gb) srvLab = String(data.gb);   // biết ngay Xuất hàng / Thu chi có đổi không, khỏi tải lại khi mở tab
+          if (data.gs && !srvGen) srvGen = String(data.gs);
           listFailN = 0;
           if (!Array.isArray(data.records)) throw new Error('Script trên Google chưa phải bản mới nhất. Hãy dán lại Code.gs và triển khai phiên bản mới');
           if (data.role && data.role !== sync.role) { sync.role = data.role; sync.name = data.name || sync.name; applyRole(); }
@@ -7122,7 +7139,7 @@
           if (String(result.name || '') !== prev.name || prev.token !== sync.token) { clearFin(); clearLab(); listGen = ''; finGen = ''; labGen = ''; }
           state = { version: DATA_VERSION, initialFlock: 0, records: [], alerts: { ...DEFAULT_ALERTS } };
           if (result.sess) { sync.token = String(result.sess); syncEls.token.value = ''; }   // A11: giữ mã phiên, bỏ mật khẩu khỏi máy
-          sync.role = ['admin', 'entry'].includes(result.role) ? result.role : 'viewer'; sync.mgr = sync.role === 'admin' && !!result.mgr; sync.name = String(result.name || ''); sync.uid = String(result.uid || ''); sync.def = !!result.def; if (result.srv) showSrv(result.srv); sync.today = String(result.today || ''); sync.pending = {}; sync.flockPending = false; subs = []; saveState(); saveSync();
+          sync.role = ['admin', 'entry'].includes(result.role) ? result.role : 'viewer'; sync.mgr = sync.role === 'admin' && !!result.mgr; sync.name = String(result.name || ''); sync.uid = String(result.uid || ''); sync.def = !!result.def; if (result.srv) showSrv(result.srv); sync.today = String(result.today || ''); sync.pending = {}; sync.flockPending = false; subs = []; pendClear(); saveState(); saveSync();
           applyRole(); resetForm(); render(); refreshSyncStatus();
           if (sync.role === 'admin' && window.Notification && Notification.permission === 'default') { try { Notification.requestPermission(); } catch (_) { /* bỏ qua */ } }
           setSyncMessage(`Đã đăng nhập với quyền ${sync.role === 'admin' ? (sync.mgr ? 'quản lý' : 'quản trị') : sync.role === 'entry' ? 'nhập liệu' : 'chỉ xem'}. Đang tải số liệu…`, false);

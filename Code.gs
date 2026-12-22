@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '20/12/2026-l';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '22/12/2026-n';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -127,14 +127,14 @@ function sessWho_(token) {
   if (!/^[0-9a-f]{64}$/.test(sid)) return null;
   const k = sessKey_(sid), p = PropertiesService.getScriptProperties();
   let c = null; try { c = CacheService.getScriptCache(); } catch (e) { c = null; }   // không có bộ nhớ đệm thì đọc thẳng Script Properties
-  let raw = null; try { raw = c && c.get(k); } catch (e) { raw = null; }
-  if (!raw) raw = p.getProperty(k);
+  let raw = null, hot = false; try { raw = c && c.get(k); } catch (e) { raw = null; }
+  if (raw) hot = true; else raw = p.getProperty(k);
   if (!raw) return null;
   let r = null; try { r = JSON.parse(raw); } catch (e) { return null; }
   const u = usersLoad_().find(function (x) { return x.id === r.u; }), now = Date.now();
   if (!u || sessMark_(u) !== r.v || now - (r.a || 0) > SESS_DAYS * 864e5) { p.deleteProperty(k); try { if (c) c.remove(k); } catch (e) { /* bỏ qua */ } return null; }
-  if (now - (r.a || 0) > 864e5) { r.a = now; raw = JSON.stringify(r); p.setProperty(k, raw); }   // ghi "lần dùng gần nhất" tối đa 1 lần/ngày
-  try { if (c) c.put(k, raw, 600); } catch (e) { /* bỏ qua */ }
+  if (now - (r.a || 0) > 864e5) { r.a = now; raw = JSON.stringify(r); p.setProperty(k, raw); hot = false; }   // ghi "lần dùng gần nhất" tối đa 1 lần/ngày
+  try { if (c && !hot) c.put(k, raw, 600); } catch (e) { /* bỏ qua */ }
   const w = whoOf_(u); w.sess = k; return w;
 }
 function roleOf_(token) {
@@ -231,12 +231,15 @@ const CACHE_SECONDS = 21600;   // 6 giờ (tối đa của Google). An toàn vì
 const GEN_KEYS = { F: 'genF', S: 'genS', L: 'genL' };
 function genRead_() {
   try {
-    const c = CacheService.getScriptCache(), sfx = '@' + FARM_, ks = ['gen', 'genF', 'genS', 'genL'], got = c.getAll(ks.map(function (k) { return k + sfx; })) || {}, m = {}, put = {}, mk = function () { return String(Date.now()) + Math.floor(Math.random() * 1000); };
+    const c = CacheService.getScriptCache(), sfx = '@' + FARM_, ks = ['gen', 'genF', 'genS', 'genL'], got = c.getAll(ks.map(function (k) { return k + sfx; }).concat(V1S_DUE)) || {}, m = {}, put = {}, mk = function () { return String(Date.now()) + Math.floor(Math.random() * 1000); };
     ks.forEach(function (k) { m[k] = got[k + sfx]; if (!m[k]) { m[k] = mk(); put[k + sfx] = m[k]; } });
     if (Object.keys(put).length) c.putAll(put, 21600);
+    try { m.due = got[V1S_DUE] ? JSON.parse(got[V1S_DUE]) : null; } catch (e) { m.due = null; }   // việc chép sang V1 đang chờ (đọc chung một lệnh)
     return m;
   } catch (e) { return { gen: '0', genF: '0', genS: '0', genL: '0' }; }
 }
+// đời hiện tại của cả ba nhóm trong một lần đọc bộ đệm (gửi kèm 'list' để app biết ngay Xuất hàng / Thu chi / Xét nghiệm có đổi không)
+function gens_() { const m = genRead_(); return { gs: m.gen + '.' + m.genF + '.' + m.genS, gb: m.gen + '.' + m.genL }; }
 // đời của từng nhóm: F = gen.genF; S = gen.genF.genS (số trứng Xuất hàng lấy từ sổ Trang trại); L = gen.genL; '' = cả ba (cho app cũ)
 function cacheGen_(kind) {
   const m = genRead_();
@@ -260,9 +263,10 @@ function onEdit(e) {
   farmSet_(f ? f.code : '');   // tab không thuộc trại nào: trại mặc định, đổi mọi nhóm (như V1)
   bumpGen_(n === SHEET_NAME ? ['F'] : (n === SHEET_SALES || n === SHEET_FIN) ? ['S'] : n === SHEET_LAB ? ['L'] : null);
 }
+// Khoá có kèm số bản máy chủ: đổi Code.gs thì không dùng lại kết quả do bản cũ dựng (trước đây có thể tới 6 giờ)
 function cacheGet_(name, gen) {
   try {
-    const c = CacheService.getScriptCache(), k = FARM_ + '|' + name + gen, n = Number(c.get(k + '#n'));
+    const c = CacheService.getScriptCache(), k = SERVER_VERSION + '|' + FARM_ + '|' + name + gen, n = Number(c.get(k + '#n'));
     if (!n) return null;
     const keys = []; for (let i = 0; i < n; i++) keys.push(k + '#' + i);
     const m = c.getAll(keys); let text = '';
@@ -272,7 +276,7 @@ function cacheGet_(name, gen) {
 }
 function cachePut_(name, gen, obj, ttl) {
   try {
-    const text = JSON.stringify(obj), k = FARM_ + '|' + name + gen, put = {}, size = 30000; let n = 0;
+    const text = JSON.stringify(obj), k = SERVER_VERSION + '|' + FARM_ + '|' + name + gen, put = {}, size = 30000; let n = 0;
     for (let i = 0; i < text.length; i += size) put[k + '#' + (n++)] = text.slice(i, i + size);
     put[k + '#n'] = String(n);
     CacheService.getScriptCache().putAll(put, ttl || CACHE_SECONDS);
@@ -350,6 +354,7 @@ function reject_(message) { return out_({ ok: false, error: 'Không được lư
 
 function out_(obj) {
   if (obj && typeof obj === 'object' && obj.farm === undefined && FARM_) obj.farm = FARM_;   // trả mã trại thực tế đã dùng – app đối chiếu với trại đã gửi
+  if (V1BG_ && obj && obj.ok) obj.v1 = 1;   // app thấy cờ này thì gọi v1Push ở nền (xem v1sPush_)
   lastOut_ = obj;
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -420,7 +425,13 @@ function readDates_(ss, sheet) {
   const count = Math.max(0, sheet.getLastRow() - FIRST_ROW + 1);
   const range = count ? sheet.getRange(FIRST_ROW, COL.date, count, 1) : null;
   const values = range ? range.getValues() : [];
-  const displays = range ? range.getDisplayValues() : [];
+  return datesOf_(ss, sheet, values);
+}
+// Ngày của từng dòng từ giá trị cột A đã đọc. Chữ hiển thị chỉ đọc thêm khi có ô không phải ngày / số (ít gặp) → thường bớt được một lần đọc Sheet.
+function datesOf_(ss, sheet, values) {
+  const count = values.length;
+  const needDisp = values.some(function (r) { return !(r[0] instanceof Date) && typeof r[0] !== 'number' && r[0] !== '' && r[0] !== null; });
+  const displays = needDisp ? sheet.getRange(FIRST_ROW, COL.date, count, 1).getDisplayValues() : values.map(function (r) { return [r[0] instanceof Date ? '' : String(r[0] == null ? '' : r[0])]; });
   const tz = pickTz_(ss, values.map(function (r) { return r[0]; }));
   const rowOf = {};
   const keys = [];
@@ -444,6 +455,18 @@ function dateKeyAny_(v, tz) {
   return keyOf_(v, '', tz);
 }
 // Số trứng trắng / đỏ từng ngày ở tab TRANG TRẠI (nguồn của cột Số lượng ở tab XUẤT HÀNG)
+// Bản đọc nhanh cho finList: sổ Trang trại vừa dựng (cùng đời dữ liệu) thì lấy trong bộ nhớ đệm, không đọc lại cả tab.
+function farmEggsFast_(ss, tz, fresh) {
+  const raw = fresh ? null : cacheGet_('listRaw', cacheGen_('F'));
+  if (!raw || !Array.isArray(raw.keys) || !Array.isArray(raw.block)) return farmEggs_(ss, tz);
+  const map = {};
+  raw.keys.forEach(function (k, i) {
+    if (!k || map[k]) return;
+    const w = Number(raw.block[i][COL.white - COL.deaths]), r = Number(raw.block[i][COL.red - COL.deaths]);
+    if ((isFinite(w) && w > 0) || (isFinite(r) && r > 0)) map[k] = { white: isFinite(w) ? Math.round(w) : 0, red: isFinite(r) ? Math.round(r) : 0 };
+  });
+  return map;
+}
 function farmEggs_(ss, tz) {
   const sh = ss.getSheetByName(SHEET_NAME), map = {};
   if (!sh) return map;
@@ -548,11 +571,11 @@ function lastRowOf_(sheet, cols) {
 function finList_(ss, who, fresh) {
   const gen = cacheGen_('S'), hit = fresh ? null : cacheGet_('finList', gen);
   if (hit) { hit.role = who.role; hit.today = todayVn_(); hit.gen = gen; return out_(hit); }
-  const res = finListBuild_(ss, who);
+  const res = finListBuild_(ss, who, fresh);
   if (res && res.ok) { res.gen = gen; cachePut_('finList', gen, res); }
   return out_(res);
 }
-function finListBuild_(ss, who) {
+function finListBuild_(ss, who, fresh) {
   const sales = ss.getSheetByName(SHEET_SALES), fin = ss.getSheetByName(SHEET_FIN);
   if (!sales || !fin) return { ok: false, error: 'Không thấy tab "' + SHEET_SALES + '" hoặc "' + SHEET_FIN + '" trong file' };
   const tz = ss.getSpreadsheetTimeZone();
@@ -560,19 +583,22 @@ function finListBuild_(ss, who) {
 
   const sn = Math.max(0, sales.getLastRow() - FIRST_ROW + 1);
   if (sn) {
-    let r = sales.getRange(FIRST_ROW, 1, sn, 15), v = r.getValues(), f = r.getFormulas();
+    // đọc luôn dòng 2 (dòng TỔNG) trong cùng một lệnh
+    const readV = function () { const a = sales.getRange(FIRST_ROW - 1, 1, sn + 1, 15).getValues(); return { top: a[0], v: a.slice(1) }; };
+    let got = readV(), v = got.v, f = sales.getRange(FIRST_ROW, 1, sn, 15).getFormulas(), eggs = farmEggsFast_(ss, tz, fresh);
     let notes = sales.getRange(FIRST_ROW, 1, sn, 7).getNotes();
     // tab XUẤT HÀNG có ô số lượng lệch với tab TRANG TRẠI -> sửa ngay trong Sheet rồi đọc lại
     try {
-      if (salesLinkPlan_(v, f, notes, farmEggs_(ss, tz), tz, todayVn_()).length) {
+      if (salesLinkPlan_(v, f, notes, eggs, tz, todayVn_()).length) {
         const lock = LockService.getScriptLock(), had = lock.hasLock();
         if (had || lock.tryLock(8000)) {
           try { salesRelink_(ss, sales, tz); } finally { if (!had) lock.releaseLock(); }
-          r = sales.getRange(FIRST_ROW, 1, sn, 15); v = r.getValues(); f = r.getFormulas(); notes = sales.getRange(FIRST_ROW, 1, sn, 7).getNotes();
+          got = readV(); v = got.v; f = sales.getRange(FIRST_ROW, 1, sn, 15).getFormulas(); eggs = farmEggs_(ss, tz); notes = sales.getRange(FIRST_ROW, 1, sn, 7).getNotes();
         }
       }
     } catch (e) { /* không sửa được thì vẫn trả số liệu, app tự lấy số trứng từ tab TRANG TRẠI */ }
-    const lab = sales.getRange(FIRST_ROW, 12, sn, 1).getDisplayValues();
+    // tên đợt (cột L) thường là chữ; chỉ đọc chữ hiển thị khi có ô bị Sheet hiểu thành ngày / số
+    const lab = v.some(function (x) { return x[11] !== '' && x[11] !== null && typeof x[11] !== 'string'; }) ? sales.getRange(FIRST_ROW, 12, sn, 1).getDisplayValues() : v.map(function (x) { return [x[11]]; });
     const dateOfRow = {};
     v.forEach(function (x, i) { const k = dateKeyAny_(x[0], tz); if (k) dateOfRow[FIRST_ROW + i] = k; });
     // Bảng thống kê theo đợt ở bên phải tab (K: STT, L: ngày, M: số quả, N: thành tiền) — chỉ đọc
@@ -583,9 +609,8 @@ function finListBuild_(ss, who) {
       out.periods.push({ row: FIRST_ROW + i, stt: x[10] === '' ? '' : String(x[10]), label: label, qty: money_(x[12]), amount: money_(x[13]), name: String(x[14] || '').trim(),
         from: m ? (dateOfRow[+m[1]] || '') : '', to: m ? (dateOfRow[+m[2]] || '') : '', open: /-\s*$/.test(label) });
     });
-    const pt = sales.getRange(2, 13, 1, 2).getValues()[0];
+    const pt = [got.top[12], got.top[13]];
     if (pt[0] !== '' || pt[1] !== '') out.periodTotal = { qty: money_(pt[0]), amount: money_(pt[1]) };
-    const eggs = farmEggs_(ss, tz);
     v.forEach(function (x, i) {
       const key = dateKeyAny_(x[0], tz);
       if (!key) return;
@@ -601,14 +626,17 @@ function finListBuild_(ss, who) {
 
   const fn = Math.max(0, fin.getLastRow() - FIRST_ROW + 1);
   if (fn) {
-    const r = fin.getRange(FIRST_ROW, 1, fn, 12), v = r.getValues(), d = r.getDisplayValues();
+    // một lần đọc cả dòng tổng (dòng 1) và các khoản; chữ hiển thị của ngày chỉ cần đọc thêm khi ngày bị nhập thành số
+    const all = fin.getRange(1, 1, fn + FIRST_ROW - 1, 12).getValues(), top = all[0], v = all.slice(FIRST_ROW - 1);
+    const odd = v.some(function (x) { return typeof x[0] === 'number' || typeof x[5] === 'number'; }), disp = odd ? fin.getRange(FIRST_ROW, 1, fn, 6).getDisplayValues() : null;
+    const dText = function (i, j) { const x = v[i][j]; if (disp) return String(disp[i][j] || ''); return x instanceof Date ? (dateKeyAny_(x, tz) || '').split('-').reverse().join('/') : String(x == null ? '' : x); };
     v.forEach(function (x, i) {
       const row = FIRST_ROW + i;
       if (x[2] !== '' && x[2] !== null && isFinite(Number(x[2])) && (String(x[1]).trim() || Number(x[2]))) {
-        out.chi.push({ row: row, date: dateKeyAny_(x[0], tz) || '', dateText: String(d[i][0] || ''), text: String(x[1] || ''), amount: money_(x[2]), cat: String(x[3] || '').trim(), lua: String(x[4] || '').trim().toUpperCase() });   // V2: cột E = lứa (trống = theo ngày)
+        out.chi.push({ row: row, date: dateKeyAny_(x[0], tz) || '', dateText: dText(i, 0), text: String(x[1] || ''), amount: money_(x[2]), cat: String(x[3] || '').trim(), lua: String(x[4] || '').trim().toUpperCase() });   // V2: cột E = lứa (trống = theo ngày)
       }
       if (x[7] !== '' && x[7] !== null && isFinite(Number(x[7])) && (String(x[6]).trim() || Number(x[7]))) {
-        out.thu.push({ row: row, date: dateKeyAny_(x[5], tz) || '', dateText: String(d[i][5] || ''), text: String(x[6] || ''), amount: money_(x[7]) });
+        out.thu.push({ row: row, date: dateKeyAny_(x[5], tz) || '', dateText: dText(i, 5), text: String(x[6] || ''), amount: money_(x[7]) });
       }
     });
     // Bảng góp vốn (I..L, hàng 3..): chỉ đọc kết quả công thức
@@ -618,7 +646,6 @@ function finListBuild_(ss, who) {
       if (v[i][9] === '' || !isFinite(Number(v[i][9]))) continue;
       out.holders.push({ name: name, total: money_(v[i][9]), pct: Math.round(Number(v[i][10]) * 100) / 100, share: money_(v[i][11]) });
     }
-    const top = fin.getRange(1, 1, 1, 10).getValues()[0];
     out.sheetTotals = { chi: money_(top[2]), thu: money_(top[7]), left: money_(top[9]) };
   }
   return out;
@@ -741,6 +768,9 @@ function tcCfgClean_(c) {
   return out;
 }
 
+// Google gom các lệnh ghi lại, tới cuối mới ghi thật. Phải ghi xong hẳn TRƯỚC khi đổi "đời" dữ liệu và nhả khoá: nếu không, máy khác đọc đúng lúc đó
+// sẽ lấy số CŨ rồi nhớ lại tới 6 giờ. Lỗi lúc ghi thật (vd vùng bị khoá) cũng được báo về app thay vì báo "đã ghi".
+function finDone_(res) { SpreadsheetApp.flush(); return res; }
 function finWrite_(ss, who, action, body) {
   if (who.role !== 'admin') return out_({ ok: false, error: 'Chỉ quản trị viên mới được sửa hai trang Xuất hàng và Thu chi' });
 
@@ -991,6 +1021,7 @@ function finWrite_(ss, who, action, body) {
     }
     // z21 (tái kiểm toán P0-01): KHÔNG dùng lại dòng còn sót ghi chú mã bán gà loại (dòng trống nhưng ô G còn "TT2-GD:…") – bỏ qua sang dòng kế
     if (action === 'finAdd' && kind === 'thu') row = cullFreeRow_(sheet, row);
+    if (setLua && !String(sheet.getRange(2, 5).getValue() || '').trim()) sheet.getRange(2, 5).setValue('Lứa');
     if (action === 'finAdd' && row > FIRST_ROW) {   // dòng mới giống dòng ngay trên: phông, căn lề, định dạng số/ngày
       try {
         const w = kind === 'chi' ? 4 : 3;
@@ -1002,7 +1033,6 @@ function finWrite_(ss, who, action, body) {
     const w = kind === 'chi' ? (setLua ? 5 : 4) : 3, rng = sheet.getRange(row, cols.date, 1, w);
     const vals = kind === 'chi' ? [dateCell_(date, ss), lit_(text), Math.round(amount), lit_(cat)] : [dateCell_(date, ss), lit_(text), Math.round(amount)];
     if (w === 5) vals.push(lua);
-    if (setLua && !String(sheet.getRange(2, 5).getValue() || '').trim()) sheet.getRange(2, 5).setValue('Lứa');
     rng.setValues([vals]);
     rng.setNumberFormats([kind === 'chi' ? ['dd/MM/yyyy', 'General', '#,##0', 'General'].concat(w === 5 ? ['@'] : []) : ['dd/MM/yyyy', 'General', '#,##0']]);
     return out_({ ok: true, row: row });
@@ -1173,7 +1203,7 @@ function failAdd_(body) {
 let lastOut_ = null;
 const OPLOG_SHEET = 'NHẬT KÝ GHI', OPLOG_KEEP = 6000;
 function opHash_(action, body) {
-  const skip = { token: 1, opId: 1, dev: 1, did: 1, fresh: 1 };
+  const skip = { token: 1, opId: 1, dev: 1, did: 1, fresh: 1, v1bg: 1 };
   const norm = function (v) {
     if (Array.isArray(v)) return v.map(norm);
     if (v && typeof v === 'object') { const o = {}; Object.keys(v).sort().forEach(function (k) { o[k] = norm(v[k]); }); return o; }
@@ -1214,9 +1244,9 @@ function opPut_(id, rec) {
   const t = JSON.stringify(rec);
   try { if (t.length < 90000) CacheService.getScriptCache().put('op2:' + id, t, 21600); } catch (e) { /* bỏ qua */ }
   try {
-    const sh = opSheet_(SpreadsheetApp.getActiveSpreadsheet(), true), outT = JSON.stringify(rec.out);
-    sh.getRange(sh.getLastRow() + 1, 1, 1, 6).setValues([[Utilities.formatDate(new Date(), TZ_VN, 'dd/MM/yyyy HH:mm:ss'), id, rec.u, rec.a, rec.h, outT.length < 45000 ? outT : JSON.stringify({ ok: true, big: 1 })]]);
-    if (sh.getLastRow() > OPLOG_KEEP + 1000) sh.deleteRows(2, 1000);
+    const sh = opSheet_(SpreadsheetApp.getActiveSpreadsheet(), true), outT = JSON.stringify(rec.out), at = sh.getLastRow() + 1;
+    sh.getRange(at, 1, 1, 6).setValues([[Utilities.formatDate(new Date(), TZ_VN, 'dd/MM/yyyy HH:mm:ss'), id, rec.u, rec.a, rec.h, outT.length < 45000 ? outT : JSON.stringify({ ok: true, big: 1 })]]);
+    if (at > OPLOG_KEEP + 1000) sh.deleteRows(2, 1000);
   } catch (e) { /* ghi nhật ký lỗi: vẫn còn bộ đệm 6 giờ */ }
 }
 // Tài khoản còn mật khẩu tạm ("admin" lần đầu, hoặc mật khẩu tạm của datLaiMatKhau): chỉ được đăng nhập và đổi mật khẩu
@@ -1224,7 +1254,7 @@ const DEF_ALLOWED = { login: 1, ping: 1, passChange: 1, subs: 1, logout: 1, logo
 
 let T0_ = 0;
 function handle_(token, body) {
-  T0_ = Date.now();
+  T0_ = Date.now(); V1BG_ = false;
   if (failCount_(body) >= FAIL_MAX) return out_({ ok: false, error: 'Máy này nhập sai mật khẩu quá nhiều lần. Hãy thử lại sau 15 phút.' });
   if (failGlobal_() >= FAIL_G_LOCK && !knownDid_(body)) return out_({ ok: false, error: 'Hệ thống đang tạm chặn đăng nhập từ máy mới 15 phút vì có nhiều lần nhập sai mật khẩu. Máy đã từng đăng nhập vẫn vào được bình thường.' });
   const who = roleOf_(token), isSess = String(token || '').indexOf(SESS_PREFIX) === 0;
@@ -1293,6 +1323,7 @@ function handle_(token, body) {
     }
     catch (e) { return out_({ ok: false, error: String(e && e.message || e) }); } finally { lk.releaseLock(); }
   }
+  if (action === 'v1Push') return who.role === 'viewer' ? out_({ ok: true, n: 0 }) : v1sPush_();
   if (action === 'luaStats') return out_({ ok: true, luas: luaStats_(who) });
   if (action === 'priceRefList') { if (who.role === 'entry') return out_({ ok: false, error: 'Tài khoản nhập liệu không được xem trang này' }); return out_({ ok: true, rows: priceRefRead_() }); }
   if (action === 'priceRefSet') {
@@ -1315,17 +1346,18 @@ function handle_(token, body) {
     }
   }
   lastOut_ = null;
+  V1BG_ = writes && body.v1bg === 1 && v1sHas_(who, action);
   try {
     if (finAct) {
       const ss0 = SpreadsheetApp.getActiveSpreadsheet();
-      return action === 'finList' ? finList_(ss0, who, body.fresh === true) : action === 'labList' ? labList_(ss0, who, body.fresh === true) : action === 'labFile' ? labFile_(ss0, body) : finWrite_(ss0, who, action, body);
+      return action === 'finList' ? finList_(ss0, who, body.fresh === true) : action === 'labList' ? labList_(ss0, who, body.fresh === true) : action === 'labFile' ? labFile_(ss0, body) : finDone_(finWrite_(ss0, who, action, body));
     }
     // ---- Đường nhanh (không mở Google Sheet nên rất nhanh) ----
     if (action === 'subs') {
       // Chỉ trả "số phiên bản" của hàng chờ duyệt để máy khách biết có thay đổi hay chưa
       // kèm "đời" dữ liệu (gen): máy khách thấy gen đổi mới tải lại Trang trại / Xuất hàng / Thu chi → không phải tải lại liên tục
       const gm = genRead_(), gF = gm.gen + '.' + gm.genF;
-      return out_({ ok: true, ver: PropertiesService.getScriptProperties().getProperty(fk_('subsVer')) || '0', role: who.role, gen: cacheGen_(), gl: gF, gs: gF + '.' + gm.genS, gb: gm.gen + '.' + gm.genL });
+      return out_({ ok: true, ver: PropertiesService.getScriptProperties().getProperty(fk_('subsVer')) || '0', role: who.role, gen: cacheGen_(), gl: gF, gs: gF + '.' + gm.genS, gb: gm.gen + '.' + gm.genL, v1: who.role !== 'viewer' && v1sLate_(gm.due) ? 1 : undefined });
     }
     if (action === 'sync' && who.role === 'entry') {
       // Người nhập liệu: chỉ đưa vào hàng chờ duyệt. Dòng trong Sheet và số gà chết được kiểm tra lại khi quản trị viên duyệt.
@@ -1354,7 +1386,7 @@ function handle_(token, body) {
     // 'list' của quản trị / chỉ xem: dùng nguyên kết quả đã tính (theo đời dữ liệu) → không phải mở Google Sheet
     if (action === 'list' && who.role !== 'entry' && body.fresh !== true) {
       const g0 = cacheGen_('F'), hit = cacheGet_('listOut' + who.role, g0);
-      if (hit) { hit.name = who.name; hit.today = todayVn_(); hit.serverTime = new Date().toISOString(); hit.srv = SERVER_VERSION; hit.gen = g0; hit.cat = catPublic_(); hit.ms = Date.now() - T0_; return out_(hit); }
+      if (hit) { hit.name = who.name; hit.uid = who.id || ''; hit.today = todayVn_(); hit.serverTime = new Date().toISOString(); hit.srv = SERVER_VERSION; hit.gen = g0; Object.assign(hit, gens_()); hit.cat = catPublic_(); hit.ms = Date.now() - T0_; return out_(hit); }
     }
     if (action === 'login' && !who.sess) {   // đăng nhập bằng mật khẩu → cấp mã phiên (app lưu mã phiên, không lưu mật khẩu)
       const u = usersLoad_().find(function (x) { return x.id === who.id; });
@@ -1369,7 +1401,7 @@ function handle_(token, body) {
         const c = CacheService.getScriptCache();
         if (c.get('listBusy@' + FARM_)) {
           const last = cacheGet_('listLast' + who.role, '');
-          if (last) { last.name = who.name; last.today = todayVn_(); last.srv = SERVER_VERSION; last.stale = 1; last.ms = Date.now() - T0_; return out_(last); }
+          if (last) { last.name = who.name; last.uid = who.id || ''; last.today = todayVn_(); last.srv = SERVER_VERSION; last.stale = 1; last.ms = Date.now() - T0_; return out_(last); }
         } else { c.put('listBusy@' + FARM_, '1', 90); listBusy = true; }
       } catch (e) { /* không có bộ nhớ đệm: cứ đọc Sheet */ }
     }
@@ -1395,7 +1427,10 @@ function handle_(token, body) {
       return out_({ ok: true });
     }
 
-    const dates = action === 'list' ? listRaw_(ss, sheet, body.fresh === true) : readDates_(ss, sheet);
+    // Ghi sổ: MỘT lần đọc cả khối A..N (kèm dòng tiêu đề) thay cho 5 lần đọc riêng
+    const nRows = Math.max(0, sheet.getLastRow() - FIRST_ROW + 1);
+    const grid = action === 'sync' ? sheet.getRange(FIRST_ROW - 1, 1, nRows + 1, COL.by).getValues() : null, head = grid ? grid[0] : [], body0 = grid ? grid.slice(1) : [];
+    const dates = action === 'list' ? listRaw_(ss, sheet, body.fresh === true) : grid ? datesOf_(ss, sheet, body0) : readDates_(ss, sheet);
 
     // Đọc toàn bộ số liệu để các máy làm mới cho nhau
     if (action === 'list') {
@@ -1441,7 +1476,7 @@ function handle_(token, body) {
       cachePut_('listOut' + who.role, listGen, lo);
       cachePut_('listLast' + who.role, '', lo, 21600);   // bản gần nhất (6 giờ) để trả ngay khi máy chủ đang bận
       if (listBusy) { try { CacheService.getScriptCache().remove('listBusy@' + FARM_); } catch (e) { /* tự hết sau 90 giây */ } }
-      return out_(Object.assign({}, lo, { cat: catPublic_() }));
+      return out_(Object.assign({}, lo, gens_(), { cat: catPublic_() }));
     }
 
     // Quản trị viên duyệt / từ chối số liệu do nhập liệu gửi
@@ -1464,13 +1499,13 @@ function handle_(token, body) {
     const missing = [];
     let updated = 0;
     const rows = body.rows || [];
-    if (rows.length && !String(sheet.getRange(2, COL.notes).getValue() || '').trim()) {
+    if (rows.length && !String(head[COL.notes - 1] || '').trim()) {
       sheet.getRange(2, COL.notes).setValue('Ghi chú');
     }
-    if (rows.length && !String(sheet.getRange(2, COL.by).getValue() || '').trim()) {
+    if (rows.length && !String(head[COL.by - 1] || '').trim()) {
       sheet.getRange(2, COL.by).setValue('Người nhập');
     }
-    const current = dates.count ? sheet.getRange(FIRST_ROW, COL.deaths, dates.count, COL.by - COL.deaths + 1).getValues() : [];
+    const current = body0.map(function (r) { return r.slice(COL.deaths - 1); });
 
     rows.forEach(function (r) {
       const row = dates.rowOf[r.date];
@@ -1503,7 +1538,7 @@ function handle_(token, body) {
       result.debug = {
         dongDauTien: FIRST_ROW,
         soDongNgay: Object.keys(dates.rowOf).length,
-        o_A_dau: dates.values.slice(0, 2).map(function (r, i) { return { kieu: Object.prototype.toString.call(r[0]), hienThi: dates.displays[i][0] }; }),
+        o_A_dau: dates.values.slice(0, 2).map(function (r, i) { return { kieu: Object.prototype.toString.call(r[0]), hienThi: dates.displays[i][0] || String(dates.keys[i] || '').split('-').reverse().join('/') }; }),
         muiGio: dates.tz
       };
     }
@@ -1515,6 +1550,7 @@ function handle_(token, body) {
       if (opId) opPut_(opId, { u: opU, a: action, h: opH, out: lastOut_ });
       // chỉ đổi đời nhóm dữ liệu vừa ghi (ghi sổ Trang trại cũng làm đổi Xuất hàng vì số trứng lấy từ đó – đã ghép trong cacheGen_('S'))
       bumpGen_(action === 'labAdd' || action === 'labDel' ? ['L'] : finAct ? ['S'] : ['F']);
+      if (v1sHas_(who, action)) { if (V1BG_) v1sDueAdd_(action, finAct); else v1sAfterWrite_(action, finAct); }   // z40: chép sang V1 (lỗi không ảnh hưởng việc lưu ở V2); app mới: chép ở yêu cầu riêng để khỏi chờ
       lock.releaseLock();
     }
   }
@@ -1530,7 +1566,7 @@ function handle_(token, body) {
 const SHEET_FARMS = 'TRẠI', SHEET_LUA = 'LỨA';
 const FARM_HEAD = ['Mã trại', 'Tên trại', 'Địa chỉ', 'Người phụ trách', 'Tab số liệu ngày', 'Tab xuất hàng', 'Tab thu chi', 'Tab xét nghiệm', 'Ghi chú'];
 const LUA_HEAD = ['Mã lứa', 'Mã trại', 'Tên lứa', 'Giống', 'Ngày nhập gà', 'Nhập xong', 'Tuổi khi nhập (tuần)', 'Số gà nhập', 'Giá mua/con', 'Ngày đẻ đầu', 'Ngày kết thúc', 'Gà loại bán (con)', 'Gà loại (kg)', 'Tiền bán gà loại', 'Ghi chú', 'Tỷ lệ vốn lứa', 'Mã GD bán gà loại'];   // Q (z19): mã giao dịch liên kết khoản thu bán gà loại – máy chủ tự ghi, KHÔNG sửa tay   // P: 'Tên: %; Tên: %' – trống = theo % góp vốn
-const V1_SHEET_ID = '1Rt6H3p1-d0b1VjBZr0_NjOpj-cnffpfMxUU0b9QL4vc';   // Sheet "Gà Đẻ Trứng QB" của app V1 (chỉ ĐỌC khi khởi tạo)
+const V1_SHEET_ID = '1Rt6H3p1-d0b1VjBZr0_NjOpj-cnffpfMxUU0b9QL4vc';   // Sheet "Gà Đẻ Trứng QB" của app V1 (đọc khi khởi tạo; từ z40 chép số liệu QN1 từ 22/12 sang)
 const V1_TABS = { d: 'TRANG TRẠI Q.NINH-QB', s: 'XUẤT HÀNG', f: 'THU CHI', l: 'XÉT NGHIỆM' };
 let FARM_ = '';
 function farmTabsDef_(code) { return code === 'QN1' ? { d: V1_TABS.d, s: V1_TABS.s, f: V1_TABS.f, l: V1_TABS.l } : { d: 'SỐ LIỆU ' + code, s: 'XUẤT HÀNG ' + code, f: 'THU CHI ' + code, l: 'XÉT NGHIỆM ' + code }; }
@@ -1838,7 +1874,7 @@ function luaRows_(ss, code, isNew) {
       res.s = n;
     }
   }
-  if (res.d || res.s || isNew) { const keep = FARM_; farmSet_(l.farm); bumpGen_(); farmSet_(keep); }
+  if (res.d || res.s || isNew) { SpreadsheetApp.flush(); const keep = FARM_; farmSet_(l.farm); bumpGen_(); farmSet_(keep); }
   return res;
 }
 // Mỗi ngày một lần (lúc có người đăng nhập): bổ sung dòng ngày cho lứa mới nhất của trại → không bao giờ hết dòng để nhập
@@ -1968,23 +2004,27 @@ const GH_GIAY = 300;                  // 5 phút kiểm tra GitHub một lần
 const GH_KHOA = 'ghCode';             // khoá đệm + bản tốt gần nhất (Script Properties)
 let GH_MOD_ = undefined;              // undefined: chưa xét; null: dùng chính file này; object: bản từ GitHub
 
-function ghTai_() {   // tải Code.gs từ GitHub; chỉ nhận code có handle_ và SERVER_VERSION
+function ghTai_(etag) {   // tải Code.gs từ GitHub; chỉ nhận code có handle_ và SERVER_VERSION. Có etag: GitHub trả 304 (không đổi) → 'SAME', khỏi tải lại cả tệp
   try {
-    const r = UrlFetchApp.fetch(GH_URL + '?t=' + Math.floor(Date.now() / 60000), { muteHttpExceptions: true, followRedirects: true });
+    const r = UrlFetchApp.fetch(GH_URL + '?t=' + Math.floor(Date.now() / 60000), { muteHttpExceptions: true, followRedirects: true, headers: etag ? { 'If-None-Match': etag } : {} });
+    if (r.getResponseCode() === 304) return 'SAME';
     if (r.getResponseCode() !== 200) return null;
-    const code = r.getContentText('UTF-8');
+    const code = r.getContentText('UTF-8'), h = r.getHeaders ? r.getHeaders() : {};
+    GH_ETAG_ = String(h.ETag || h.Etag || h.etag || '');
     return /function\s+handle_\s*\(/.test(code) && /SERVER_VERSION\s*=/.test(code) ? code : null;
   } catch (e) { return null; }
 }
+let GH_ETAG_ = '';
 function ghVer_(code) { const m = String(code || '').match(/SERVER_VERSION\s*=\s*'([^']*)'/); return m ? m[1] : ''; }
 function ghBien_(code) {   // biên dịch thành module riêng: tên hàm bên trong không đụng file đang chạy
-  return new Function(code + '\n;return { doGetTrong_: doGetTrong_, doPostTrong_: doPostTrong_, bumpGen_: bumpGen_, capQuyenDrive: capQuyenDrive, SERVER_VERSION: SERVER_VERSION };')();
+  return new Function(code + '\n;return { doGetTrong_: doGetTrong_, doPostTrong_: doPostTrong_, bumpGen_: bumpGen_, v1sRun_: v1sRun_, capQuyenDrive: capQuyenDrive, SERVER_VERSION: SERVER_VERSION };')();
 }
 function ghCacheGet_() {
   try { const c = CacheService.getScriptCache(), n = Number(c.get(GH_KHOA + '#n')); if (!n) return null; const keys = []; for (let i = 0; i < n; i++) keys.push(GH_KHOA + '#' + i); const m = c.getAll(keys); let s = ''; for (let i = 0; i < n; i++) { if (m[keys[i]] == null) return null; s += m[keys[i]]; } return s; } catch (e) { return null; }
 }
-function ghCachePut_(code) {   // code rỗng = "GitHub trùng bản này" (khỏi tải lại trong 5 phút)
-  try { const put = {}, size = 30000; let n = 0; for (let i = 0; i < code.length; i += size) put[GH_KHOA + '#' + (n++)] = code.slice(i, i + size); put[GH_KHOA + '#n'] = String(n || -1); CacheService.getScriptCache().putAll(put, GH_GIAY); } catch (e) { /* bỏ qua */ }
+function ghDaXem_() { try { CacheService.getScriptCache().put(GH_KHOA + '#xem', '1', GH_GIAY); } catch (e) { /* bỏ qua */ } }
+function ghCachePut_(code) {   // code rỗng = "GitHub trùng bản này". Giữ 6 giờ; cứ 5 phút hỏi GitHub một lần (dấu '#xem')
+  try { const put = {}, size = 30000; let n = 0; for (let i = 0; i < code.length; i += size) put[GH_KHOA + '#' + (n++)] = code.slice(i, i + size); put[GH_KHOA + '#n'] = String(n || -1); put[GH_KHOA + '#nen'] = SERVER_VERSION; if (GH_ETAG_) put[GH_KHOA + '#etag'] = GH_ETAG_; CacheService.getScriptCache().putAll(put, 21600); ghDaXem_(); } catch (e) { /* bỏ qua */ }
 }
 function ghCat_(code) {   // bản tốt gần nhất: mỗi phần ≤ 2.500 ký tự (dưới giới hạn 9 KB/khoá)
   const p = PropertiesService.getScriptProperties(), old = Number(p.getProperty(GH_KHOA + '#n')) || 0, put = {}, size = 2500;
@@ -1993,8 +2033,8 @@ function ghCat_(code) {   // bản tốt gần nhất: mỗi phần ≤ 2.500 k�
   for (let i = n; i < old; i++) p.deleteProperty(GH_KHOA + '#' + i);
 }
 function ghDocCat_() {
-  const p = PropertiesService.getScriptProperties(), n = Number(p.getProperty(GH_KHOA + '#n')) || 0;
-  let s = ''; for (let i = 0; i < n; i++) s += p.getProperty(GH_KHOA + '#' + i) || '';
+  const p = PropertiesService.getScriptProperties().getProperties(), n = Number(p[GH_KHOA + '#n']) || 0;   // một lần đọc (trước đây hơn 60 lần, mỗi 5 phút làm một yêu cầu chậm vài giây)
+  let s = ''; for (let i = 0; i < n; i++) s += p[GH_KHOA + '#' + i] || '';
   return n ? s : null;
 }
 // Trả về module bản GitHub nếu khác bản đang dán, hoặc null để chạy chính file này.
@@ -2002,8 +2042,22 @@ function ghMod_(epTai) {
   if (GH_MOD_ !== undefined && !epTai) return GH_MOD_;
   let code = null;
   if (!epTai) {
-    try { if (CacheService.getScriptCache().get(GH_KHOA + '#n') === '-1') return (GH_MOD_ = null); } catch (e) { /* bỏ qua */ }
-    code = ghCacheGet_();
+    let c = null, st = {}; try { c = CacheService.getScriptCache(); st = c.getAll([GH_KHOA + '#n', GH_KHOA + '#xem', GH_KHOA + '#etag', GH_KHOA + '#nen']) || {}; } catch (e) { st = {}; }
+    const same = st[GH_KHOA + '#n'] === '-1' && st[GH_KHOA + '#nen'] === SERVER_VERSION;   // GitHub trùng đúng bản đang dán này
+    code = same ? null : ghCacheGet_();
+    if (code && ghVer_(code) === SERVER_VERSION) code = null;   // vừa dán đúng bản này vào Apps Script
+    if (same || code) {
+      if (st[GH_KHOA + '#xem']) { if (same) return (GH_MOD_ = null); }
+      else {   // quá 5 phút: hỏi GitHub có bản mới không; không đổi (hoặc GitHub lỗi) thì dùng tiếp bản đang có
+        const moi = ghTai_(st[GH_KHOA + '#etag'] || '');
+        if (moi && moi !== 'SAME' && moi !== code && ghVer_(moi) !== SERVER_VERSION) {
+          try { const m = ghBien_(moi); ghCachePut_(moi); if (moi !== ghDocCat_()) ghCat_(moi); return (GH_MOD_ = m); } catch (e) { /* bản GitHub lỗi: dùng tiếp */ }
+        }
+        if (moi && moi !== 'SAME' && ghVer_(moi) === SERVER_VERSION) { ghCachePut_(''); return (GH_MOD_ = null); }
+        ghDaXem_();
+        if (same) return (GH_MOD_ = null);
+      }
+    }
   }
   if (!code) {
     const moi = ghTai_();
@@ -2046,3 +2100,220 @@ function napLaiNgay() {
   Logger.log('Đang chạy máy chủ bản ' + (m ? m.SERVER_VERSION + ' (từ GitHub)' : SERVER_VERSION + ' (bản đang dán, trùng GitHub)'));
 }
 
+
+
+/* ================= z40: CHÉP SỐ LIỆU QN1 SANG APP V1 (một chiều V2 → V1) =================
+ * Liam 22/12/2026: "từ bây giờ copy của V2 sang V1" – nhập ở V2 thì tự chép sang Sheet V1; V1 vẫn nhập được bình thường.
+ * - Chỉ trại QN1, chỉ số liệu có ngày từ V1S_FROM (22/12/2026). Số liệu cũ ở V1 không đụng tới.
+ * - Chép NGAY sau mỗi lần lưu ở V2 (trong khoá ghi); lỗi thì việc lưu ở V2 vẫn thành công; lần lưu sau hoặc lần đối chiếu ~23h30 mỗi ngày chép bù.
+ * - Chỉ chép phần V2 vừa ĐỔI so với lần chép trước (dấu lưu ở tab ẩn "ĐỒNG BỘ V1") → số Liam tự nhập ở V1 không bị ghi đè
+ *   trừ khi chính ô đó vừa được sửa ở V2 (khi đó lấy V2).
+ * - Thu chi: chỉ thêm / xoá những dòng do chính nó chép sang (dòng V1 giống hệt đã có thì nhận làm của mình, không thêm trùng).
+ * - Bật/tắt: chạy hàm batChepSangV1 / tatChepSangV1 trong Apps Script (chưa bật thì không làm gì).
+ */
+const V1S_FROM = '2026-12-22', V1S_TAB = 'ĐỒNG BỘ V1', V1S_HEAD = ['Nhóm', 'Khoá', 'Dấu', 'Dòng V1', 'Lúc'];
+const V1S_URL = 'https://script.google.com/macros/s/AKfycbxNbYo0YMbfCsG1GoBdvtncz279UPouKSNoUYqxB379zQAQ85tnN5bJWfofAs1whSongw/exec';   // máy chủ V1 (báo app V1 tải lại số mới)
+const V1S_DCOLS = [COL.deaths, COL.white, COL.red, COL.broken, COL.huy, COL.notes, COL.by];
+const V1S_SCOLS = [2, 3, 5, 6, 7];   // xuất hàng: số lượng trắng, giá trắng, vỡ, số lượng đỏ, giá đỏ (D, H, I là công thức)
+let V1S_V1_ = null;   // cho kiểm thử: Sheet V1 giả
+function v1sOn_() { return PropertiesService.getScriptProperties().getProperty('v1sync') === 'on'; }
+function v1sOpen_() { return V1S_V1_ || SpreadsheetApp.openById(V1_SHEET_ID); }
+function v1sNorm_(v, tz) { if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd'); if (v === null || v === undefined) return ''; return typeof v === 'number' ? v : String(v).replace(/\s+/g, ' ').trim(); }
+function v1sState_(ss) {
+  let sh = ss.getSheetByName(V1S_TAB);
+  if (!sh) { sh = ss.insertSheet(V1S_TAB); sh.getRange(1, 1, 1, V1S_HEAD.length).setValues([V1S_HEAD]); try { sh.hideSheet(); } catch (e) { /* bỏ qua */ } }
+  const n = Math.max(0, sh.getLastRow() - 1), map = {};
+  const t = function (v) { return String(v).replace(/^'/, ''); };   // dấu ' đầu ô (giữ dạng chữ) – Sheet thật tự bỏ, Sheet giả thì không
+  if (n) sh.getRange(2, 1, n, 4).getValues().forEach(function (r) { if (r[0] !== '' && r[1] !== '') { const g = String(r[0]), k = t(r[1]); map[g + '|' + k] = { g: g, k: k, sig: t(r[2]), row: Number(r[3]) || 0 }; } });
+  return { sh: sh, map: map, dirty: false };
+}
+function v1sStateSave_(st) {
+  if (!st.dirty) return;
+  const rows = Object.keys(st.map).sort().map(function (k) { const x = st.map[k]; return [x.g, "'" + x.k, "'" + x.sig, x.row || '', x.at || '']; });
+  const old = Math.max(0, st.sh.getLastRow() - 1);
+  if (old) st.sh.getRange(2, 1, old, V1S_HEAD.length).clearContent();
+  if (rows.length) st.sh.getRange(2, 1, rows.length, V1S_HEAD.length).setValues(rows);
+}
+function v1sPut_(st, g, k, sig, row) { st.map[g + '|' + k] = { g: g, k: k, sig: sig, row: row || 0, at: new Date() }; st.dirty = true; }
+// dòng theo ngày (sổ Trang trại, Xuất hàng): ngày ISO → số dòng
+function v1sRows_(sh, tz) { const n = Math.max(0, sh.getLastRow() - FIRST_ROW + 1), rows = {}; if (n) sh.getRange(FIRST_ROW, 1, n, 1).getValues().forEach(function (r, i) { const k = dateKeyAny_(r[0], tz); if (k && !rows[k]) rows[k] = FIRST_ROW + i; }); return rows; }
+// chép các ô theo ngày: chỉ ngày V2 vừa đổi; ô công thức ở V1 giữ nguyên
+function v1sByDate_(g, a, b, cols, st, tza, tzb, log) {
+  const ra = v1sRows_(a, tza), rb = v1sRows_(b, tzb), days = Object.keys(ra).filter(function (d) { return d >= V1S_FROM; }).sort();
+  if (!days.length) return 0;
+  const r0 = ra[days[0]], r1 = ra[days[days.length - 1]], w = Math.max.apply(null, cols);
+  const va = a.getRange(r0, 1, r1 - r0 + 1, w).getValues(), fa = a.getRange(r0, 1, r1 - r0 + 1, w).getFormulas();
+  let n = 0;
+  days.forEach(function (d) {
+    const i = ra[d] - r0, vals = cols.map(function (c) { return fa[i][c - 1] ? '=' : v1sNorm_(va[i][c - 1], tza); }), sig = JSON.stringify(vals), old = st.map[g + '|' + d];
+    if (old && old.sig === sig) return;
+    if (!old && vals.every(function (v) { return v === '' || v === '='; })) { v1sPut_(st, g, d, sig, rb[d]); return; }   // ngày trống ở V2: không xoá số đã nhập ở V1
+    const rowB = rb[d];
+    if (!rowB) { log.push(g + ': V1 chưa có dòng ngày ' + d); return; }
+    const cur = b.getRange(rowB, 1, 1, w), cv = cur.getValues()[0], cf = cur.getFormulas()[0];
+    cols.forEach(function (c, j) {
+      if (vals[j] === '=' || cf[c - 1]) return;   // công thức: mỗi bên tự tính
+      const nv = va[i][c - 1];
+      if (v1sNorm_(cv[c - 1], tzb) === vals[j]) return;
+      b.getRange(rowB, c).setValue(typeof nv === 'string' ? lit_(nv) : nv); n++;
+    });
+    if (g === 'S') [[4, '=B{r}*C{r}', 3], [8, '=F{r}*G{r}', 7], [9, '=D{r}+H{r}', 3]].forEach(function (x) {   // ngày có giá mà V1 chưa có công thức thành tiền
+      if (!cf[x[0] - 1] && cv[x[0] - 1] === '' && va[i][x[2] - 1] !== '') b.getRange(rowB, x[0]).setFormula(x[1].replace(/\{r\}/g, rowB));
+    });
+    v1sPut_(st, g, d, sig, rowB);
+  });
+  return n;
+}
+// thu chi: so theo "dấu" của dòng (ngày, nội dung, số tiền, mục, lứa); chỉ thêm/xoá dòng do chính nó chép
+function v1sFin_(a, b, st, tza, tzb, ssb, log) {
+  let n = 0;
+  [['C', [1, 2, 3, 4, 5]], ['T', [6, 7, 8]]].forEach(function (spec) {
+    const g = spec[0], cols = spec[1], w = cols[cols.length - 1], c0 = cols[0];
+    const read = function (sh, tz) {
+      const m = Math.max(0, sh.getLastRow() - FIRST_ROW + 1), out = [];
+      if (m) sh.getRange(FIRST_ROW, 1, m, w).getValues().forEach(function (r, i) { const d = dateKeyAny_(r[c0 - 1], tz); if (!d || d < V1S_FROM || r[c0 + 1] === '' || r[c0 + 1] === null) return; const x = r.slice(); x[c0 - 1] = d; out.push({ row: FIRST_ROW + i, r: x, fp: '' }); });
+      out.forEach(function (o) { o.fp = cols.map(function (c, j) { const v = o.r[c - 1]; return j === 0 ? v : j === 2 ? Math.round(Number(v) || 0) : String(v == null ? '' : v).replace(/\s+/g, ' ').trim().toLowerCase(); }).join('¦'); });
+      return out;
+    };
+    const A = read(a, tza), B = read(b, tzb), want = {}, cnt = {};
+    A.forEach(function (o) { cnt[o.fp] = (cnt[o.fp] || 0) + 1; want[o.fp + '#' + cnt[o.fp]] = o; });
+    const mine = {}; Object.keys(st.map).forEach(function (k) { const x = st.map[k]; if (x.g === g) mine[x.k] = x; });
+    const claimed = {}; Object.keys(mine).forEach(function (k) { claimed[mine[k].row] = 1; });
+    const fpOfRow = {}; B.forEach(function (o) { fpOfRow[o.row] = o.fp; });
+    // 1) dòng V2 đã xoá / sửa → xoá dòng tương ứng ở V1 (chỉ xoá nội dung, như nút Xoá của app V1)
+    Object.keys(mine).forEach(function (k) {
+      if (want[k]) return;
+      const x = mine[k], f = k.replace(/#\d+$/, '');
+      let row = fpOfRow[x.row] === f ? x.row : 0;
+      if (!row) { const o = B.filter(function (o) { return o.fp === f && !claimed[o.row]; })[0]; if (o) row = o.row; }
+      if (row) { b.getRange(row, c0, 1, cols.length).clearContent(); delete fpOfRow[row]; n++; } else log.push('thu chi: không thấy ở V1 dòng cần xoá ' + f);
+      delete claimed[x.row]; delete st.map[g + '|' + k]; st.dirty = true;
+    });
+    // 2) dòng V2 mới → thêm cuối bảng V1 (V1 đã có dòng giống hệt chưa ai nhận thì nhận luôn, không thêm trùng)
+    let last = lastRowOf_(b, g === 'C' ? [1, 2, 3] : [6, 7, 8]);
+    Object.keys(want).sort().forEach(function (k) {
+      if (mine[k]) return;
+      const o = want[k], f = o.fp, same = B.filter(function (y) { return y.fp === f && !claimed[y.row] && fpOfRow[y.row] === f; })[0];
+      if (same) { claimed[same.row] = 1; v1sPut_(st, g, k, f, same.row); return; }
+      const row = ++last, vals = cols.map(function (c, j) { const v = o.r[c - 1]; return j === 0 ? dateCell_(v, ssb) : j === 2 ? Math.round(Number(v) || 0) : lit_(cleanText_(v, 200)); });
+      const rg = b.getRange(row, c0, 1, cols.length);
+      rg.setValues([vals]); rg.setNumberFormats([cols.map(function (c, j) { return j === 0 ? 'dd/MM/yyyy' : j === 2 ? '#,##0' : 'General'; })]);
+      claimed[row] = 1; v1sPut_(st, g, k, f, row); n++;
+    });
+  });
+  return n;
+}
+// xét nghiệm: theo Mã, chỉ phiếu có ngày lấy mẫu từ V1S_FROM
+function v1sLab_(a, b, st, tza, tzb, ssb, log) {
+  const W = LAB_HEAD.length, read = function (sh, tz) { const m = Math.max(0, sh.getLastRow() - 1); return m ? sh.getRange(2, 1, m, W).getValues().map(function (r, i) { return { row: 2 + i, r: r, id: String(r[0] || '').trim(), d: dateKeyAny_(r[1], tz) || '' }; }) : []; };
+  const A = read(a, tza).filter(function (o) { return o.id && o.d >= V1S_FROM; }), B = read(b, tzb), rowOf = {}, seen = {};
+  B.forEach(function (o) { if (o.id && !rowOf[o.id]) rowOf[o.id] = o.row; });
+  let n = 0, add = b.getLastRow();
+  A.forEach(function (o) {
+    seen[o.id] = 1;
+    const sig = JSON.stringify(o.r.map(function (v) { return v1sNorm_(v, tza); })), old = st.map['L|' + o.id];
+    if (old && old.sig === sig) return;
+    const vals = o.r.map(function (v) { return v instanceof Date ? dateCell_(Utilities.formatDate(v, tza, 'yyyy-MM-dd'), ssb) : (typeof v === 'string' ? lit_(v) : v); });
+    const row = rowOf[o.id] || ++add;
+    b.getRange(row, 1, 1, W).setValues([vals]); rowOf[o.id] = row; n++;
+    v1sPut_(st, 'L', o.id, sig, row);
+  });
+  Object.keys(st.map).forEach(function (k) {
+    const x = st.map[k]; if (x.g !== 'L' || seen[x.k]) return;
+    // phiếu đã xoá ở V2 (hoặc đổi ngày lấy mẫu về trước mốc) → xoá ở V1
+    const ids = b.getLastRow() > 1 ? b.getRange(2, 1, b.getLastRow() - 1, 1).getValues() : [];
+    for (let i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]).trim() === x.k) { b.getRange(2 + i, 1, 1, W).clearContent(); n++; break; }   // như nút Xoá của app: chỉ xoá nội dung
+    delete st.map[k]; st.dirty = true;
+  });
+  return n;
+}
+// đợt bán (cột K–O tab Xuất hàng): theo số dòng; lần đầu chỉ ghi dấu (đợt cũ hai bên đã giống nhau), sau đó chép đợt V2 vừa đổi
+function v1sPeriods_(a, b, st, log) {
+  const m = Math.max(0, a.getLastRow() - FIRST_ROW + 1); if (!m) return 0;
+  const va = a.getRange(FIRST_ROW, 11, m, 5).getValues(), fa = a.getRange(FIRST_ROW, 11, m, 5).getFormulas();
+  const first = !Object.keys(st.map).some(function (k) { return st.map[k].g === 'P'; });
+  let n = 0;
+  va.forEach(function (r, i) {
+    const row = FIRST_ROW + i, x = r.map(function (v, j) { return fa[i][j] || v1sNorm_(v, 'Asia/Ho_Chi_Minh'); }), sig = JSON.stringify(x), old = st.map['P|' + row];
+    if (old ? old.sig === sig : x.every(function (v) { return v === ''; })) return;
+    if (!first) {
+      b.getRange(row, 11, 1, 2).setValues([[r[0], typeof r[1] === 'string' ? lit_(r[1]) : r[1]]]);
+      [2, 3].forEach(function (j) { const rg = b.getRange(row, 11 + j); if (fa[i][j]) rg.setFormula(fa[i][j]); else rg.setValue(r[j]); });
+      b.getRange(row, 15).setValue(typeof r[4] === 'string' ? lit_(r[4]) : r[4]); n++;
+    }
+    v1sPut_(st, 'P', String(row), sig, row);
+  });
+  return n;
+}
+// chạy chép: nhóm 'F' (sổ Trang trại), 'S' (Xuất hàng + đợt + Thu chi), 'L' (xét nghiệm), 'all'
+function v1sRun_(what, force) {
+  const res = { ok: true, n: 0, log: [] };
+  if (!force && !v1sOn_()) { res.off = 1; return res; }
+  const keep = FARM_; farmSet_('QN1');
+  try {
+    const ssa = SpreadsheetApp.getActiveSpreadsheet(), ssb = v1sOpen_(), tza = ssa.getSpreadsheetTimeZone(), tzb = ssb.getSpreadsheetTimeZone(), st = v1sState_(ssa), kinds = [];
+    const pair = function (na, nb) { const a = ssa.getSheetByName(na), b = ssb.getSheetByName(nb); if (!a || !b) res.log.push('thiếu tab ' + (a ? 'V1 ' + nb : 'V2 ' + na)); return a && b ? [a, b] : null; };
+    const all = what === 'all';
+    if (all || what === 'F') { const p = pair(SHEET_NAME, V1_TABS.d); if (p) { const k = v1sByDate_('F', p[0], p[1], V1S_DCOLS, st, tza, tzb, res.log); res.n += k; if (k) kinds.push('F'); } }
+    if (all || what === 'S') {
+      let k = 0; const p = pair(SHEET_SALES, V1_TABS.s); if (p) { k += v1sByDate_('S', p[0], p[1], V1S_SCOLS, st, tza, tzb, res.log); k += v1sPeriods_(p[0], p[1], st, res.log); }
+      const q = pair(SHEET_FIN, V1_TABS.f); if (q) k += v1sFin_(q[0], q[1], st, tza, tzb, ssb, res.log);
+      res.n += k; if (k) kinds.push('S');
+    }
+    if (all || what === 'L') { const p = pair(SHEET_LAB, V1_TABS.l); if (p) { const k = v1sLab_(p[0], p[1], st, tza, tzb, ssb, res.log); res.n += k; if (k) kinds.push('L'); } }
+    if (res.n) { SpreadsheetApp.flush(); v1sBump_(kinds); }
+    v1sStateSave_(st);
+  } catch (e) { res.ok = false; res.log.push('LỖI: ' + (e && e.message || e)); }
+  finally { farmSet_(keep); }
+  try { PropertiesService.getScriptProperties().setProperty('v1syncLast', JSON.stringify({ at: new Date().toISOString(), what: what, ok: res.ok, n: res.n, log: res.log.slice(0, 5) })); } catch (e) { /* bỏ qua */ }
+  return res;
+}
+// báo máy chủ V1 đổi "đời" bộ nhớ đệm → app V1 thấy số mới ngay (V1 chưa có thao tác này thì app V1 thấy sau tối đa 6 giờ)
+function v1sBump_(kinds) {
+  if (V1S_V1_) return;
+  try { UrlFetchApp.fetch(V1S_URL, { method: 'post', contentType: 'text/plain', payload: JSON.stringify({ action: 'v2Bump', kinds: kinds }), muteHttpExceptions: true, followRedirects: true }); } catch (e) { /* bỏ qua */ }
+}
+// sau mỗi lần ghi ở V2 (gọi trong khoá ghi): lỗi thì bỏ qua, lần sau chép bù
+function v1sAfterWrite_(action, finAct) {
+  if (FARM_ !== 'QN1' || !v1sOn_() || action === 'tcCfgSet' || action === 'dupOkAdd') return;
+  try { v1sRun_(action === 'labAdd' || action === 'labDel' ? 'L' : finAct ? 'S' : 'F'); } catch (e) { /* bỏ qua */ }
+}
+// ----- Chép ở nền: mở Sheet V1 + ghi + báo máy chủ V1 mất vài giây, nên app mới (gửi v1bg) lưu xong là được trả lời ngay,
+// rồi app tự gọi 'v1Push' (gửi được cả khi vừa đóng app). Lỡ thì máy đang mở app khác gọi hộ (cờ v1 trong 'subs'), cuối cùng là lần đối chiếu ~23h30.
+let V1BG_ = false;
+const V1S_DUE = 'v1sDue';
+function v1sHas_(who, action) { return FARM_ === 'QN1' && !(who && who.role === 'entry') && ['tcCfgSet', 'dupOkAdd', 'setConfig', 'rejectSub'].indexOf(action) < 0 && v1sOn_(); }   // các thao tác này không đổi số liệu trong sổ
+function v1sDueGet_() { try { return JSON.parse(CacheService.getScriptCache().get(V1S_DUE) || 'null'); } catch (e) { return null; } }
+function v1sDuePut_(d) { try { CacheService.getScriptCache().put(V1S_DUE, JSON.stringify(d), 21600); } catch (e) { /* lần 23h30 chép bù */ } }
+function v1sDueAdd_(action, finAct) {
+  const k = action === 'labAdd' || action === 'labDel' ? 'L' : finAct ? 'S' : 'F', d = v1sDueGet_() || { k: '', n: 0 };
+  if (d.k.indexOf(k) < 0) d.k += k; d.t = Date.now(); d.n = 0; v1sDuePut_(d);
+}
+function v1sLate_(d) { return !!(d && d.k && d.n < 3 && Date.now() - d.t > 30000); }
+function v1sPush_() {
+  if (!v1sDueGet_()) return out_({ ok: true, n: 0 });
+  const lk = LockService.getScriptLock(); try { lk.waitLock(20000); } catch (e) { return out_({ ok: true, n: 0, busy: 1 }); }
+  try {
+    const d = v1sDueGet_(); if (!d || !d.k) return out_({ ok: true, n: 0 });
+    try { CacheService.getScriptCache().remove(V1S_DUE); } catch (e) { /* chép lại lần nữa cũng không trùng */ }
+    let n = 0, bad = '';
+    d.k.split('').forEach(function (k) { const r = v1sRun_(k); n += r.n; if (!r.ok) bad += k; });
+    if (bad) v1sDuePut_({ k: bad, t: Date.now(), n: (d.n || 0) + 1 });   // lỗi: thử lại tối đa 3 lần, sau đó chờ lần 23h30
+    return out_({ ok: true, n: n, bad: bad || undefined });
+  } finally { lk.releaseLock(); }
+}
+// Bộ hẹn giờ ~23h30 mỗi ngày (đối chiếu, chép bù cả phần sửa thẳng trong Sheet V2) – tên hàm không có "_" để Google gọi được
+function chepSangV1Tick() { let m = null; try { m = ghMod_(); } catch (e) { m = null; } return (m && m.v1sRun_ ? m.v1sRun_ : v1sRun_)('all'); }
+// BẬT: chọn hàm này → Chạy (một lần). Chép ngay mọi số liệu QN1 từ 22/12 rồi chép tự động sau mỗi lần lưu.
+function batChepSangV1() {
+  PropertiesService.getScriptProperties().setProperty('v1sync', 'on');
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'chepSangV1Tick') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('chepSangV1Tick').timeBased().atHour(23).nearMinute(30).everyDays(1).inTimezone('Asia/Ho_Chi_Minh').create();   // Liam: số liệu nhập 16h–23h → đối chiếu, chép bù mỗi ngày ~23h30
+  const r = chepSangV1Tick();
+  Logger.log('Đã bật chép sang V1. Lần chép đầu: ' + (r.ok ? 'xong, ' + r.n + ' ô/dòng' : 'LỖI') + (r.log.length ? ' – ' + r.log.join('; ') : ''));
+}
+function tatChepSangV1() {
+  PropertiesService.getScriptProperties().setProperty('v1sync', 'off');
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'chepSangV1Tick') ScriptApp.deleteTrigger(t); });
+  Logger.log('Đã tắt chép sang V1.');
+}
