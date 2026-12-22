@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '22/12/2026-s';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '22/12/2026-t';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -355,6 +355,7 @@ function reject_(message) { return out_({ ok: false, error: 'Không được lư
 function out_(obj) {
   if (obj && typeof obj === 'object' && obj.farm === undefined && FARM_) obj.farm = FARM_;   // trả mã trại thực tế đã dùng – app đối chiếu với trại đã gửi
   if (V1BG_ && obj && obj.ok) obj.v1 = 1;   // app thấy cờ này thì gọi v1Push ở nền (xem v1sPush_)
+  if (obj && typeof obj === 'object' && obj.ms === undefined && T0_) obj.ms = Date.now() - T0_;   // máy chủ xử lý mất bao lâu (để đo tốc độ, không ảnh hưởng số liệu)
   lastOut_ = obj;
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -1099,7 +1100,7 @@ function diag_(who) {
   mark('Bắt đầu xử lý (sau khi nạp code + kiểm tra mật khẩu)', function () { return (Date.now() - T0_) + ' ms'; });
   mark('Ghi nhật ký đăng nhập đang chờ', function () { const n = accRead_(PropertiesService.getScriptProperties()).length; accFlush_(); return n + ' dòng'; });
   mark('Mở Sheet V1 (chép V2 → V1)', function () { return 'OK – ' + v1sOpen_().getName(); });
-  mark('Lần chép sang V1 gần nhất', function () { const x = JSON.parse(PropertiesService.getScriptProperties().getProperty('v1syncLast') || 'null'); return x ? Utilities.formatDate(new Date(x.at), 'Asia/Ho_Chi_Minh', 'dd/MM HH:mm') + ' · ' + x.what + ' · ' + (x.ok ? 'xong ' + x.n : 'LỖI') + (x.log && x.log.length ? ' · ' + x.log.join(' | ') : '') : 'chưa chạy lần nào' + (v1sOn_() ? '' : ' (đang tắt)'); });
+  mark('Lần chép sang V1 gần nhất', function () { const x = JSON.parse(PropertiesService.getScriptProperties().getProperty('v1syncLast') || 'null'); return x ? Utilities.formatDate(new Date(x.at), 'Asia/Ho_Chi_Minh', 'dd/MM HH:mm') + ' · ' + x.what + ' · ' + (x.ok ? 'xong ' + x.n : 'LỖI') + (x.ms ? ' · ' + Math.round(x.ms / 100) / 10 + ' giây' : '') + (x.log && x.log.length ? ' · ' + x.log.join(' | ') : '') : 'chưa chạy lần nào' + (v1sOn_() ? '' : ' (đang tắt)'); });
   const ss = mark('Mở Google Sheet', function () { return SpreadsheetApp.getActiveSpreadsheet(); });
   if (ss && ss.getSheets) {
     t[t.length - 1].v = 'OK';
@@ -2247,9 +2248,24 @@ function v1sPeriods_(a, b, st, log) {
   });
   return n;
 }
-// chạy chép: nhóm 'F' (sổ Trang trại), 'S' (Xuất hàng + đợt + Thu chi), 'L' (xét nghiệm), 'all'
+// Máy chủ t: chép sang V1 mất 10–20 giây nên KHÔNG giữ khoá ghi suốt lúc chép (trước đây ai lưu đúng lúc đó phải chờ).
+// Thay bằng cờ "đang chép" trong bộ đệm, đặt / bỏ dưới khoá ghi (giữ vài mili giây): không bao giờ có hai lượt chép chạy cùng lúc.
+// Máy khác lưu trong lúc đang chép: việc chờ (v1sDue) còn nguyên, lượt đang chạy chép tiếp ngay sau đó.
+const V1S_BUSY = 'v1sBusy';
+let V1S_HELD_ = false;
+function v1sLocked_(ms, f) { const lk = LockService.getScriptLock(), had = lk.hasLock(); if (!had) { try { lk.waitLock(ms); } catch (e) { return null; } } try { return f(); } catch (e) { return null; } finally { if (!had) lk.releaseLock(); } }
+function v1sClaim_() { return v1sLocked_(20000, function () { try { const c = CacheService.getScriptCache(); if (c.get(V1S_BUSY)) return false; c.put(V1S_BUSY, '1', 390); } catch (e) { /* bộ đệm lỗi: vẫn chép */ } return true; }) === true; }   // 390 giây: quá giới hạn 6 phút của Google, lượt chép bị ngắt giữa chừng thì cờ tự hết
+function v1sFree_() { try { CacheService.getScriptCache().remove(V1S_BUSY); } catch (e) { /* tự hết hạn */ } }
+// chạy chép: nhóm 'F' (sổ Trang trại), 'X' (Xuất hàng + đợt), 'M' (Thu chi), 'S' (X + M), 'L' (xét nghiệm), 'all'
 function v1sRun_(what, force) {
-  const res = { ok: true, n: 0, log: [] };
+  if (V1S_HELD_) return v1sRunNow_(what, force);
+  if (!force && !v1sOn_()) return { ok: true, n: 0, log: [], off: 1 };
+  if (!v1sClaim_()) return { ok: true, n: 0, log: [], busy: 1 };
+  V1S_HELD_ = true;
+  try { return v1sRunNow_(what, force); } finally { V1S_HELD_ = false; v1sFree_(); }
+}
+function v1sRunNow_(what, force) {
+  const res = { ok: true, n: 0, log: [] }, at0 = Date.now();
   if (!force && !v1sOn_()) { res.off = 1; return res; }
   // chưa có bộ hẹn giờ 23h30 (cần dán Code.gs + chạy batChepSangV1): lần chép đầu tiên mỗi ngày đối chiếu cả 4 sổ để bù chỗ sót / sửa thẳng trong Sheet
   const pv = PropertiesService.getScriptProperties(), day = todayVn_();
@@ -2261,9 +2277,9 @@ function v1sRun_(what, force) {
     const pair = function (na, nb) { const a = ssa.getSheetByName(na), b = ssb.getSheetByName(nb); if (!a || !b) res.log.push('thiếu tab ' + (a ? 'V1 ' + nb : 'V2 ' + na)); return a && b ? [a, b] : null; };
     const all = what === 'all';
     if (all || what === 'F') { const p = pair(SHEET_NAME, V1_TABS.d); if (p) { const k = v1sByDate_('F', p[0], p[1], V1S_DCOLS, st, tza, tzb, res.log); res.n += k; if (k) kinds.push('F'); } }
-    if (all || what === 'S') {
-      let k = 0; const p = pair(SHEET_SALES, V1_TABS.s); if (p) { k += v1sByDate_('S', p[0], p[1], V1S_SCOLS, st, tza, tzb, res.log); k += v1sPeriods_(p[0], p[1], st, res.log); }
-      const q = pair(SHEET_FIN, V1_TABS.f); if (q) k += v1sFin_(q[0], q[1], st, tza, tzb, ssb, res.log);
+    if (all || what === 'S' || what === 'X' || what === 'M') {   // X: Xuất hàng + đợt, M: Thu chi, S: cả hai (việc chờ do bản cũ để lại)
+      let k = 0; const p = what === 'M' ? null : pair(SHEET_SALES, V1_TABS.s); if (p) { k += v1sByDate_('S', p[0], p[1], V1S_SCOLS, st, tza, tzb, res.log); k += v1sPeriods_(p[0], p[1], st, res.log); }
+      const q = what === 'X' ? null : pair(SHEET_FIN, V1_TABS.f); if (q) k += v1sFin_(q[0], q[1], st, tza, tzb, ssb, res.log);
       res.n += k; if (k) kinds.push('S');
     }
     if (all || what === 'L') { const p = pair(SHEET_LAB, V1_TABS.l); if (p) { const k = v1sLab_(p[0], p[1], st, tza, tzb, ssb, res.log); res.n += k; if (k) kinds.push('L'); } }
@@ -2273,7 +2289,7 @@ function v1sRun_(what, force) {
   } catch (e) { res.ok = false; res.log.push('LỖI: ' + (e && e.message || e)); }
   finally { farmSet_(keep); }
   try { if (st && !V1S_V1_) st.sh.getRange(1, 7, 1, 2).setValues([['Lần chép gần nhất', Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm:ss') + ' · ' + what + ' · ' + (res.ok ? 'xong, ' + res.n + ' ô/dòng' : 'LỖI') + (res.log.length ? ' · ' + res.log.slice(0, 3).join(' | ') : '')]]); } catch (e) { /* bỏ qua */ }
-  try { PropertiesService.getScriptProperties().setProperty('v1syncLast', JSON.stringify({ at: new Date().toISOString(), what: what, ok: res.ok, n: res.n, log: res.log.slice(0, 5) })); } catch (e) { /* bỏ qua */ }
+  try { PropertiesService.getScriptProperties().setProperty('v1syncLast', JSON.stringify({ at: new Date().toISOString(), what: what, ok: res.ok, n: res.n, ms: Date.now() - at0, log: res.log.slice(0, 5) })); } catch (e) { /* bỏ qua */ }
   return res;
 }
 // báo máy chủ V1 đổi "đời" bộ nhớ đệm → app V1 thấy số mới ngay (V1 chưa có thao tác này thì app V1 thấy sau tối đa 6 giờ)
@@ -2284,7 +2300,7 @@ function v1sBump_(kinds) {
 // sau mỗi lần ghi ở V2 (gọi trong khoá ghi): lỗi thì bỏ qua, lần sau chép bù
 function v1sAfterWrite_(action, finAct) {
   if (FARM_ !== 'QN1' || !v1sOn_() || action === 'tcCfgSet' || action === 'dupOkAdd') return;
-  try { v1sRun_(action === 'labAdd' || action === 'labDel' ? 'L' : finAct ? 'S' : 'F'); } catch (e) { /* bỏ qua */ }
+  try { if (v1sRun_(v1sKind_(action, finAct)).busy) v1sDueAdd_(action, finAct); } catch (e) { /* bỏ qua */ }   // đang có lượt chép khác: để lại cho lượt đó chép tiếp
 }
 // ----- Chép ở nền: mở Sheet V1 + ghi + báo máy chủ V1 mất vài giây, nên app mới (gửi v1bg) lưu xong là được trả lời ngay,
 // rồi app tự gọi 'v1Push' (gửi được cả khi vừa đóng app). Lỡ thì máy đang mở app khác gọi hộ (cờ v1 trong 'subs'), cuối cùng là lần đối chiếu ~23h30.
@@ -2293,8 +2309,9 @@ const V1S_DUE = 'v1sDue';
 function v1sHas_(who, action) { return FARM_ === 'QN1' && !(who && who.role === 'entry') && ['tcCfgSet', 'dupOkAdd', 'setConfig', 'rejectSub'].indexOf(action) < 0 && v1sOn_(); }   // các thao tác này không đổi số liệu trong sổ
 function v1sDueGet_() { try { return JSON.parse(CacheService.getScriptCache().get(V1S_DUE) || 'null'); } catch (e) { return null; } }
 function v1sDuePut_(d) { try { CacheService.getScriptCache().put(V1S_DUE, JSON.stringify(d), 21600); } catch (e) { /* lần 23h30 chép bù */ } }
+function v1sKind_(action, finAct) { return action === 'labAdd' || action === 'labDel' ? 'L' : !finAct ? 'F' : action === 'salesSet' || action === 'periodSet' || action === 'periodClear' ? 'X' : 'M'; }
 function v1sDueAdd_(action, finAct) {
-  const k = action === 'labAdd' || action === 'labDel' ? 'L' : finAct ? 'S' : 'F', d = v1sDueGet_() || { k: '', n: 0 };
+  const k = v1sKind_(action, finAct), d = v1sDueGet_() || { k: '', n: 0 };
   if (d.k.indexOf(k) < 0) d.k += k; d.t = Date.now(); d.n = 0; v1sDuePut_(d);
 }
 function v1sLate_(d) { return !!(d && d.k && d.n < 3 && Date.now() - d.t > 30000); }
@@ -2305,15 +2322,29 @@ function v1sTried_() { try { return !!CacheService.getScriptCache().get('v1sTry'
 function v1sTry_() { try { CacheService.getScriptCache().put('v1sTry' + SERVER_VERSION, '1', 1800); } catch (e) { /* bỏ qua */ } }
 function v1sPush_() {
   if (!v1sDueGet_() && !v1sDaily_(WHO_ || { role: 'admin' })) return out_({ ok: true, n: 0 });
-  const lk = LockService.getScriptLock(); try { lk.waitLock(20000); } catch (e) { return out_({ ok: true, n: 0, busy: 1 }); }
+  if (!v1sClaim_()) return out_({ ok: true, n: 0, busy: 1 });   // lượt khác đang chép: nó sẽ chép luôn việc này trước khi kết thúc
+  V1S_HELD_ = true;
+  let n = 0, bad = '', rounds = 0, open = true;
   try {
-    let d = v1sDueGet_(); if (!d && v1sDaily_({ role: 'admin' })) { v1sTry_(); d = { k: 'all', n: 0 }; } if (!d || !d.k) return out_({ ok: true, n: 0 });   // việc đối chiếu hằng ngày: v1sRun_ tự đổi thành 'all'
-    try { CacheService.getScriptCache().remove(V1S_DUE); } catch (e) { /* chép lại lần nữa cũng không trùng */ }
-    let n = 0, bad = '';
-    (d.k === 'all' ? ['all'] : d.k.split('')).forEach(function (k) { const r = v1sRun_(k); n += r.n; if (!r.ok) bad += k; });
-    if (bad && d.k !== 'all') v1sDuePut_({ k: bad, t: Date.now(), n: (d.n || 0) + 1 });   // lỗi: thử lại tối đa 3 lần, sau đó chờ lần 23h30
-    return out_({ ok: true, n: n, bad: bad || undefined });
-  } finally { lk.releaseLock(); }
+    let d = v1sDueGet_(); if (!d && v1sDaily_({ role: 'admin' })) { v1sTry_(); d = { k: 'all', n: 0 }; }   // việc đối chiếu hằng ngày
+    while (d && d.k) {
+      bad = '';
+      (d.k === 'all' ? ['all'] : d.k.split('')).forEach(function (k) { const r = v1sRunNow_(k); n += r.n; if (!r.ok) bad += k; });
+      rounds++;
+      const done = d, stop = rounds >= 4 || Date.now() - T0_ > 150000;
+      // dưới khoá ghi: việc chờ không đổi từ lúc bắt đầu → xoá; có người vừa lưu thêm → chép tiếp vòng nữa. Bị ngắt giữa chừng thì việc chờ vẫn còn, máy khác chép lại.
+      const next = v1sLocked_(20000, function () {
+        const c = CacheService.getScriptCache(), cur = v1sDueGet_(), fresh = !!(cur && cur.k && !(cur.t === done.t && cur.k === done.k));
+        if (bad && bad !== 'all') { let k = bad; if (fresh) cur.k.split('').forEach(function (x) { if (k.indexOf(x) < 0) k += x; }); v1sDuePut_({ k: k, t: Date.now(), n: (done.n || 0) + 1 }); }   // lỗi: thử lại tối đa 3 lần, sau đó chờ lần đối chiếu hằng ngày
+        else if (!fresh) c.remove(V1S_DUE);
+        else if (!stop) return cur;
+        c.remove(V1S_BUSY); return { end: 1 };
+      });
+      if (next && next.end) { open = false; break; }
+      d = next;   // null: không lấy được khoá → giữ việc chờ, lần sau chép lại (không trùng)
+    }
+    return out_({ ok: true, n: n, bad: bad || undefined, rounds: rounds });
+  } finally { V1S_HELD_ = false; if (open) v1sFree_(); }
 }
 // Bộ hẹn giờ ~23h30 mỗi ngày (đối chiếu, chép bù cả phần sửa thẳng trong Sheet V2) – tên hàm không có "_" để Google gọi được
 function chepSangV1Tick() { let m = null; try { m = ghMod_(); } catch (e) { m = null; } return (m && m.v1sRun_ ? m.v1sRun_ : v1sRun_)('all'); }

@@ -1598,7 +1598,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z41<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z42<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2925,11 +2925,12 @@
         if (finBusy) { finAgain = true; finAgainFresh = finAgainFresh || !!fresh; return; }
         finBusy = true;
         try {
-          const data = await callScript(fresh ? { action: 'finList', fresh: true } : { action: 'finList' });
+          const at0 = Date.now(), data = await callScript(fresh ? { action: 'finList', fresh: true } : { action: 'finList' });
+          finPatches = finPatches.filter(p => !(p.okAt && p.okAt < at0));
           fin = { dupOk: Array.isArray(data.dupOk) ? data.dupOk : (fin.dupOk || []), tcCfg: data.tcCfg || null, sales: data.sales || [], periods: data.periods || [], periodTotal: data.periodTotal || null, chi: data.chi || [], thu: data.thu || [], holders: data.holders || [], sheetTotals: data.sheetTotals || null, loaded: true, error: '' };
           if (data.gen) finGen = String(data.gen);
-          applySalesPatches(); finLoadedAt = Date.now(); salesCheck(); setTimeout(outboxReplay, 0);
-          try { localStorage.setItem(FIN_KEY, JSON.stringify({ ...fin, gen: salesPatches.length ? '' : String(data.gen || ''), av: APP_VER })); } catch (_) { /* bỏ qua */ }
+          applySalesPatches(); applyFinPatches(); finLoadedAt = Date.now(); salesCheck(); setTimeout(outboxReplay, 0);
+          try { localStorage.setItem(FIN_KEY, JSON.stringify({ ...fin, gen: salesPatches.length || finPatches.length ? '' : String(data.gen || ''), av: APP_VER })); } catch (_) { /* bỏ qua */ }
         } catch (error) {
           if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); finBusy = false; return; }
           fin.error = String(error && error.message || error);
@@ -5080,16 +5081,34 @@
         return { k, st };
       }
       function opDone(op) { if (op && opState.get(op.k) === op.st) opState.delete(op.k); }
-      async function finCall(payload, msgEl, okText, tempRow) {   // tempRow: dòng tạm đã hiện sẵn trên màn hình, bỏ đi khi có kết quả thật
-        const dropTemp = () => { if (tempRow) { ['thu', 'chi'].forEach(k => { fin[k] = (fin[k] || []).filter(x => x.row !== tempRow); }); } };
+      // z42: thêm / sửa / xoá khoản thu chi hiện NGAY trên màn hình, ghi vào Sheet ở nền; lỗi thì trả lại như cũ.
+      // Trong lúc chờ, số tải về từ Sheet (có thể còn là số cũ) không được đè lên thay đổi đang gửi.
+      let finPatches = [];   // [{ kind, row, item }]  item = null: xoá; row âm: dòng tạm của khoản vừa thêm
+      function applyFinPatches() { finPatches.forEach(p => { const l = (fin[p.kind] || []).filter(x => x.row !== p.row); if (p.item) l.push(p.item); fin[p.kind] = l; }); }
+      const finPending = (kind, row) => finPatches.some(p => p.kind === kind && p.row === row && !p.okAt);
+      function finPatchAdd(kind, row, item) {
+        const at = (fin[kind] || []).findIndex(x => x.row === row), old = at >= 0 ? fin[kind][at] : null, p = { kind, row, item };
+        finPatches.push(p);
+        if (at >= 0 && item) { fin[kind] = fin[kind].slice(); fin[kind][at] = item; } else applyFinPatches();   // sửa: giữ đúng chỗ
+        // done(true, dòng thật): Sheet đã nhận → giữ số mới tới khi có số liệu tải SAU lúc này (lượt tải bắt đầu trước đó còn là số cũ);
+        // done(false): chưa ghi được → trả lại số cũ
+        return (ok, realRow) => {
+          if (!finPatches.includes(p)) return;
+          if (ok) { p.okAt = Date.now(); if (realRow && realRow !== p.row) { fin[kind] = (fin[kind] || []).filter(x => x.row !== p.row); p.row = realRow; p.item = { ...p.item, row: realRow }; applyFinPatches(); } return; }
+          finPatches = finPatches.filter(x => x !== p);
+          const l = (fin[kind] || []).filter(x => x.row !== row); if (old) l.push(old); fin[kind] = l.sort((a, b) => a.row - b.row);
+        };
+      }
+      async function finCall(payload, msgEl, okText, tempRow, patchDone) {   // tempRow: dòng tạm đã hiện sẵn trên màn hình, bỏ đi khi có kết quả thật
+        const dropTemp = (ok, realRow) => { if (patchDone) patchDone(ok === true, realRow); if (tempRow) { ['thu', 'chi'].forEach(k => { fin[k] = (fin[k] || []).filter(x => x.row !== tempRow); }); } };
         const op = opFor(payload);
         if (op === null) { dropTemp(); altMsg(msgEl, 'Đang chờ lần lưu trước…'); return null; }
         altMsg(msgEl, 'Đang ghi vào Sheet…');
         if (op) { const bad = outboxAdd(payload); if (bad) { opDone(op); dropTemp(); altMsg(msgEl, 'Chưa ghi: ' + bad, true); return null; } }
-        try { const r = await callScript(payload); if (op) { opDone(op); outboxDel(payload.opId); } altMsg(msgEl, okText || 'Đã ghi vào Sheet.'); dropTemp();
+        try { const r = await callScript(payload); if (op) { opDone(op); outboxDel(payload.opId); } altMsg(msgEl, okText || 'Đã ghi vào Sheet.'); dropTemp(true, payload.action === 'finAdd' && r ? r.row : 0);
           // Hiện ngay khoản vừa thêm (không chờ tải lại cả Sheet), rồi đồng bộ lại ngầm
           if (payload.action === 'finAdd' && r && r.row && (payload.kind === 'thu' || payload.kind === 'chi')) {
-            const d = String(payload.date || ''), item = { row: r.row, date: d, dateText: d.split('-').reverse().join('/'), text: String(payload.text || ''), amount: Math.round(Number(payload.amount) || 0), cat: String(payload.cat || '') };
+            const d = String(payload.date || ''), item = { row: r.row, date: d, dateText: d.split('-').reverse().join('/'), text: String(payload.text || ''), amount: Math.round(Number(payload.amount) || 0), cat: String(payload.cat || ''), lua: String(payload.lua || '') };
             fin[payload.kind] = (fin[payload.kind] || []).filter(x => x.row !== r.row).concat(item);
             renderAlt();
           }
@@ -5244,9 +5263,9 @@
         $('revSave').disabled = true;
         // hiện ngay khoản thu và đóng cửa sổ (không bắt chờ Sheet ghi xong); nếu ghi lỗi thì gỡ lại
         const date = $('revDate').value, tmp = -Date.now();
-        fin.thu = (fin.thu || []).concat({ row: tmp, date, dateText: date.split('-').reverse().join('/'), text, amount, cat: '' });
+        const undo = finPatchAdd('thu', tmp, { row: tmp, date, dateText: date.split('-').reverse().join('/'), text, amount, cat: '' });
         closeRev(); showToast('Đang ghi ' + revNum(amount) + ' đ vào sổ thu…'); renderAlt();
-        const res = await finCall({ action: 'finAdd', kind: 'thu', date, text, amount }, $('revMsg'), 'Đã ghi vào sổ thu.', tmp);
+        const res = await finCall({ action: 'finAdd', kind: 'thu', date, text, amount }, $('revMsg'), 'Đã ghi vào sổ thu.', tmp, undo);
         if (res) showToast('Đã ghi ' + revNum(amount) + ' đ vào sổ thu.');
         else { renderAlt(); showToast('Chưa ghi được khoản thu: ' + ($('revMsg').textContent || 'hãy thử lại.'), true); }
       });
@@ -5383,26 +5402,31 @@
           else if (!/ho[àa]n/i.test(payload.text)) payload.text = (payload.text + ' (hoàn lại)').slice(0, 200);
         } else if (kind === 'chi' && payload.cat === PASS_CAT) payload.cat = '';
         if (finEditRow) { payload.row = finEditRow; const o = (kind === 'chi' ? fin.chi : fin.thu).find(x => x.row === finEditRow); if (!o) { altMsg($('finMsg'), 'Không tìm thấy khoản này trong số liệu đã tải. Hãy tải lại rồi mở lại khoản cần sửa.', true); loadFin(true); return; } payload.old = { date: o.date || '', text: o.text || '', amount: o.amount, cat: kind === 'chi' ? (o.cat || '') : undefined, lua: kind === 'chi' ? (o.lua || '') : undefined }; }
-        $('fSave').disabled = true;
-        if (!finEditRow) {   // thêm mới: hiện ngay trong danh sách, không chờ Sheet ghi xong (lỗi thì gỡ lại và trả nội dung vào ô nhập)
-          const tmp = -Date.now(), d = payload.date, kept = { date: payload.date, text: payload.text, amount: $('fAmount').value, cat: payload.cat };
-          fin[kind] = (fin[kind] || []).concat({ row: tmp, date: d, dateText: d.split('-').reverse().join('/'), text: payload.text, amount: Math.round(payload.amount) || 0, cat: payload.cat, lua: payload.lua || '' });
-          finKind = kind; $('finKind').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === kind)); resetFinForm(); renderAlt();
-          const r0 = await finCall(payload, $('finMsg'), 'Đã thêm vào sổ.', tmp);
-          if (r0) { showToast('Đã thêm khoản ' + (kind === 'thu' ? 'thu' : 'chi') + ' vào sổ.'); if (popEl && popEl.id === 'finForm') popClose(); }
-          else { $('fDate').value = kept.date; $('fText').value = kept.text; $('fAmount').value = kept.amount; if (kind === 'chi') $('fCat').value = kept.cat; renderAlt(); showToast('Chưa ghi được: ' + ($('finMsg').textContent || 'hãy thử lại.'), true); }
-          $('fSave').disabled = false; return;
-        }
-        const wasEdit = !!finEditRow, res = await finCall(payload, $('finMsg'), wasEdit ? 'Đã cập nhật khoản này.' : 'Đã thêm vào sổ.');
-        if (res) showToast(wasEdit ? 'Đã cập nhật khoản này.' : 'Đã thêm khoản ' + (kind === 'thu' ? 'thu' : 'chi') + ' vào sổ.');
-        if (res && popEl && popEl.id === 'finForm') popClose();
-        if (res) { finKind = kind; $('finKind').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === kind)); resetFinForm(); }
-        $('fSave').disabled = false;
+        // hiện ngay trong danh sách + đóng cửa sổ, không chờ Sheet ghi xong; lỗi thì gỡ lại và mở lại ô nhập với đúng nội dung vừa gõ
+        const isEdit = !!finEditRow, row = isEdit ? finEditRow : -Date.now(), d = payload.date, list = fin[kind] || [];
+        if (isEdit && finPending(kind, row)) { altMsg($('finMsg'), 'Lần lưu trước của khoản này chưa xong, chờ vài giây rồi lưu lại.', true); return; }
+        const kept = { kind, row: isEdit ? row : 0, date: d, text: $('fText').value, amount: $('fAmount').value, cat: $('fCat').value, lua: $('fLua').value, pass: $('fPass').checked };
+        const bad = !d ? 'Hãy chọn ngày.' : !payload.text.trim() ? 'Hãy nhập nội dung.' : !(payload.amount > 0) ? 'Số tiền phải lớn hơn 0.' : ''; if (bad) { altMsg($('finMsg'), bad, true); return; }
+        const undo = finPatchAdd(kind, row, { ...(isEdit ? list.find(x => x.row === row) : {}), row, date: d, dateText: d.split('-').reverse().join('/'), text: payload.text, amount: Math.round(payload.amount) || 0, cat: payload.cat, lua: payload.lua || '' });
+        finKind = kind; $('finKind').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.k === kind));
+        const vn = kind === 'thu' ? 'thu' : 'chi'; resetFinForm(); if (popEl && popEl.id === 'finForm') popClose();
+        renderAlt(); showToast(isEdit ? 'Đang lưu thay đổi…' : `Đang ghi khoản ${vn}…`);
+        const res = await finCall(payload, $('finMsg'), isEdit ? 'Đã cập nhật khoản này.' : 'Đã thêm vào sổ.', isEdit ? 0 : row, undo);
+        if (res) { showToast(isEdit ? 'Đã cập nhật khoản này.' : `Đã thêm khoản ${vn} vào sổ.`); return; }
+        const why = $('finMsg').textContent || 'hãy thử lại.'; renderAlt(); showToast('Chưa ghi được: ' + why, true);
+        if (!isAdmin() || finEditRow || $('fText').value || $('fAmount').value) return;   // đang gõ khoản khác: không đè lên, chỉ báo
+        if (isEdit && !(fin[kind] || []).some(x => x.row === row)) return;
+        finEditRow = kept.row; $('fKind').value = kind; $('fKind').disabled = isEdit; paintFinKind();
+        $('fDate').value = kept.date; $('fText').value = kept.text; $('fAmount').value = kept.amount; $('fCat').value = kept.cat; $('fLua').value = kept.lua; $('fPass').checked = kept.pass;
+        if (isEdit) { $('fCancel').textContent = 'Hủy sửa'; $('finFormTitle').textContent = `Sửa khoản (dòng ${row} trong Sheet)`; $('fSave').textContent = 'Cập nhật'; $('fDel').hidden = false; }
+        if ((curView === 'fin' || curView === 'tc') && document.body.classList.contains('nav-row') && !popEl) popOpen('fin');
+        altMsg($('finMsg'), why, true);
       });
       $('finBody').addEventListener('click', async event => {
         let btn = event.target.closest('button[data-fa]'); if (!btn) { const tr = event.target.closest('tr[data-tr]'); if (tr) btn = tr.querySelector('button[data-fa=edit]'); }
         if (!btn || !isAdmin()) return;
         const row = Number(btn.dataset.r), item = (finKind === 'chi' ? fin.chi : fin.thu).find(x => x.row === row); if (!item) return;
+        if (row < 0 || finPending(finKind, row)) { showToast('Khoản này đang được ghi vào Sheet, chờ vài giây rồi bấm lại.'); return; }
         if (btn.dataset.fa === 'edit') {
           finEditRow = row; $('fKind').value = finKind; $('fKind').disabled = true; paintFinKind();
           $('fDate').value = item.date || ''; $('fAmount').value = item.amount; $('fText').value = item.text; $('fCat').value = item.cat === PASS_CAT ? '' : (item.cat || ''); fillLuaSel(); $('fLua').value = item.lua || ''; $('fPass').checked = item.cat === PASS_CAT || (finKind === 'thu' && /\(ho[àa]n l[ạa]i\)/i.test(item.text || ''));
@@ -5410,7 +5434,9 @@
           openFinForm(true); if (document.body.classList.contains('nav-row')) popOpen('fin'); else $('finForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); return;
         }
         if (!window.confirm(`Xóa khoản "${item.text}" (${numberFormat.format(item.amount)} đ)? Ô trong Sheet sẽ để trống (hàng vẫn giữ để không lệch công thức).`)) return;
-        await finCall({ action: 'finClear', kind: finKind, row, old: { date: item.date || '', text: item.text || '', amount: item.amount, cat: finKind === 'chi' ? (item.cat || '') : undefined, lua: finKind === 'chi' ? (item.lua || '') : undefined } }, $('finMsg'), 'Đã xóa khoản này.');
+        const dk = finKind, undo = finPatchAdd(dk, row, null); renderAlt(); showToast('Đang xóa…');
+        const rd = await finCall({ action: 'finClear', kind: dk, row, old: { date: item.date || '', text: item.text || '', amount: item.amount, cat: dk === 'chi' ? (item.cat || '') : undefined, lua: dk === 'chi' ? (item.lua || '') : undefined } }, $('finMsg'), 'Đã xóa khoản này.', 0, undo);
+        if (rd) showToast('Đã xóa khoản này.'); else { renderAlt(); showToast('Chưa xóa được: ' + ($('finMsg').textContent || 'hãy thử lại.'), true); }
       });
       // Tải lại phần đang xem khi Sheet đã đổi (gen khác) – không tải lại khi đang sửa dở
       function altEditing() { return !!(finEditRow || salesEditDate || periodEdit !== null || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#periodBody, #salesBody, #finForm'))); }
