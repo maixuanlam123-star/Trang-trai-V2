@@ -1598,7 +1598,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z42<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z43<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -5126,12 +5126,13 @@
         const all = outboxRead(); if (!all.length) return;
         // chỉ gửi lại thao tác của ĐÚNG tài khoản + máy chủ này (máy chủ lưu mã thao tác bền vững nên quá 24 giờ vẫn không ghi trùng);
         // thao tác của tài khoản / máy chủ khác được GIỮ NGUYÊN để đối soát, không xoá
-        const mine = outboxMineOf(all);
+        const mine = outboxMineOf(all), going = new Set([...opState.values()].filter(s => s.busy).map(s => s.id));
+        const send = mine.filter(x => !going.has(x.p.opId));   // z43: thao tác đang gửi dở (chưa có trả lời) thì không gửi thêm lần nữa
         const other = all.length - mine.length;
         if (other) showToast(`Máy này còn ${other} thao tác ghi chưa xác nhận của tài khoản / máy chủ khác. Đăng nhập lại đúng tài khoản đó để gửi.`);
-        if (!mine.length) return;
+        if (!send.length) return;
         outboxBusy = true; let done = 0, bad = 0;
-        for (const x of mine) {
+        for (const x of send) {
           try { await callScript(x.p); outboxDel(x.p.opId); done++; }
           catch (e) { if (isAuthError(e)) break; if (e && e.srv) { outboxDel(x.p.opId); bad++; } }
         }
@@ -5443,7 +5444,7 @@
       function freshen() {
         const finView = curView === 'sales' || curView === 'fin' || curView === 'tc';
         const editing = altEditing();
-        if (finView && !editing && (!fin.loaded || !srvGen || finGen !== (srvFin || srvGen))) loadFin();
+        if (finView && !editing && !finBusy && (!fin.loaded || !srvGen || finGen !== (srvFin || srvGen))) loadFin();
         if (curView === 'lab' && $('labModal').hidden && !labBusyRead && (!lab.loaded || !srvGen || labGen !== (srvLab || srvGen))) loadLab();
       }
       let reportOn = false, rateRange = 30, rateHover = -1, rateGeo = null;
