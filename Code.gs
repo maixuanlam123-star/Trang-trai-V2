@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '22/12/2026-o';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '22/12/2026-p';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -1346,7 +1346,7 @@ function handle_(token, body) {
     }
   }
   lastOut_ = null;
-  V1BG_ = writes && body.v1bg === 1 && v1sHas_(who, action);
+  V1BG_ = (writes && body.v1bg === 1 && v1sHas_(who, action)) || (action === 'list' && v1sDaily_(who));   // máy chủ p: mở app lần đầu mỗi ngày → app gọi v1Push ở nền để đối chiếu, chép bù sang V1
   try {
     if (finAct) {
       const ss0 = SpreadsheetApp.getActiveSpreadsheet();
@@ -2294,11 +2294,13 @@ function v1sDueAdd_(action, finAct) {
   if (d.k.indexOf(k) < 0) d.k += k; d.t = Date.now(); d.n = 0; v1sDuePut_(d);
 }
 function v1sLate_(d) { return !!(d && d.k && d.n < 3 && Date.now() - d.t > 30000); }
+// chưa đối chiếu cả 4 sổ hôm nay (thay lịch 23h30 khi chưa dán Code.gs vào Apps Script)
+function v1sDaily_(who) { try { return FARM_ === 'QN1' && !!who && who.role !== 'viewer' && who.role !== 'entry' && v1sOn_() && PropertiesService.getScriptProperties().getProperty('v1sAll') !== todayVn_(); } catch (e) { return false; } }
 function v1sPush_() {
-  if (!v1sDueGet_()) return out_({ ok: true, n: 0 });
+  if (!v1sDueGet_() && !v1sDaily_(WHO_ || { role: 'admin' })) return out_({ ok: true, n: 0 });
   const lk = LockService.getScriptLock(); try { lk.waitLock(20000); } catch (e) { return out_({ ok: true, n: 0, busy: 1 }); }
   try {
-    const d = v1sDueGet_(); if (!d || !d.k) return out_({ ok: true, n: 0 });
+    const d = v1sDueGet_() || (v1sDaily_({ role: 'admin' }) ? { k: 'F', n: 0 } : null); if (!d || !d.k) return out_({ ok: true, n: 0 });   // việc đối chiếu hằng ngày: v1sRun_ tự đổi thành 'all'
     try { CacheService.getScriptCache().remove(V1S_DUE); } catch (e) { /* chép lại lần nữa cũng không trùng */ }
     let n = 0, bad = '';
     d.k.split('').forEach(function (k) { const r = v1sRun_(k); n += r.n; if (!r.ok) bad += k; });
