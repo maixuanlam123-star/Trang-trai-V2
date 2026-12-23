@@ -722,6 +722,21 @@
     .lab-sched { display: grid; gap: 6px; margin-top: 4px; }
     .lab-sched div { display: grid; grid-template-columns: 92px 1fr; gap: 10px; font-size: .9rem; align-items: baseline; }
     .lab-sched b { font-variant-numeric: tabular-nums; white-space: nowrap; } .lab-sched .late > b { color: #b42318; } .lab-sched .late > span::after { content: ' · đã quá hạn'; color: #b42318; font-weight: 700; }
+    /* z44: duyệt phiếu, cảnh báo trùng, tỷ lệ đẻ quanh ngày xét nghiệm */
+    .lab-st { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .72rem; font-weight: 800; white-space: nowrap; background: #ece8e3; color: #5c4d3f; } .lab-st.wait { background: #fff1c2; color: #7a4f00; } .lab-st.ok { background: #e0f3e7; color: #17753f; }
+    .lab-tag { font-size: .8rem; color: #6b4a00; font-weight: 650; }
+    .lq-list { display: grid; } .lq-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; width: 100%; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; padding: 10px 12px; background: var(--z2); box-shadow: inset 4px 0 0 #d9a300; } .lq-row:nth-child(even) { background: var(--z1); } .lq-row.old { box-shadow: inset 4px 0 0 #7a8594; }
+    .lq-row b { font-size: .95rem; overflow-wrap: anywhere; } .lq-row .lq-v { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; } .lq-row small { color: var(--muted); font-size: .8rem; } .lq-row small.w { color: #8a3a00; font-weight: 700; grid-column: 1 / -1; } .lq-row:focus-visible { outline: 2px solid var(--green-800); outline-offset: -2px; }
+    .lab-old { display: flex; align-items: center; gap: 8px; font-size: .86rem; font-weight: 650; margin: 12px 0 0; min-height: 32px; } .lab-old input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--green-800); }
+    .lab-chk { background: #fff7dc; border: 1px solid #f1d98a; color: #6b4a00; border-radius: 12px; padding: 9px 12px; font-size: .86rem; margin-top: 10px; } .lab-chk ul { margin: 4px 0 0 18px; padding: 0; }
+    .lab-dup { background: #fdeae4; border: 1px solid #f2b9a8; color: #6b2412; border-radius: 12px; padding: 10px 12px; font-size: .88rem; margin-top: 10px; display: grid; gap: 6px; } .lab-dup label { display: flex; gap: 8px; align-items: flex-start; font-weight: 650; color: inherit; font-size: .88rem; min-height: 28px; } .lab-dup input { width: 18px; height: 18px; flex: none; margin: 1px 0 0; accent-color: var(--green-800); }
+    .lab-sure { display: flex; gap: 8px; align-items: flex-start; font-weight: 700; font-size: .9rem; margin: 12px 0 0; } .lab-sure input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--green-800); }
+    .lab-sure[hidden] { display: none; } .lab-rec.skip .lab-grid, .lab-rec.skip .lab-calc, .lab-rec.skip .lab-chk { opacity: .45; }
+    #lxModal .modal-card { overflow-y: auto; overscroll-behavior: contain; }
+    .lx-act { margin-top: 14px; border-top: 1px solid #eee3d8; padding-top: 12px; } .lx-act .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .lx-act .lab-sure { margin-top: 0; } .lx-hist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; font-size: .86rem; } .lx-hist li { background: var(--z1); border-radius: 10px; padding: 8px 10px; overflow-wrap: anywhere; } .lx-hist small { color: var(--muted); display: block; }
+    .egg-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .egg-bar select { min-height: 40px; border: 1px solid #e2d3c3; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: .92rem; font-weight: 700; background: #fff; max-width: 100%; flex: 1 1 190px; min-width: 0; width: auto; margin: 0; } .egg-bar .range-btns { flex: none; }
+    .egg-read { font-size: .9rem; margin: 10px 0 4px; min-height: 2.9em; } .egg-read b { font-variant-numeric: tabular-nums; } .egg-svg { width: 100%; height: auto; display: block; touch-action: pan-y; } .egg-h { font-size: .84rem; font-weight: 700; margin: 8px 0 2px; }
+    .egg-tbl { width: 100%; min-width: 0 !important; border-collapse: collapse; font-size: .88rem; margin-top: 10px; } .egg-tbl th, .egg-tbl td { padding: 8px 6px; text-align: right; font-variant-numeric: tabular-nums; border-bottom: 1px solid #f0e6da; white-space: normal; } .egg-tbl th:first-child, .egg-tbl td:first-child { text-align: left; } .egg-tbl th { color: var(--muted); font-size: .78rem; background: none; }
     .lab-disc { font-size: .78rem; color: var(--muted); margin-top: 10px; }
     /* z16: Xét nghiệm cùng kiểu chung của app – mục luôn mở (tiêu đề + số đếm), thêm kết quả bằng nút ＋ ở đầu trang (popup) */
     #labView > #labIntake { display: none !important; }
@@ -1598,7 +1613,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z43<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z44<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1846,7 +1861,9 @@
       <article class="card rep-card"><div class="card-head"><h2>4. Tỷ lệ đẻ theo tuần tuổi</h2><span class="alt-note">Mỗi đường là một lứa (trung bình của tuần)</span></div><div class="cmp-legend" id="cmpLegend"></div><div class="cmp-chart" id="cmpChart"></div></article>
     </section>
     <section class="lab-view data-only no-entry" id="labView" aria-label="Xét nghiệm">
+      <article class="card rep-card lab-sec" id="labQueue" hidden><button type="button" class="card-head lab-tg" data-lt="queue" aria-expanded="true"><h2>Phiếu chờ duyệt</h2><span id="labQueueN"></span><span class="care-chevron" aria-hidden="true">›</span></button><div id="labQueueBody" data-ltb="queue"></div></article>
       <div id="labAdvice"></div>
+      <article class="card rep-card lab-sec" id="labEggCard" hidden><button type="button" class="card-head lab-tg" data-lt="egg" aria-expanded="true"><h2>Tỷ lệ đẻ quanh ngày xét nghiệm</h2><span class="care-chevron" aria-hidden="true">›</span></button><div data-ltb="egg"><div class="egg-bar"><select id="labEggDay" aria-label="Chọn ngày lấy mẫu"></select><div class="range-btns" id="labEggR" role="group" aria-label="Số ngày trước và sau"><button type="button" data-r="7">±7</button><button type="button" data-r="14" class="on">±14</button><button type="button" data-r="30">±30 ngày</button></div></div><div id="labEgg"></div></div></article>
       <article class="card form-card admin-only tint-yellow" id="labIntake">
         <div id="labIntakeFold">
         <div class="lab-drop" id="labDrop" tabindex="0" role="button" aria-label="Chọn hoặc kéo thả phiếu kết quả xét nghiệm">
@@ -2043,8 +2060,9 @@
         <div class="lab-preview" id="labPreview" hidden></div>
         <div id="labWarn"></div>
         <div id="labRecs"></div>
+        <label class="lab-sure" id="labSureBox" hidden><input type="checkbox" id="labSure"> <span>Tôi đã đối chiếu các điểm lưu ý ở trên với phiếu gốc, số đang ghi là đúng.</span></label>
         <p class="help" id="labModalMsg" hidden></p>
-        <div class="form-actions"><button type="submit" class="button button-primary" id="labSave">Lưu vào sổ</button><button type="button" class="button button-plain" id="labAddMore">+ Thêm kết quả</button><button type="button" class="button button-plain" id="labModalCancel">Hủy</button></div>
+        <div class="form-actions"><button type="submit" class="button button-primary" id="labSave">Lưu và duyệt</button><button type="submit" class="button button-secondary" id="labSaveWait">Lưu, duyệt sau</button><button type="button" class="button button-plain" id="labAddMore">+ Thêm kết quả</button><button type="button" class="button button-plain" id="labModalCancel">Hủy</button></div>
       </form>
     </div>
     <div class="modal modal-center" id="pwModal" hidden>
@@ -2129,6 +2147,7 @@
         <p class="modal-sub" id="lxSub"></p>
         <div id="lxBody"></div>
         <div class="lx-file" id="lxFile"></div>
+        <div class="lx-act" id="lxAct"></div>
       </div>
     </div>
     <div class="modal modal-center" id="txModal" hidden>
@@ -4659,17 +4678,17 @@
       // ---------- Xét nghiệm kháng thể (đọc phiếu PDF/ảnh, lưu vào tab XÉT NGHIỆM, phân tích) ----------
       const LAB_KEY = 'trai-v2-lab-' + FK;
       const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js', PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js', TESS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.5/tesseract.min.js';
-      let labDash = { title: {}, html: {} }, lab = { items: [], loaded: false, error: '' }, labBusy = false, labAgain = false, labDrafts = [], labOpen = {}, labPrev = [], labPage = 1, labFold = { adv: true, intake: false, trend: false, list: true };
-      function loadLabCache() { try { const c = JSON.parse(localStorage.getItem(LAB_KEY)); if (c && Array.isArray(c.items)) lab = { ...lab, items: c.items, loaded: true }; } catch (_) { /* bỏ qua */ } }
-      function clearLab() { lab = { items: [], loaded: false, error: '' }; labDrafts = []; try { localStorage.removeItem(LAB_KEY); } catch (_) { /* bỏ qua */ } }
+      let labDash = { title: {}, html: {} }, lab = { items: [], loaded: false, error: '', v: 0 }, labBusy = false, labAgain = false, labDrafts = [], labOpen = {}, labPrev = [], labPage = 1, labFold = { adv: true, intake: false, trend: false, list: true };
+      function loadLabCache() { try { const c = JSON.parse(localStorage.getItem(LAB_KEY)); if (c && Array.isArray(c.items)) lab = { ...lab, items: c.items, loaded: true, v: c.v || 0 }; } catch (_) { /* bỏ qua */ } }
+      function clearLab() { lab = { items: [], loaded: false, error: '', v: 0 }; labDrafts = []; try { localStorage.removeItem(LAB_KEY); } catch (_) { /* bỏ qua */ } }
       async function loadLab() {
         if (!syncReady() || !sync.role || isEntry() || sync.def) return;
         if (labBusy) { labAgain = true; return; }
         labBusy = true;
         try {
           const data = await callScript({ action: 'labList' });
-          lab = { items: data.labs || [], loaded: true, error: '' }; if (data.gen) labGen = String(data.gen);
-          try { localStorage.setItem(LAB_KEY, JSON.stringify({ items: lab.items })); } catch (_) { /* bỏ qua */ }
+          lab = { items: data.labs || [], loaded: true, error: '', v: data.labv || 0 }; if (data.gen) labGen = String(data.gen);
+          try { localStorage.setItem(LAB_KEY, JSON.stringify({ items: lab.items, v: lab.v })); } catch (_) { /* bỏ qua */ }
         } catch (error) {
           if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); labBusy = false; return; }
           lab.error = String(error && error.message || error);
@@ -4706,25 +4725,116 @@
         groups.forEach((gr, gi) => {
           const col = LAB_COLORS[gi % LAB_COLORS.length], list = gr.list.filter(r => isFinite(r.gmt)); if (!list.length) return;
           if (list.length > 1) g += `<polyline fill="none" stroke="${col}" stroke-width="2.2" points="${list.map(r => X(dayN(r.sampleDate)).toFixed(1) + ',' + Y(r.gmt).toFixed(1)).join(' ')}"/>`;
-          list.forEach(r => { g += `<circle cx="${X(dayN(r.sampleDate)).toFixed(1)}" cy="${Y(r.gmt).toFixed(1)}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.5"><title>${escapeHtml(gr.name)} · ${dmy(r.sampleDate)} · GMT ${labF1(r.gmt)}</title></circle>`; });
+          list.forEach(r => { g += `<circle cx="${X(dayN(r.sampleDate)).toFixed(1)}" cy="${Y(r.gmt).toFixed(1)}" r="4.5" ${labStOf(r) === 'old' ? `fill="#fff" stroke="${col}" stroke-width="2.2"` : `fill="${col}" stroke="#fff" stroke-width="1.5"`}><title>${escapeHtml(gr.name)} · ${dmy(r.sampleDate)} · GMT ${labF1(r.gmt)}</title></circle>`; });
         });
         const legend = groups.map((gr, gi) => `<span><i style="background:${LAB_COLORS[gi % LAB_COLORS.length]}"></i>${escapeHtml(gr.name)}</span>`).join('');
-        return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ hiệu giá kháng thể theo ngày lấy mẫu">${g}</svg><div class="lab-legend">${legend}</div>`;
+        return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ hiệu giá kháng thể theo ngày lấy mẫu">${g}</svg><div class="lab-legend">${legend}</div><p class="lab-disc">Mức 4 và 7 là ngưỡng tham khảo, chưa được bác sĩ duyệt.${pts.some(r => labStOf(r) === 'old') ? ' Chấm rỗng: phiếu cũ chưa duyệt.' : ''}</p>`;
       }
       let labRzTimer = 0; window.addEventListener('resize', () => { clearTimeout(labRzTimer); labRzTimer = setTimeout(() => { if (curView === 'lab' && lab.loaded) renderLab(); }, 200); });
       // z17: bấm tiêu đề để ẩn/hiện từng phần (nhớ trên máy); mặc định Diễn biến thu gọn
-      const LABTG_KEY = 'trai-v2-labtg'; let labTg = { adv: true, bars: true, elisa: true, trend: false, list: true };
+      const LABTG_KEY = 'trai-v2-labtg'; let labTg = { queue: true, egg: true, adv: true, bars: true, elisa: true, trend: false, list: true };
       try { Object.assign(labTg, JSON.parse(localStorage.getItem(LABTG_KEY)) || {}); } catch (_) { /* bỏ qua */ }
       function labApplyFolds() {
         document.querySelectorAll('#labView [data-ltb]').forEach(el => { el.hidden = !labTg[el.dataset.ltb]; });
         document.querySelectorAll('#labView [data-lt]').forEach(b => b.setAttribute('aria-expanded', String(!!labTg[b.dataset.lt])));
       }
-      $('labView').addEventListener('click', e => { const b = e.target.closest('[data-lt]'); if (!b) return; labTg[b.dataset.lt] = !labTg[b.dataset.lt]; try { localStorage.setItem(LABTG_KEY, JSON.stringify(labTg)); } catch (_) { /* bỏ qua */ } labApplyFolds(); if (b.dataset.lt === 'trend' && labTg.trend && lab.loaded) renderLab(); });
+      $('labView').addEventListener('click', e => { const b = e.target.closest('[data-lt]'); if (!b) return; labTg[b.dataset.lt] = !labTg[b.dataset.lt]; try { localStorage.setItem(LABTG_KEY, JSON.stringify(labTg)); } catch (_) { /* bỏ qua */ } labApplyFolds(); if (b.dataset.lt === 'trend' && labTg.trend && lab.loaded) renderLab(); if (b.dataset.lt === 'egg' && labTg.egg && lab.loaded) renderLabEgg(); });
       $('labPager').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (!b) return; const pages = Math.max(1, Math.ceil(lab.items.length / PAGE)); labPage = pageMove(labPage, pages, b.dataset.p); renderLab(); $('labListCard').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+      // ----- z44: duyệt phiếu. Chỉ phiếu đã duyệt vào phân tích và biểu đồ; phiếu cũ (có trước chức năng duyệt) tính hay không do người xem chọn -----
+      const LABOLD_KEY = 'trai-v2-labold'; let labOldOn = true; try { labOldOn = localStorage.getItem(LABOLD_KEY) !== '0'; } catch (_) { /* bỏ qua */ }
+      const labStOf = r => lab.v ? (r.st || 'wait') : 'ok';   // máy chủ bản cũ chưa có duyệt phiếu: giữ cách hiện như trước
+      const labUse = () => lab.items.filter(r => { const s = labStOf(r); return s === 'ok' || (s === 'old' && labOldOn); });
+      const canVerify = () => isAdmin() && !sync.mgr && !!lab.v;
+      const LAB_STN = { ok: 'Đã duyệt', wait: 'Chờ duyệt', old: 'Phiếu cũ, chưa duyệt' };
+      const labNum0 = v => v === '' || v === null || v === undefined || !isFinite(Number(v)) ? NaN : Number(v);
+      // Những điểm phải đối chiếu với phiếu gốc trước khi duyệt (chỉ báo, không tự sửa số của phòng xét nghiệm)
+      function labChecks(r) {
+        const T = labTypeInfo(r.type), st = labDistStats(r.dist, T.min), out = [], n = labNum0(r.n), gmt = labNum0(r.gmt), cv = labNum0(r.cv), pct = labNum0(r.pctOk), age = labNum0(r.age), f2 = v => (Math.round(v * 100) / 100).toString().replace('.', ',');
+        if (st && n > 0 && st.n !== n) out.push(`Phân bố có ${st.n} mẫu nhưng số mẫu ghi ${n}.`);
+        if (st && !T.elisa) {
+          if (isFinite(gmt) && Math.abs(st.gmt - gmt) > 0.06) out.push(`GMT tính từ phân bố là ${f2(st.gmt)}, phiếu ghi ${f2(gmt)}.`);
+          if (isFinite(cv) && Math.abs(st.cv - cv) > 0.6) out.push(`CV tính từ phân bố là ${f2(st.cv)}%, phiếu ghi ${f2(cv)}%.`);
+          if (isFinite(pct) && Math.abs(st.pctOk - pct) > 1.5) out.push(`Tỷ lệ mẫu đạt mức ${T.min} tính ra ${f2(st.pctOk)}%, phiếu ghi ${f2(pct)}%.`);
+        }
+        if (r.estimated) out.push('Vị trí các mức hiệu giá do app suy ra từ GMT, không đọc được trực tiếp.');
+        if (!T.elisa && gmt > 15) out.push(`GMT ${f2(gmt)} quá cao với thang log2 của HI.`);
+        const sd = r.sampleDate || '', rd = r.reportDate || '', lv = r.lastVac || '';
+        if (sd && sd > serverToday()) out.push('Ngày lấy mẫu sau ngày hôm nay.');
+        if (sd && rd && rd < sd) out.push('Ngày trả kết quả trước ngày lấy mẫu.');
+        if (sd && lv && lv > sd) out.push('Ngày chủng vaccine sau ngày lấy mẫu.');
+        if (sd && lv && lv <= sd && labNum0(r.dpv) > 0 && Math.abs(labDays(lv, sd) - labNum0(r.dpv)) > 1) out.push(`Số ngày sau chủng ghi ${r.dpv}, tính theo ngày là ${labDays(lv, sd)}.`);
+        const fw = labFlockWeek(sd); if (fw !== null && age > 0 && Math.abs(fw - age) > 4) out.push(`Phiếu ghi gà ${age} tuần tuổi, đàn trong sổ ngày đó khoảng ${fw} tuần. Kiểm tra phiếu có đúng là của đàn này không.`);
+        return out;
+      }
+      function labFlockWeek(d) { if (!d || !farmLuas().some(l => l.start <= d && (!l.end || l.end >= d))) return null; return Math.floor(ageDaysOf(d) / 7); }
+      // Trùng: cùng quy tắc với máy chủ (labDup_ trong Code.gs)
+      const labNorm = v => String(v || '').toLowerCase().replace(/[\s\/\\\-_.,()]+/g, '');
+      function labDupWhy(a, b) { if (String(a.type || '').trim().toUpperCase() !== String(b.type || '').trim().toUpperCase() || !a.type) return ''; const h = labNorm(a.house) === labNorm(b.house), c = String(a.labCode || '').trim(); if (h && c && c === String(b.labCode || '').trim()) return 'code'; if (h && a.sampleDate && a.sampleDate === b.sampleDate) return 'same'; return a.sha && a.sha === b.sha ? 'file' : ''; }
+      function labDupHits(i) {
+        if (!lab.v) return []; const r = labDrafts[i], self = labEdit && labEdit.id, out = [];
+        lab.items.forEach(x => { if (x.id === self) return; const why = labDupWhy(r, x); if (why) out.push({ id: x.id, why, x }); });
+        labDrafts.forEach((y, j) => { if (j < i && !(y._dup && y._dup.act === 'skip')) { const why = labDupWhy(r, y); if (why) out.push({ id: 'b' + j, why, x: y }); } });
+        return out;
+      }
+      const LAB_WHY = { code: 'cùng mã mẫu, loại và nhà', same: 'cùng loại, nhà và ngày lấy mẫu', file: 'cùng một tệp phiếu' };
+      const labName = r => labTypeInfo(r.type).short + (r.house ? ' · ' + r.house : '');
+      const labGmTxt = r => { const v = labNum0(r.gmt), st = isFinite(v) ? null : labDistStats(r.dist); return 'GMT ' + labGm(labTypeInfo(r.type), isFinite(v) ? v : st ? st.gmt : NaN); };
+      function renderLabQueue() {
+        const ord = (a, b) => b.sampleDate.localeCompare(a.sampleDate) || String(a.type).localeCompare(String(b.type)), wait = lab.items.filter(r => labStOf(r) === 'wait').sort(ord), old = lab.items.filter(r => labStOf(r) === 'old').sort(ord), show = lab.v && isAdmin() && wait.length + old.length > 0;
+        $('labQueue').hidden = !show; if (!show) return;
+        const row = r => { const c = labChecks(r); return `<button type="button" class="lq-row ${labStOf(r)}" data-lq="${escapeHtml(r.id)}"><b>${escapeHtml(labName(r))}</b><span class="lq-v">${labGmTxt(r)}</span><small>Lấy mẫu ${dmyS(r.sampleDate)}${r.n ? ' · ' + r.n + ' mẫu' : ''}${r.file ? '' : ' · chưa có phiếu gốc'}</small>${c.length || r.chg ? `<small class="w">⚠ ${r.chg ? 'Số liệu đã bị sửa trong Sheet' + (c.length ? '; ' : '') : ''}${c.length ? c.length + ' điểm cần đối chiếu' : ''}</small>` : ''}</button>`; };
+        $('labQueueN').textContent = wait.length ? wait.length + ' phiếu' : 'không có phiếu mới';
+        const was = !!($('labOldList') && $('labOldList').open);
+        $('labQueueBody').innerHTML = (wait.length ? `<div class="lq-list">${wait.map(row).join('')}</div>` : '') + (canVerify() ? '' : '<p class="alt-note" style="margin:8px 0 0">Tài khoản Quản trị sẽ duyệt các phiếu này.</p>') + (old.length ? `<details class="lab-more" id="labOldList"${was ? ' open' : ''}><summary>Phiếu cũ chưa duyệt (${old.length})</summary><div class="lq-list">${old.map(row).join('')}</div></details>` : '');
+      }
+      $('labQueueBody').addEventListener('click', e => { const b = e.target.closest('[data-lq]'); if (b) lxOpen(b.dataset.lq); });
+      $('labAdvice').addEventListener('change', e => { if (e.target.id !== 'labOldOn') return; labOldOn = e.target.checked; try { localStorage.setItem(LABOLD_KEY, labOldOn ? '1' : '0'); } catch (_) { /* bỏ qua */ } renderLab(); $('labOldOn') && $('labOldOn').focus({ preventScroll: true }); });
+      // ----- z44: tỷ lệ đẻ, gà chết quanh ngày lấy mẫu (chỉ đọc sổ Trang trại, dùng nguyên công thức computedRecords) -----
+      let labEggSet = false, labEggD = '', labEggR = 14, labEggData = null;
+      function labEggWin(day, r) {
+        const code = luaByDate(day), by = new Map(computedRecords().filter(x => luaByDate(x.date) === code).map(x => [x.date, x])), today = serverToday(), out = [];
+        for (let k = -r; k <= r; k++) { const d = labAddDays(day, k), x = by.get(d); out.push({ d, k, future: d > today, rate: x && x.rate !== null && x.layingEggs > 0 ? x.rate : null, dead: x ? x.deaths : null, bad: x && x.layingEggs > 0 ? (safeNumber(x.brokenEggs) + safeNumber(x.huyEggs)) / x.layingEggs * 100 : null }); }
+        return out;
+      }
+      function renderLabEgg() {
+        const use = labUse(), days = [...new Set(use.map(r => r.sampleDate))].filter(Boolean).sort().reverse(); $('labEggCard').hidden = !days.length; if (!days.length) return;
+        if (!labEggSet || !days.includes(labEggD)) { labEggD = days[0]; labEggSet = false; }   // chưa tự chọn ngày: luôn hiện lần lấy mẫu mới nhất
+        $('labEggDay').innerHTML = days.map(d => `<option value="${d}"${d === labEggD ? ' selected' : ''}>${dmy(d)} (${use.filter(r => r.sampleDate === d).length} kết quả)</option>`).join('');
+        $('labEggR').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.r === labEggR));
+        const day = labEggD, w = labEggWin(day, labEggR), box = $('labEgg'), rs = w.filter(x => x.rate !== null), mine = use.filter(r => r.sampleDate === day), fw = labFlockWeek(day), off = fw === null ? [] : mine.filter(r => r.age && Math.abs(r.age - fw) > 4);
+        const offHtml = off.length ? `<div class="lab-chk">${off.length === mine.length ? 'Các phiếu' : off.length + '/' + mine.length + ' phiếu'} ngày này ghi gà ${[...new Set(off.map(r => r.age))].join(', ')} tuần tuổi, còn đàn trong sổ khoảng ${fw} tuần. Nếu mẫu lấy từ đàn khác thì biểu đồ dưới đây không liên quan.</div>` : '';
+        if (!rs.length) { labEggData = null; box.innerHTML = offHtml + `<p class="alt-note">Sổ Trang trại chưa có số trứng trong ${labEggR} ngày trước và sau ${dmy(day)}, nên chưa vẽ được.</p>`; return; }
+        const W = Math.max(280, Math.min(900, box.clientWidth || 640)), H = W < 500 ? 190 : 220, L = 40, R = 14, Tp = 22, B = 24, H2 = 92, p1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ','), dm = d => d.slice(8) + '/' + d.slice(5, 7);
+        let lo = Math.min(...rs.map(x => x.rate)), hi = Math.max(...rs.map(x => x.rate)); const step = [1, 2, 5, 10, 20].find(q => (Math.ceil(hi / q) - Math.floor(lo / q)) <= 5) || 25; lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi - lo < 2 * step) { lo = Math.max(0, lo - step); hi = lo + 2 * step > hi ? lo + 2 * step : hi; }
+        const X = k => L + (k + labEggR) / (2 * labEggR) * (W - L - R), Y = v => Tp + (hi - v) / (hi - lo) * (H - Tp - B), tk = labEggR === 7 ? [-7, 0, 7] : labEggR === 14 ? [-14, -7, 0, 7, 14] : [-30, -15, 0, 15, 30], tx = (h) => tk.map(k => `<text x="${X(k)}" y="${h - 6}" text-anchor="${k === -labEggR ? 'start' : k === labEggR ? 'end' : 'middle'}" font-size="11" fill="#6b5b4c">${dm(labAddDays(day, k))}</text>`).join('');
+        const others = [...new Set(use.map(r => r.sampleDate))].filter(d => d !== day && Math.abs(labDays(day, d)) <= labEggR);
+        const mark = (y0, y1) => others.map(d => `<line x1="${X(labDays(day, d))}" x2="${X(labDays(day, d))}" y1="${y0}" y2="${y1}" stroke="#b9aa9a" stroke-width="1.5" stroke-dasharray="3 4"/>`).join('') + `<line x1="${X(0)}" x2="${X(0)}" y1="${y0}" y2="${y1}" stroke="#4a3b2f" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+        let g = ''; for (let v = lo; v <= hi + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#eee3d6"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="#6b5b4c">${v}%</text>`;
+        g += mark(Tp, H - B) + `<text x="${X(0)}" y="13" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4a3b2f">Lấy mẫu ${dm(day)}</text>`;
+        let run = []; const flush = () => { if (run.length > 1) g += `<polyline fill="none" stroke="#17753f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${run.map(x => X(x.k).toFixed(1) + ',' + Y(x.rate).toFixed(1)).join(' ')}"/>`; else if (run.length) g += `<circle cx="${X(run[0].k)}" cy="${Y(run[0].rate)}" r="3" fill="#17753f"/>`; run = []; };
+        w.forEach(x => { if (x.rate === null) flush(); else run.push(x); }); flush();   // ngày thiếu số: ngắt đường, không nối qua
+        g += tx(H) + `<circle class="egg-dot" r="5" fill="#17753f" stroke="#fff" stroke-width="2" visibility="hidden"/>`;
+        const mxD = Math.max(1, ...w.map(x => x.dead || 0)), bw = Math.min(24, Math.max(2, (W - L - R) / (2 * labEggR + 1) - 2)), Y2 = v => 10 + (1 - v / mxD) * (H2 - 10 - B);
+        let g2 = `<line x1="${L}" x2="${W - R}" y1="${Y2(0)}" y2="${Y2(0)}" stroke="#d9cbbb"/><text x="${L - 6}" y="${Y2(0) + 4}" text-anchor="end" font-size="11" fill="#6b5b4c">0</text><text x="${L - 6}" y="${Y2(mxD) + 4}" text-anchor="end" font-size="11" fill="#6b5b4c">${mxD}</text>`;
+        w.forEach(x => { if (x.dead > 0) { const y = Y2(x.dead), h = Y2(0) - y, q = Math.min(4, bw / 2, h), x0 = X(x.k) - bw / 2; g2 += `<path d="M${x0} ${Y2(0)}V${y + q}q0 ${-q} ${q} ${-q}h${bw - 2 * q}q${q} 0 ${q} ${q}V${Y2(0)}z" fill="#b5391c"/>`; } }); g2 += mark(6, H2 - B) + tx(H2);
+        const nD = 7, W7 = labEggWin(day, nD), sum = part => { const a = W7.filter(x => part < 0 ? x.k < 0 : x.k > 0), avg = k => { const v = a.map(x => x[k]).filter(v => v !== null); return v.length ? v.reduce((p, q) => p + q, 0) / v.length : null; }; return { rate: avg('rate'), dead: avg('dead'), bad: avg('bad'), n: a.filter(x => x.rate !== null).length, fut: a.some(x => x.future || x.d === serverToday() && x.rate === null) }; }, a = sum(-1), z = sum(1);
+        const cell = (v, u) => v === null ? '–' : p1(v) + u, diff = (k, u) => a[k] === null || z[k] === null || a.n < nD || z.n < nD ? '–' : (d => (d > 0 ? '+' : d < 0 ? '−' : '') + p1(Math.abs(d)) + u)((Math.round(z[k] * 10) - Math.round(a[k] * 10)) / 10);
+        const note = z.n < nD && z.fut ? `Đang theo dõi: mới có ${z.n}/7 ngày sau lấy mẫu, chưa so sánh.` : a.n < nD || z.n < nD ? `Thiếu số liệu (trước ${a.n}/7 ngày, sau ${z.n}/7 ngày) nên chưa so sánh.` : '';
+        box.innerHTML = offHtml + `<p class="egg-read" id="labEggRead" aria-live="polite"></p><p class="egg-h">Tỷ lệ đẻ (%)</p><svg class="egg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Tỷ lệ đẻ từng ngày quanh ngày lấy mẫu ${dmy(day)}">${g}</svg><p class="egg-h">Gà chết (con/ngày)</p><svg class="egg-svg" viewBox="0 0 ${W} ${H2}" role="img" aria-label="Số gà chết từng ngày quanh ngày lấy mẫu ${dmy(day)}">${g2}</svg><table class="egg-tbl"><thead><tr><th>Toàn trại, bình quân</th><th>7 ngày trước</th><th>7 ngày sau</th><th>Chênh</th></tr></thead><tbody><tr><td>Tỷ lệ đẻ</td><td>${cell(a.rate, '%')}</td><td>${cell(z.rate, '%')}</td><td>${diff('rate', ' điểm')}</td></tr><tr><td>Gà chết mỗi ngày</td><td>${cell(a.dead, '')}</td><td>${cell(z.dead, '')}</td><td>${diff('dead', '')}</td></tr><tr><td>Trứng vỡ + huỷ</td><td>${cell(a.bad, '%')}</td><td>${cell(z.bad, '%')}</td><td>${diff('bad', ' điểm')}</td></tr></tbody></table>${note ? `<p class="lab-tag" style="margin:8px 0 0">${note}</p>` : ''}<p class="lab-disc">Số liệu cả trại, không tách từng nhà. Thay đổi cùng lúc với ngày lấy mẫu không có nghĩa là do bệnh.${others.length ? ' Vạch nhạt: các lần lấy mẫu khác.' : ''}</p>`;
+        labEggData = { w, X, Y, W, svg: box.querySelector('svg') }; labEggPick(0);
+      }
+      function labEggPick(k) {
+        const E = labEggData; if (!E) return; const x = E.w.find(q => q.k === k); if (!x) return; const dot = E.svg.querySelector('.egg-dot'), p1 = v => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
+        if (x.rate !== null) { dot.setAttribute('cx', E.X(k)); dot.setAttribute('cy', E.Y(x.rate)); dot.setAttribute('visibility', 'visible'); } else dot.setAttribute('visibility', 'hidden');
+        $('labEggRead').innerHTML = `<b>${dmy(x.d)}</b> (${k === 0 ? 'ngày lấy mẫu' : Math.abs(k) + ' ngày ' + (k < 0 ? 'trước' : 'sau')}): ${x.future ? 'chưa tới' : x.rate === null && x.dead === null ? 'chưa có số liệu' : `đẻ <b>${x.rate === null ? '–' : p1(x.rate) + '%'}</b> · chết <b>${x.dead === null ? '–' : x.dead}</b> con · vỡ + huỷ <b>${x.bad === null ? '–' : p1(x.bad) + '%'}</b>`}`;
+      }
+      ['pointerdown', 'pointermove'].forEach(t => $('labEgg').addEventListener(t, e => { const v = e.target.closest('svg'); if (!v || !labEggData) return; const b = v.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * labEggData.W, r = labEggR, k = Math.round((x - 40) / (labEggData.W - 54) * 2 * r - r); labEggPick(Math.max(-r, Math.min(r, k))); }));
+      $('labEggDay').addEventListener('change', () => { labEggD = $('labEggDay').value; labEggSet = true; renderLabEgg(); });
+      $('labEggR').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (b) { labEggR = +b.dataset.r; renderLabEgg(); } });
       function renderLab() {
         if (!$('labAdvice')) return;
-        if (!lab.loaded) { $('labAdvice').innerHTML = `<p class="alt-note">${escapeHtml(lab.error || 'Đang tải kết quả xét nghiệm…')}</p>`; $('labBody').innerHTML = ''; $('labTrend').innerHTML = ''; labApplyFolds(); return; }
-        const today = serverToday(), adv = labAdvise(lab.items, today, labCtx());
+        if (!lab.loaded) { $('labAdvice').innerHTML = `<p class="alt-note">${escapeHtml(lab.error || 'Đang tải kết quả xét nghiệm…')}</p>`; $('labBody').innerHTML = ''; $('labTrend').innerHTML = ''; $('labQueue').hidden = true; $('labEggCard').hidden = true; labApplyFolds(); return; }
+        const use = labUse(), oldN = lab.items.filter(r => labStOf(r) === 'old').length, today = serverToday(), adv = labAdvise(use, today, labCtx()); if (!use.length && lab.items.length) adv.headline = 'Chưa có phiếu nào được duyệt nên chưa phân tích.';
         const LV = { bad: 0, warn: 1, info: 2 }, goodRows = adv.items.filter(i => i.level === 'good' && i.row), rest = adv.items.filter(i => !(i.level === 'good' && i.row)).sort((a, b) => (LV[a.level] ?? 3) - (LV[b.level] ?? 3));
         const LAB_GRP = { few: ['Số mẫu ít (dưới 10 mẫu)', 'Lần sau nên lấy khoảng 15–20 mẫu mỗi nhà, rải đều các vị trí chuồng.'], revac: ['Có mũi vaccine mới giữa hai lần lấy mẫu', 'Muốn so sánh công bằng, lấy mẫu ở cùng số ngày sau tiêm (3–4 tuần). Nhóm ghi "không tăng rõ": kiểm tra chất lượng vaccine, bảo quản và kỹ thuật tiêm.'], cv: ['Độ đồng đều ở mức chấp nhận được (CV 20–30%)', 'Rà soát kỹ thuật tiêm, độ đồng đều đàn và sức khỏe gà khi tiêm.'], hivac: ['Hiệu giá cao do vừa tiêm', 'Chưa cần tiêm thêm; xét nghiệm lại sau 6–8 tuần.'], decl: ['Kháng thể đang giảm dần', 'Tiêm nhắc lại trước ngày dự kiến chạm ngưỡng; hỏi bác sĩ thú y thời điểm phù hợp.'], nodata: ['Chưa đủ số liệu để đánh giá', 'Bổ sung GMT hoặc phân bố hiệu giá cho các kết quả này.'] };
         const cards = [], merged = {};
@@ -4746,19 +4856,19 @@
         const kpi = (cls, val, lab, sub) => `<button type="button" class="lk ${cls}" data-lk="${cls.split(' ')[0]}"><b>${val}</b><span class="lk-t"><span>${lab}</span>${sub ? `<small>${sub}</small>` : ''}</span></button>`;
         const kpiHtml = `<div class="lab-kpis">${kpi('good', cnt.good, 'Tốt')}${kpi('warn', cnt.warn, 'Theo dõi')}${kpi('bad', cnt.bad, 'Thấp')}${kpi('next' + (lateN ? ' late' : ''), nextS ? (nextS.date === today ? 'Hôm nay' : dmyS(nextS.date).slice(0, 5)) : '–', nextS ? 'lấy mẫu tới' : 'chưa có lịch tiếp theo', lateN ? lateN + ' lịch quá hạn' : '')}</div>`;
         const barRows = (list, el) => list.map(g => { const T = labTypeInfo(g.type), a = g.assess, v = el ? a.pctOk : a.gmt, mx = el ? 100 : 12, w = isFinite(v) ? Math.max(2, Math.min(100, v / mx * 100)) : 0;
-          return `<button type="button" class="lb-row ${a.level}" data-lxg="${escapeHtml(g.latest.id || '')}"><span class="lb-n"><b>${escapeHtml(T.short)}</b>${g.house ? ` <i>${escapeHtml(g.house)}</i>` : ''}<small>${labDm(g.latest.sampleDate)}</small></span><span class="lb-s">${a.level !== 'good' ? `<em>${LVN[a.level]}</em>` : ''}</span><span class="lb-t"><span class="lb-f" style="width:${w.toFixed(1)}%"></span>${el ? '<i class="lb-m g" style="left:90%"></i>' : `<i class="lb-m r" style="left:${(T.min / 12 * 100).toFixed(1)}%"></i><i class="lb-m g" style="left:${(T.good / 12 * 100).toFixed(1)}%"></i>`}</span><span class="lb-v">${el ? (isFinite(v) ? Math.round(v) + '%' : '–') : labGm(T, v)}</span></button>`; }).join('');
+          return `<button type="button" class="lb-row ${a.level}" data-lxg="${escapeHtml(g.latest.id || '')}"><span class="lb-n"><b>${escapeHtml(T.short)}</b>${g.house ? ` <i>${escapeHtml(g.house)}</i>` : ''}<small>${labDm(g.latest.sampleDate)}${labStOf(g.latest) === 'old' ? ' · chưa duyệt' : ''}</small></span><span class="lb-s">${a.level !== 'good' ? `<em>${LVN[a.level]}</em>` : ''}</span><span class="lb-t"><span class="lb-f" style="width:${w.toFixed(1)}%"></span>${el ? '<i class="lb-m g" style="left:90%"></i>' : `<i class="lb-m r" style="left:${(T.min / 12 * 100).toFixed(1)}%"></i><i class="lb-m g" style="left:${(T.good / 12 * 100).toFixed(1)}%"></i>`}</span><span class="lb-v">${el ? (isFinite(v) ? Math.round(v) + '%' : '–') : labGm(T, v)}</span></button>`; }).join('');
         const byGmt = (x, y) => (LAB_RANK[x.assess.level] - LAB_RANK[y.assess.level]) || ((x.assess.gmt || 0) - (y.assess.gmt || 0));
         const hiG = adv.groups.filter(g => !labTypeInfo(g.type).elisa).sort(byGmt), elG = adv.groups.filter(g => labTypeInfo(g.type).elisa).sort(byGmt);
         const chartHtml = (hiG.length ? `<div class="lab-bars" data-ltb="adv"><button type="button" class="lb-h lab-tg" data-lt="bars" aria-expanded="true"><h3>Kháng thể mới nhất (GMT, HI)</h3><span class="lb-key"><i class="r"></i>bảo hộ 4 <i class="g"></i>tốt 7</span><span class="care-chevron" aria-hidden="true">›</span></button><div data-ltb="bars">${barRows(hiG, false)}</div></div>` : '') + (elG.length ? `<div class="lab-bars" data-ltb="adv"><button type="button" class="lb-h lab-tg" data-lt="elisa" aria-expanded="true"><h3>ELISA (% mẫu dương tính)</h3><span class="lb-key"><i class="g"></i>tốt 90%</span><span class="care-chevron" aria-hidden="true">›</span></button><div data-ltb="elisa">${barRows(elG, true)}</div></div>` : '');
         { const lvG = lv => adv.groups.filter(g => g.assess.level === lv), mk = lv => { const hi = lvG(lv).filter(g => !labTypeInfo(g.type).elisa).sort(byGmt), el = lvG(lv).filter(g => labTypeInfo(g.type).elisa).sort(byGmt); return hi.length || el.length ? `<div class="lab-bars lab-pop">${barRows(hi, false)}${barRows(el, true)}</div>` : '<p class="alt-note">Không có nhóm nào.</p>'; };
           const acts = lv => mainCards.filter(c => c.level === lv); const actHtml = lv => acts(lv).length ? `<h3 class="modal-h" style="margin-top:14px">Nên làm</h3><div class="lab-items">${acts(lv).map(cardHtml).join('')}</div>` : '';
-          labDash = { title: { good: `Miễn dịch tốt (${cnt.good})`, warn: `Cần theo dõi (${cnt.warn})`, bad: `Kháng thể thấp (${cnt.bad})`, next: 'Lịch lấy mẫu' },
+          labDash = { tag: '<p class="lab-tag" style="margin:0 0 8px">Theo ngưỡng tham khảo, chưa được bác sĩ duyệt.</p>', title: { good: `Miễn dịch tốt (${cnt.good})`, warn: `Cần theo dõi (${cnt.warn})`, bad: `Kháng thể thấp (${cnt.bad})`, next: 'Lịch lấy mẫu' },
             html: { good: mk('good') + '<p class="lab-disc">Giữ nguyên lịch vaccine; lấy mẫu lại đúng hạn để theo dõi kháng thể giảm dần. Bấm từng nhóm để xem phiếu.</p>', warn: mk('warn') + actHtml('warn'), bad: mk('bad') + actHtml('bad'), next: schedRows.length ? schedHtml.replace(/^<h3[^>]*>Lịch gợi ý<\/h3>/, '') : '<p class="alt-note">Chưa có lịch.</p>' } }; }
         const todoHtml = mainCards.length ? `<details class="lab-more lab-todo"${mainCards.length <= 2 ? ' open' : ''}><summary>Việc cần làm (${mainCards.length})</summary><div class="lab-items">${mainCards.map(cardHtml).join('')}</div></details>` : '';
         const schedDet = schedRows.length ? `<details class="lab-more"><summary>Lịch gợi ý (${schedRows.length})${lateN ? ` <small>${lateN} quá hạn</small>` : ''}</summary>${schedHtml.replace(/^<h3[^>]*>Lịch gợi ý<\/h3>/, '')}</details>` : '';
-        const discHtml = `<details class="lab-more"><summary>Ngưỡng tham khảo</summary><p class="lab-disc" style="margin-top:0">Gợi ý tham khảo từ ngưỡng thường dùng (HI: mức 4 là ngưỡng bảo hộ, từ 7 là tốt; CV dưới 20% là đồng đều tốt${lab.items.some(x => labTypeInfo(x.type).elisa) ? '; ELISA: từ 90% mẫu dương tính, CV dưới 30% là tốt, IB ELISA GMT từ 5.000 là tốt' : ''}). Không thay thế bác sĩ thú y; quyết định thuốc và vaccine hãy trao đổi với bác sĩ thú y phụ trách trại.</p></details>`;
-        $('labAdvice').innerHTML = `<article class="card lab-adv lab-sec"><button type="button" class="card-head lab-tg" data-lt="adv" aria-expanded="true"><h2>Phân tích và hướng xử lý</h2><span class="care-chevron" aria-hidden="true">›</span></button><div id="labAdvFold"><div class="lab-banner ${adv.level}"><h2>${escapeHtml(adv.headline)}</h2></div>${lab.items.length ? `<div data-ltb="adv">` + kpiHtml + `</div>` + chartHtml + `<div class="lab-folds" data-ltb="adv">${todoHtml}${schedDet}${infoHtml}${discHtml}</div>` : ''}</div></article>`;
-        const groups = adv.groups.map(g => ({ name: labTypeInfo(g.type).short + (g.house ? ' · ' + g.house : ''), list: lab.items.filter(r => (r.type || '?') + '|' + String(r.house || '').toLowerCase().replace(/\s+/g, '') === g.key).sort((a, b) => a.sampleDate.localeCompare(b.sampleDate)) }));
+        const discHtml = `<details class="lab-more"><summary>Ngưỡng tham khảo (chưa được bác sĩ duyệt)</summary><p class="lab-disc" style="margin-top:0"><b>Các ngưỡng này chưa được bác sĩ thú y duyệt.</b> Gợi ý tham khảo từ ngưỡng thường dùng (HI: mức 4 là ngưỡng bảo hộ, từ 7 là tốt; CV dưới 20% là đồng đều tốt${use.some(x => labTypeInfo(x.type).elisa) ? '; ELISA: từ 90% mẫu dương tính, CV dưới 30% là tốt, IB ELISA GMT từ 5.000 là tốt' : ''}). Không thay thế bác sĩ thú y; quyết định thuốc và vaccine hãy trao đổi với bác sĩ thú y phụ trách trại.</p></details>`;
+        $('labAdvice').innerHTML = `<article class="card lab-adv lab-sec"><button type="button" class="card-head lab-tg" data-lt="adv" aria-expanded="true"><h2>Phân tích và hướng xử lý</h2><span class="care-chevron" aria-hidden="true">›</span></button><div id="labAdvFold"><div class="lab-banner ${adv.level}"><h2>${escapeHtml(adv.headline)}</h2>${use.length ? '<p class="lab-tag">Theo ngưỡng tham khảo, chưa được bác sĩ duyệt.</p>' : ''}</div>${oldN ? `<label class="lab-old"><input type="checkbox" id="labOldOn"${labOldOn ? ' checked' : ''}> <span>Tính cả ${oldN} phiếu cũ chưa duyệt</span></label>` : ''}${use.length ? `<div data-ltb="adv">` + kpiHtml + `</div>` + chartHtml + `<div class="lab-folds" data-ltb="adv">${todoHtml}${schedDet}${infoHtml}${discHtml}</div>` : ''}</div></article>`;
+        const groups = adv.groups.map(g => ({ name: labTypeInfo(g.type).short + (g.house ? ' · ' + g.house : ''), list: use.filter(r => (r.type || '?') + '|' + String(r.house || '').toLowerCase().replace(/\s+/g, '') === g.key).sort((a, b) => a.sampleDate.localeCompare(b.sampleDate)) }));
         $('labTrend').innerHTML = labTrendSvg(groups); $('labTrendNote').textContent = groups.length ? groups.length + ' nhóm' : '';
         const rows = lab.items.slice().sort((a, b) => b.sampleDate.localeCompare(a.sampleDate) || String(a.type).localeCompare(String(b.type))), admin = isAdmin();
         $('labEmpty').hidden = rows.length > 0; $('labCount').textContent = rows.length ? rows.length + ' kết quả' : '';
@@ -4767,15 +4877,15 @@
         $('labBody').innerHTML = rows.slice((labPage - 1) * PAGE, labPage * PAGE).map(r => {
           const a = labAssess(r), open = false, T = labTypeInfo(r.type);
           const detail = open ? `<tr class="lab-detail"><td colspan="10"><div class="lab-det"><p class="alt-note" style="margin:0 0 6px"><b>${escapeHtml(T.name)}</b>${r.labCode ? ' · mã mẫu ' + escapeHtml(r.labCode) : ''}${r.farm ? ' · ' + escapeHtml(r.farm) : ''}</p><p class="alt-note" style="margin:0 0 6px">${r.vaccine ? 'Vaccine: ' + escapeHtml(r.vaccine) + '. ' : ''}${r.lastVac ? 'Chủng cuối ' + dmy(r.lastVac) + (r.dpv ? ' (' + r.dpv + ' ngày trước khi lấy mẫu)' : '') + '. ' : ''}${r.reportDate ? 'Trả kết quả ' + dmy(r.reportDate) + '. ' : ''}${a.uniform ? 'Độ đồng đều ' + a.uniform + '. ' : ''}${a.notes.length ? 'Lưu ý: ' + escapeHtml(a.notes.join('; ')) + '. ' : ''}${r.note ? escapeHtml(r.note) : ''}</p>${labHist(r)}</div></td></tr>` : '';
-          return `<tr data-lab="${escapeHtml(r.id)}" style="cursor:pointer" title="Bấm để xem chi tiết"><td>${dmyS(r.sampleDate)}${r.file ? ' <span title="Có phiếu gốc" aria-label="Có phiếu gốc">📎</span>' : ''}</td><td class="l"><b>${escapeHtml(r.type)}</b></td><td class="l hide-s">${escapeHtml(r.house || '')}</td><td class="number hide-s">${r.age ? r.age + 'W' : '—'}</td><td class="number">${a.n || '—'}</td><td class="number"><b>${labGm(labTypeInfo(r.type), a.gmt)}</b></td><td class="number hide-s">${isFinite(a.cv) ? labF1(a.cv) + '%' : '—'}</td><td class="number hide-s">${isFinite(a.pctOk) ? Math.round(a.pctOk) + '%' : '—'}</td><td>${labBadge(a.level)}</td><td class="row-act">${admin ? `<button type="button" data-labdel="${escapeHtml(r.id)}">Xóa</button>` : ''}</td></tr>${detail}`;
+          return `<tr data-lab="${escapeHtml(r.id)}" style="cursor:pointer" title="Bấm để xem chi tiết"><td>${dmyS(r.sampleDate)}${r.file ? ' <span title="Có phiếu gốc" aria-label="Có phiếu gốc">📎</span>' : ''}${lab.v && labStOf(r) !== 'ok' ? ` <span class="lab-st ${labStOf(r)}">${labStOf(r) === 'old' ? 'Phiếu cũ' : 'Chờ duyệt'}</span>` : ''}</td><td class="l"><b>${escapeHtml(r.type)}</b></td><td class="l hide-s">${escapeHtml(r.house || '')}</td><td class="number hide-s">${r.age ? r.age + 'W' : '—'}</td><td class="number">${a.n || '—'}</td><td class="number"><b>${labGm(labTypeInfo(r.type), a.gmt)}</b></td><td class="number hide-s">${isFinite(a.cv) ? labF1(a.cv) + '%' : '—'}</td><td class="number hide-s">${isFinite(a.pctOk) ? Math.round(a.pctOk) + '%' : '—'}</td><td>${labStOf(r) === 'wait' ? '—' : labBadge(a.level)}</td><td class="row-act">${admin ? `<button type="button" data-labdel="${escapeHtml(r.id)}">Xóa</button>` : ''}</td></tr>${detail}`;
         }).join('');
-        labApplyFolds();
+        renderLabQueue(); labApplyFolds(); renderLabEgg();
       }
       $('labAdvice').addEventListener('click', e => { const k = e.target.closest('[data-lk]'); if (k) { popOpen('labk', k.dataset.lk); return; } const b = e.target.closest('[data-lxg]'); if (b && b.dataset.lxg) lxOpen(b.dataset.lxg); });
       $('popBody').addEventListener('click', e => { const b = e.target.closest('.lab-pop [data-lxg]'); if (b && b.dataset.lxg) { const id = b.dataset.lxg; popClose(); lxOpen(id); } });
       $('labBody').addEventListener('click', async event => {
         const del = event.target.closest('[data-labdel]');
-        if (del) { event.stopPropagation(); if (!isAdmin() || !window.confirm('Xóa kết quả xét nghiệm này khỏi sổ (tab XÉT NGHIỆM)?')) return; const r = await labCall({ action: 'labDel', id: del.dataset.labdel }, $('labListMsg'), 'Đã xóa kết quả.'); if (r) { lab.items = lab.items.filter(x => x.id !== del.dataset.labdel); renderLab(); loadLab(); } return; }
+        if (del) { event.stopPropagation(); if (!isAdmin() || !window.confirm('Xóa kết quả xét nghiệm này khỏi sổ (tab XÉT NGHIỆM)?')) return; const it = lab.items.find(x => x.id === del.dataset.labdel) || {}, r = await labCall({ action: 'labDel', id: del.dataset.labdel, ...(lab.v && it.fp ? { rev: it.rev, fp: it.fp } : {}) }, $('labListMsg'), 'Đã xóa kết quả.'); if (r) { lab.items = lab.items.filter(x => x.id !== del.dataset.labdel); renderLab(); loadLab(); } return; }
         const tr = event.target.closest('tr[data-lab]'); if (!tr) return; lxOpen(tr.dataset.lab);
       });
       // ----- cửa sổ chi tiết một kết quả + xem phiếu gốc -----
@@ -4786,10 +4896,39 @@
         $('lxTitle').textContent = T.name + (r.house ? ' · ' + r.house : '');
         $('lxSub').textContent = 'Lấy mẫu ' + dmy(r.sampleDate) + (r.reportDate ? ' · trả kết quả ' + dmy(r.reportDate) : '') + (r.labCode ? ' · mã mẫu ' + r.labCode : '');
         const cell = (k, v) => v === '' || v === null || v === undefined ? '' : `<div><small>${k}</small><b>${v}</b></div>`;
-        $('lxBody').innerHTML = `<div class="lx-grid">${cell('Đánh giá', labBadge(a.level))}${cell(T.elisa ? 'GMT (titer ELISA)' : 'GMT', isFinite(a.gmt) ? labGm(T, a.gmt) : '')}${cell('CV', isFinite(a.cv) ? labF1(a.cv) + '%' : '')}${cell(labOkLabel(T), isFinite(a.pctOk) ? Math.round(a.pctOk) + '%' : '')}${cell('Số mẫu', a.n || '')}${cell('Tuổi gà', r.age ? r.age + ' tuần' : '')}${cell('Loại xét nghiệm', escapeHtml(r.type))}${cell('Nơi gửi', escapeHtml(r.farm || ''))}${cell('Vaccine', escapeHtml(r.vaccine || ''))}${cell('Chủng cuối', r.lastVac ? dmy(r.lastVac) + (r.dpv ? ` (${r.dpv} ngày trước lấy mẫu)` : '') : '')}${cell('Người nhập', escapeHtml(r.by || ''))}</div>${a.uniform ? `<p class="lx-note">Độ đồng đều: <b>${escapeHtml(a.uniform)}</b>.</p>` : ''}${a.notes.length ? `<p class="lx-note"><b>Lưu ý:</b> ${escapeHtml(a.notes.join('; '))}.</p>` : ''}${r.note ? `<p class="lx-note"><b>Ghi chú:</b> ${escapeHtml(r.note)}</p>` : ''}${labHist(r)}`;
+        $('lxBody').innerHTML = `<div class="lx-grid">${lab.v ? cell('Trạng thái', `<span class="lab-st ${labStOf(r)}">${LAB_STN[labStOf(r)]}</span>`) : ''}${labStOf(r) === 'wait' ? '' : cell('Đánh giá (ngưỡng chưa được bác sĩ duyệt)', labBadge(a.level))}${cell(T.elisa ? 'GMT (titer ELISA)' : 'GMT', isFinite(a.gmt) ? labGm(T, a.gmt) : '')}${cell('CV', isFinite(a.cv) ? labF1(a.cv) + '%' : '')}${cell(labOkLabel(T), isFinite(a.pctOk) ? Math.round(a.pctOk) + '%' : '')}${cell('Số mẫu', a.n || '')}${cell('Tuổi gà', r.age ? r.age + ' tuần' : '')}${cell('Loại xét nghiệm', escapeHtml(r.type))}${cell('Nơi gửi', escapeHtml(r.farm || ''))}${cell('Vaccine', escapeHtml(r.vaccine || ''))}${cell('Chủng cuối', r.lastVac ? dmy(r.lastVac) + (r.dpv ? ` (${r.dpv} ngày trước lấy mẫu)` : '') : '')}${cell('Người nhập', escapeHtml(r.by || ''))}</div>${a.uniform ? `<p class="lx-note">Độ đồng đều: <b>${escapeHtml(a.uniform)}</b>.</p>` : ''}${a.notes.length ? `<p class="lx-note"><b>Lưu ý:</b> ${escapeHtml(a.notes.join('; '))}.</p>` : ''}${r.note ? `<p class="lx-note"><b>Ghi chú:</b> ${escapeHtml(r.note)}</p>` : ''}${labHist(r)}`;
         $('lxFile').innerHTML = r.file ? `<div class="row"><button type="button" class="button button-primary" id="lxView">Xem phiếu gốc</button><span class="alt-note" id="lxMsg"></span></div><div class="lx-pages" id="lxPages"></div>` : '<p class="alt-note" style="margin:0">Kết quả này chưa có phiếu gốc (nhập trước khi app lưu tệp, hoặc nhập tay).</p>';
-        $('lxModal').hidden = false;
+        lxAct(); $('lxModal').hidden = false; $('lxModal').querySelector('.modal-card').scrollTop = 0;
       }
+      // Phần duyệt ở cuối cửa sổ: điểm cần đối chiếu, Duyệt / Sửa số / Bỏ duyệt, lịch sử
+      function lxAct(msg, bad) {
+        const r = lab.items.find(x => x.id === lxId), box = $('lxAct'); box.hidden = !lab.v || !r; if (box.hidden) { box.innerHTML = ''; return; }
+        const st = labStOf(r), c = st === 'ok' ? [] : labChecks(r), adm = isAdmin();
+        box.innerHTML = (r.chg ? '<div class="lab-chk">Số liệu đã bị sửa thẳng trong Google Sheet sau lần kiểm trước, nên phiếu về chờ duyệt.</div>' : '') + (c.length ? `<div class="lab-chk"><b>Cần đối chiếu với phiếu gốc:</b><ul>${c.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul></div>` : '')
+          + (st === 'ok' && r.vby ? `<p class="lx-note">${escapeHtml(r.vby)} duyệt lúc ${escapeHtml(r.vat || '')}.</p>` : '')
+          + (st !== 'ok' && canVerify() && c.length ? '<label class="lab-sure" style="margin-top:12px"><input type="checkbox" id="lxSure"> <span>Tôi đã đối chiếu với phiếu gốc, số đang ghi là đúng.</span></label>' : '')
+          + `<div class="row">${st !== 'ok' && canVerify() ? '<button type="button" class="button button-primary" data-lxa="ok">Duyệt phiếu này</button>' : ''}${adm ? '<button type="button" class="button button-secondary" data-lxa="edit">Sửa số</button>' : ''}${st === 'ok' && canVerify() ? '<button type="button" class="button button-plain" data-lxa="un">Bỏ duyệt</button>' : ''}<button type="button" class="button button-plain" data-lxa="hist">Lịch sử</button></div><p class="help${bad ? ' warn' : ''}" id="lxActMsg"${msg ? '' : ' hidden'}>${escapeHtml(msg || '')}</p><div id="lxHist"></div>`;
+      }
+      $('lxAct').addEventListener('click', async e => {
+        const b = e.target.closest('[data-lxa]'), r = lab.items.find(x => x.id === lxId); if (!b || !r) return; const id = r.id, k = b.dataset.lxa, msg = $('lxActMsg');
+        if (k === 'edit') { lxClose(); labOpenModal([{ ...r, dist: { ...(r.dist || {}) } }], [], [], { id, rev: r.rev, fp: r.fp }); return; }
+        if (k === 'hist') {
+          altMsg(msg, 'Đang tải lịch sử…');
+          try { const h = await callScript({ action: 'labHist', id }); if (id !== lxId) return; altMsg($('lxActMsg'), ''); const one = o => o ? `<small>Số trước đó: ${escapeHtml(labName(o))}, ${dmy(o.sampleDate)}, ${o.n || '–'} mẫu, ${labGmTxt(o)}${o.cv !== null ? ', CV ' + labF1(o.cv) + '%' : ''}${Object.keys(o.dist || {}).length ? ', phân bố ' + escapeHtml(labDistText(o.dist)) : ''}</small>` : '';
+            $('lxHist').innerHTML = h.hist && h.hist.length ? `<ul class="lx-hist">${h.hist.slice().reverse().map(x => `<li><b>${escapeHtml(x.act.charAt(0).toUpperCase() + x.act.slice(1))}</b> · ${escapeHtml(x.who)} · ${escapeHtml(x.t)}${x.why ? '<br>Lý do: ' + escapeHtml(x.why) : ''}${one(x.old)}</li>`).join('')}</ul>` : '<p class="alt-note">Chưa có thay đổi nào được ghi lại.</p>'; }
+          catch (error) { if (id === lxId) altMsg($('lxActMsg'), 'Không tải được lịch sử: ' + (error && error.message || error), true); }
+          return;
+        }
+        if (k === 'ok' && $('lxSure') && !$('lxSure').checked) { altMsg(msg, 'Hãy đối chiếu các điểm lưu ý với phiếu gốc rồi tích vào ô xác nhận.', true); return; }
+        const from = labStOf(r); $('lxAct').querySelectorAll('button').forEach(x => { x.disabled = true; });
+        const res = await labCall({ action: 'labVerify', id, on: k === 'ok' ? 1 : 0, rev: r.rev, fp: r.fp }, msg, k === 'ok' ? 'Đã duyệt.' : 'Đã đưa về chờ duyệt.');
+        if (!res) { $('lxAct').querySelectorAll('button').forEach(x => { x.disabled = false; }); return; }
+        const cur = lab.items.find(x => x.id === id); if (cur) Object.assign(cur, { st: res.st, rev: res.rev, chg: 0, vby: res.st === 'ok' ? sync.name || '' : '', vat: '' });
+        renderLab(); loadLab();
+        if (k !== 'ok') { showToast('Đã đưa phiếu về chờ duyệt.'); if (id === lxId) lxOpen(id); return; }
+        const next = id === lxId && $('labQueueBody').querySelector(`.lq-row.${from}`); showToast('Đã duyệt phiếu.' + (next ? ' Đang mở phiếu tiếp theo.' : ''));
+        if (next) { lxClose(); lxOpen(next.dataset.lq); } else if (id === lxId) lxClose();
+      });
       function lxClose() { $('lxModal').hidden = true; lxId = ''; if (lxUrl) { try { URL.revokeObjectURL(lxUrl); } catch (_) { /* bỏ qua */ } lxUrl = ''; } $('lxFile').innerHTML = ''; }
       $('lxClose').addEventListener('click', lxClose);
       $('lxModal').addEventListener('click', e => { if (e.target === $('lxModal')) lxClose(); });
@@ -4814,10 +4953,12 @@
         } catch (error) { if (id !== lxId) return; btn.disabled = false; $('lxMsg').textContent = 'Không mở được phiếu: ' + (error && error.message || error); }
       });
       const labB64 = f => new Promise((resolve, reject) => { const fr = new FileReader(); fr.onload = () => resolve(String(fr.result).replace(/^data:[^,]*,/, '')); fr.onerror = () => reject(fr.error); fr.readAsDataURL(f); });
-      async function labCall(payload, msgEl, okText) {
-        altMsg(msgEl, 'Đang ghi vào Sheet…');
-        try { const r = await callScript(payload); altMsg(msgEl, okText || 'Đã ghi vào Sheet.'); return r; }
-        catch (error) { if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return null; } altMsg(msgEl, 'Không ghi được: ' + (error && error.message || error), true); return null; }
+      let labOp = null;   // lỗi mạng: bấm lưu lại đúng nội dung đó dùng lại mã cũ → máy chủ không ghi hai lần
+      async function labCall(payload, msgEl, okText, onErr) {
+        altMsg(msgEl, 'Đang ghi vào Sheet…'); const key = JSON.stringify(payload, (k, v) => k === 'b64' ? String(v).length : v);
+        if (!labOp || labOp.key !== key) labOp = { key, id: 'lab' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) };
+        try { const r = await callScript({ ...payload, opId: labOp.id }); labOp = null; altMsg(msgEl, okText || 'Đã ghi vào Sheet.'); return r; }
+        catch (error) { if (error && error.srv) labOp = null; if (error && (error.stale || error.dups)) { await loadLab(); if (onErr) onErr(error); } if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return null; } altMsg(msgEl, 'Không ghi được: ' + (error && error.message || error), true); return null; }
       }
       // ----- đọc tệp: PDF (chữ có tọa độ) hoặc ảnh (OCR) -----
       const labScripts = {};
@@ -4950,20 +5091,22 @@
         if (!x.reportDate && x.sampleDate) x.reportDate = x.sampleDate;
         return x;
       }
-      let labBusyRead = false;
+      let labBusyRead = false, labEdit = null;   // labEdit: đang sửa một kết quả đã lưu { id, rev, fp }
+      async function labSha(f) { try { const h = await crypto.subtle.digest('SHA-256', await f.arrayBuffer()); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); } catch (_) { return ''; } }
       async function labHandleFiles(files) {
         labSetFold('intake', true);
         if (!isAdmin() || labBusyRead) return; const list = Array.from(files || []).filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || /^image\//.test(f.type) || /\.(jpe?g|png|webp|bmp|gif|jfif)$/i.test(f.name)); if (!list.length) { altMsg($('labMsg'), 'Chỉ nhận tệp PDF hoặc ảnh.', true); return; }
         labBusyRead = true; const drafts = [], warns = [], prev = list.filter(f => !(/pdf$/i.test(f.type) || /\.pdf$/i.test(f.name))).map(f => { try { return URL.createObjectURL(f); } catch (_) { return ''; } }).filter(Boolean);
         try {
           for (const f of list) {
+            f._sha = await labSha(f); { const o = f._sha && lab.items.filter(x => x.sha === f._sha); if (o && o.length) warns.push(`Tệp ${f.name} đã được nhập trước đây (${o.length} kết quả).`); }
             const say = t => altMsg($('labMsg'), (list.length > 1 ? f.name + ': ' : '') + t);
             say('Đang đọc phiếu…');
-            try { const res = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? await labReadPdf(f, say) : await labReadImage(f, say); res.records.forEach(x => { x._file = f; }); drafts.push(...res.records); res.warnings.forEach(w => warns.push((list.length > 1 ? f.name + ': ' : '') + w)); if (!res.records.length) warns.push((list.length > 1 ? f.name + ': ' : '') + 'chưa nhận ra số liệu, hãy nhập tay.'); }
+            try { const res = /pdf/i.test(f.type) || /\.pdf$/i.test(f.name) ? await labReadPdf(f, say) : await labReadImage(f, say); res.records.forEach(x => { x._file = f; x.sha = f._sha; }); drafts.push(...res.records); res.warnings.forEach(w => warns.push((list.length > 1 ? f.name + ': ' : '') + w)); if (!res.records.length) warns.push((list.length > 1 ? f.name + ': ' : '') + 'chưa nhận ra số liệu, hãy nhập tay.'); }
             catch (error) { warns.push((list.length > 1 ? f.name + ': ' : '') + String(error && error.message || error)); }
           }
         } finally { labBusyRead = false; }
-        altMsg($('labMsg'), ''); labOpenModal(drafts.length ? drafts : [list.length === 1 ? { ...labBlank(), _file: list[0] } : labBlank()], [...new Set(warns)], prev);
+        altMsg($('labMsg'), ''); labOpenModal(drafts.length ? drafts : [list.length === 1 ? { ...labBlank(), _file: list[0], sha: list[0]._sha } : labBlank()], [...new Set(warns)], prev);
       }
       function labHandleText(text) {
         const res = parseLabText(text); altMsg($('labMsg'), '');
@@ -4980,18 +5123,34 @@
         return `Tự tính từ phân bố: <b>${st.n}</b> mẫu · GMT <b>${labF1(st.gmt)}</b> · CV <b>${labF1(st.cv)}%</b> · đạt ngưỡng ${T.min}: <b>${Math.round(st.pctOk)}%</b>${r.estimated ? ' · <b>vị trí các mức được ước đoán từ GMT, hãy kiểm tra với phiếu</b>' : ''}`;
       }
       function renderLabModal() {
-        $('labRecs').innerHTML = labDrafts.map((r, i) => `<fieldset class="lab-rec" data-i="${i}"><legend>Kết quả ${i + 1}${labDrafts.length > 1 ? '/' + labDrafts.length : ''}</legend>${labDrafts.length > 1 ? `<button type="button" class="lab-rm" data-rm="${i}">Bỏ kết quả này</button>` : ''}<div class="lab-grid">${LAB_FIELDS.map(([f, label, type, w]) => `<label class="${w === 'w2' ? 'w2' : w === 'w4' ? 'w4' : ''}">${label}<input data-f="${f}" type="${type}"${type === 'number' ? ' step="any" min="0" inputmode="decimal"' : ''}${f === 'type' ? ' list="labTypes" placeholder="AI-HI, ND-HI…"' : ''} value="${escapeHtml(String(r[f] == null ? '' : r[f]))}"${f === 'type' || f === 'sampleDate' ? ' required' : ''}></label>`).join('')}<label class="w4">Phân bố hiệu giá (hiệu giá : số mẫu)<input data-f="dist" type="text" value="${escapeHtml(labDistText(r.dist))}" placeholder="vd: 6:1, 7:1, 8:1, 9:7, 10:5, 12:1"></label></div><p class="lab-calc" data-calc="${i}">${labCalcHtml(r)}</p></fieldset>`).join('') + '<datalist id="labTypes">' + Object.keys(LAB_TYPES).map(k => `<option value="${k}">`).join('') + '</datalist>';
+        $('labRecs').innerHTML = labDrafts.map((r, i) => `<fieldset class="lab-rec" data-i="${i}"><legend>Kết quả ${i + 1}${labDrafts.length > 1 ? '/' + labDrafts.length : ''}</legend>${labDrafts.length > 1 ? `<button type="button" class="lab-rm" data-rm="${i}">Bỏ kết quả này</button>` : ''}<div class="lab-grid">${LAB_FIELDS.map(([f, label, type, w]) => `<label class="${w === 'w2' ? 'w2' : w === 'w4' ? 'w4' : ''}">${label}<input data-f="${f}" type="${type}"${type === 'number' ? ' step="any" min="0" inputmode="decimal"' : ''}${f === 'type' ? ' list="labTypes" placeholder="AI-HI, ND-HI…"' : ''} value="${escapeHtml(String(r[f] == null ? '' : r[f]))}"${f === 'type' || f === 'sampleDate' ? ' required' : ''}></label>`).join('')}<label class="w4">Phân bố hiệu giá (hiệu giá : số mẫu)<input data-f="dist" type="text" value="${escapeHtml(labDistText(r.dist))}" placeholder="vd: 6:1, 7:1, 8:1, 9:7, 10:5, 12:1"></label></div><p class="lab-calc" data-calc="${i}">${labCalcHtml(r)}</p><div data-flag="${i}"></div></fieldset>`).join('') + '<datalist id="labTypes">' + Object.keys(LAB_TYPES).map(k => `<option value="${k}">`).join('') + '</datalist>'; labFlags();
       }
-      function labOpenModal(drafts, warnings, previews) {
-        popClose();
+      // Dưới mỗi kết quả: điểm cần đối chiếu + hỏi cách xử lý nếu trùng. Vẽ lại khi sửa số, không đụng tới ô đang gõ.
+      function labFlags() {
+        let need = false;
+        labDrafts.forEach((r, i) => {
+          const box = $('labRecs').querySelector(`[data-flag="${i}"]`); if (!box) return; const hits = labDupHits(i), key = hits.map(h => h.id).join('|');
+          if (!hits.length || (r._dup && r._dup.key !== key)) r._dup = null;
+          const act = r._dup ? r._dup.act : '', skip = act === 'skip', chk = lab.v && (r.type || labNum0(r.gmt) > 0) ? labChecks(r) : [], can = hits.filter(h => h.id[0] !== 'b'), opt = (v, t) => `<label><input type="radio" name="labDup${i}" data-dup="${v}"${act === v ? ' checked' : ''}> <span>${t}</span></label>`;
+          if (chk.length && !skip) need = true; box.closest('.lab-rec').classList.toggle('skip', skip);
+          box.innerHTML = (chk.length && !skip ? `<div class="lab-chk"><b>Cần đối chiếu với phiếu gốc:</b><ul>${chk.map(x => `<li>${escapeHtml(x)}</li>`).join('')}</ul></div>` : '')
+            + (hits.length ? `<div class="lab-dup" role="group" aria-label="Kết quả có thể trùng"><b>Có thể đã nhập rồi:</b>${hits.map(h => `<span>${escapeHtml(labName(h.x))}, lấy mẫu ${h.x.sampleDate ? dmy(h.x.sampleDate) : '–'}, ${labGmTxt(h.x)} (${LAB_WHY[h.why]}${h.id[0] === 'b' ? ', ngay trong lần nhập này' : ''})</span>`).join('')}${labEdit ? '' : opt('skip', 'Bỏ, không lưu kết quả này')}${labEdit ? '' : can.map(h => opt('rep:' + h.id, `Thay kết quả cũ${can.length > 1 ? ' (' + escapeHtml(labName(h.x)) + ' ' + dmyS(h.x.sampleDate) + ')' : ''}, số cũ vẫn giữ trong lịch sử`)).join('')}${labEdit ? '' : opt('new', 'Đây là kết quả khác, lưu riêng')}</div>` : '');
+          r._hits = hits;
+        });
+        $('labSureBox').hidden = !(need && canVerify()); if ($('labSureBox').hidden) $('labSure').checked = false;
+      }
+      function labOpenModal(drafts, warnings, previews, edit) {
+        popClose(); labEdit = edit || null;
+        $('labModalTitle').textContent = labEdit ? 'Sửa kết quả xét nghiệm' : 'Kiểm tra kết quả xét nghiệm'; $('labForm').querySelector('.modal-sub').textContent = labEdit ? 'Số cũ được giữ trong lịch sử.' : 'Đối chiếu với phiếu gốc, sửa nếu sai rồi bấm lưu.' + (lab.v ? ' Chỉ phiếu đã duyệt mới vào biểu đồ.' : '');
+        $('labAddMore').hidden = !!labEdit; $('labSure').checked = false; $('labSaveWait').hidden = !canVerify(); $('labSaveWait').disabled = false; $('labSave').textContent = !lab.v ? 'Lưu vào sổ' : canVerify() ? 'Lưu và duyệt' : 'Lưu, chờ duyệt';
         labPrev.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) { /* bỏ qua */ } }); labPrev = previews || [];
         $('labPreview').innerHTML = labPrev.map(u => `<a href="${u}" target="_blank" rel="noopener" title="Bấm để xem ảnh lớn"><img src="${u}" alt="Ảnh phiếu đã gửi"></a>`).join('');
         $('labPreview').hidden = !labPrev.length;
         labDrafts = drafts.map(labPrepare);
         $('labWarn').innerHTML = warnings && warnings.length ? `<div class="lab-warnbox"><b>Cần lưu ý:</b><ul>${warnings.map(w => `<li>${escapeHtml(w)}</li>`).join('')}</ul></div>` : '';
-        altMsg($('labModalMsg'), ''); $('labSave').disabled = false; renderLabModal(); $('labModal').hidden = false;
+        altMsg($('labModalMsg'), ''); $('labSave').disabled = false; renderLabModal(); $('labModal').hidden = false; $('labForm').scrollTop = 0;
       }
-      const closeLabModal = () => { $('labModal').hidden = true; labDrafts = []; labPrev.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) { /* bỏ qua */ } }); labPrev = []; $('labPreview').innerHTML = ''; };
+      const closeLabModal = () => { $('labModal').hidden = true; labDrafts = []; labEdit = null; labPrev.forEach(u => { try { URL.revokeObjectURL(u); } catch (_) { /* bỏ qua */ } }); labPrev = []; $('labPreview').innerHTML = ''; };
       $('labModalClose').addEventListener('click', closeLabModal); $('labModalCancel').addEventListener('click', closeLabModal);
       $('labModal').addEventListener('click', e => { if (e.target === $('labModal')) closeLabModal(); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('labModal').hidden) closeLabModal(); });
@@ -5001,31 +5160,45 @@
         const inp = e.target.closest('[data-f]'), fs = e.target.closest('[data-i]'); if (!inp || !fs) return; const i = +fs.dataset.i, r = labDrafts[i], f = inp.dataset.f; if (!r) return;
         if (f === 'dist') { r.dist = labParseDistText(inp.value); r.estimated = false; const st = labDistStats(r.dist, labTypeInfo(r.type).min); if (st) { Object.assign(r, { n: st.n, gmt: Math.round(st.gmt * 100) / 100, cv: Math.round(st.cv * 100) / 100, pctOk: Math.round(st.pctOk * 10) / 10 }); fs.querySelectorAll('[data-f]').forEach(x => { if (['n', 'gmt', 'cv', 'pctOk'].includes(x.dataset.f)) x.value = r[x.dataset.f]; }); } }
         else { r[f] = inp.value; if (f === 'type') { const st = labDistStats(r.dist, labTypeInfo(r.type).min); if (st) { r.pctOk = Math.round(st.pctOk * 10) / 10; const p = fs.querySelector('[data-f="pctOk"]'); if (p) p.value = r.pctOk; } } if ((f === 'lastVac' || f === 'sampleDate') && r.lastVac && r.sampleDate) { const d = labDays(r.lastVac, r.sampleDate); if (d >= 0 && d < 2000) { r.dpv = d; const p = fs.querySelector('[data-f="dpv"]'); if (p) p.value = d; } } }
-        const c = fs.querySelector('[data-calc]'); if (c) c.innerHTML = labCalcHtml(r);
+        const c = fs.querySelector('[data-calc]'); if (c) c.innerHTML = labCalcHtml(r); $('labSure').checked = false; labFlags();
       });
+      $('labRecs').addEventListener('change', e => { const x = e.target.closest('[data-dup]'), fs = e.target.closest('[data-i]'); if (!x || !fs) return; const r = labDrafts[+fs.dataset.i]; if (!r) return; r._dup = { act: x.dataset.dup, key: (r._hits || []).map(h => h.id).join('|') }; labFlags(); });
       $('labForm').addEventListener('submit', async event => {
-        event.preventDefault(); if (!isAdmin() || !labDrafts.length) return;
+        event.preventDefault(); if (!isAdmin() || !labDrafts.length || $('labSave').disabled) return;
+        const ver = canVerify() && !(event.submitter && event.submitter.id === 'labSaveWait'), sent = [];
         const num = v => v === '' || v === null || v === undefined || !isFinite(Number(v)) ? '' : Number(v), items = [];
         for (let i = 0; i < labDrafts.length; i++) {
-          const r = labDrafts[i], tag = labDrafts.length > 1 ? ` (kết quả ${i + 1})` : '';
+          const r = labDrafts[i]; if (r._dup && r._dup.act === 'skip') continue; const tag = labDrafts.length > 1 ? ` (kết quả ${i + 1})` : '';
           if (!String(r.type || '').trim()) { altMsg($('labModalMsg'), 'Hãy chọn loại xét nghiệm' + tag + '.', true); return; }
           if (!/^\d{4}-\d{2}-\d{2}$/.test(r.sampleDate || '')) { altMsg($('labModalMsg'), 'Hãy nhập ngày lấy mẫu' + tag + '.', true); return; }
           if (num(r.gmt) === '' && !Object.keys(r.dist || {}).length) { altMsg($('labModalMsg'), 'Cần có GMT hoặc phân bố hiệu giá' + tag + '.', true); return; }
-          items.push({ type: String(r.type).trim().toUpperCase(), sampleDate: r.sampleDate, reportDate: r.reportDate || '', labCode: String(r.labCode || '').trim(), farm: String(r.farm || '').trim(), house: String(r.house || '').trim(), age: num(r.age), vaccine: String(r.vaccine || '').trim(), lastVac: r.lastVac || '', dpv: num(r.dpv), n: num(r.n), gmt: num(r.gmt), cv: num(r.cv), pctOk: num(r.pctOk), dist: r.dist || {}, note: String(r.note || '').trim() });
+          items.push({ type: String(r.type).trim().toUpperCase(), sampleDate: r.sampleDate, reportDate: r.reportDate || '', labCode: String(r.labCode || '').trim(), farm: String(r.farm || '').trim(), house: String(r.house || '').trim(), age: num(r.age), vaccine: String(r.vaccine || '').trim(), lastVac: r.lastVac || '', dpv: num(r.dpv), n: num(r.n), gmt: num(r.gmt), cv: num(r.cv), pctOk: num(r.pctOk), dist: r.dist || {}, note: String(r.note || '').trim(), sha: r.sha || '' });
+          sent.push(r);
+          if (lab.v && !labEdit && r._hits && r._hits.length) {
+            if (!r._dup) { altMsg($('labModalMsg'), 'Có kết quả trùng' + tag + '. Hãy chọn bỏ, thay kết quả cũ hay lưu riêng.', true); return; }
+            const it = items[items.length - 1]; it.seen = r._hits.map(h => h.id[0] === 'b' ? 'b' + sent.indexOf(labDrafts[+h.id.slice(1)]) : h.id);
+            if (r._dup.act.startsWith('rep:')) { const o = lab.items.find(x => x.id === r._dup.act.slice(4)); if (o) it.rep = { id: o.id, rev: o.rev, fp: o.fp }; }
+          }
         }
-        $('labSave').disabled = true;
+        if (!items.length) { closeLabModal(); showToast('Không lưu kết quả nào.'); return; }
+        if (ver && !$('labSureBox').hidden && !$('labSure').checked) { altMsg($('labModalMsg'), 'Còn điểm cần đối chiếu. Hãy tích ô xác nhận để duyệt, hoặc bấm "Lưu, duyệt sau".', true); return; }
+        $('labSave').disabled = true; $('labSaveWait').disabled = true; const unlock = () => { $('labSave').disabled = false; $('labSaveWait').disabled = false; };
+        if (labEdit) {
+          const res = await labCall({ action: 'labEdit', id: labEdit.id, rev: labEdit.rev, fp: labEdit.fp, lab: items[0], verify: ver ? 1 : 0 }, $('labModalMsg'), 'Đã lưu.'); if (!res) { unlock(); return; }
+          closeLabModal(); showToast(ver ? 'Đã sửa và duyệt phiếu.' : 'Đã sửa, phiếu đang chờ duyệt.'); loadLab(); return;
+        }
         const files = [], fmap = new Map(); let fileNote = '';
-        for (let i = 0; i < labDrafts.length; i++) {
-          const f = labDrafts[i]._file; if (!f) continue;
+        for (let i = 0; i < sent.length; i++) {
+          const f = sent[i]._file; if (!f) continue;
           if (!fmap.has(f)) { if (f.size > 9.5e6) { fmap.set(f, null); fileNote = 'Tệp ' + f.name + ' lớn hơn 9,5 MB nên không lưu bản gốc.'; } else { try { altMsg($('labModalMsg'), 'Đang chuẩn bị tệp gốc…'); files.push({ k: files.length, name: f.name, mime: f.type || '', b64: await labB64(f) }); fmap.set(f, files.length - 1); } catch (_) { fmap.set(f, null); } } }
           if (fmap.get(f) !== null && fmap.get(f) !== undefined) items[i].fileK = fmap.get(f);
         }
-        const res = await labCall(files.length ? { action: 'labAdd', items, files } : { action: 'labAdd', items }, $('labModalMsg'), 'Đã lưu vào sổ.');
-        if (!res) { $('labSave').disabled = false; return; }
-        (res.saved || []).forEach((sv, i) => { const it = { ...items[i], dist: items[i].dist, id: sv.id, row: sv.row, by: '', file: items[i].fileK !== undefined && !res.fileErr && 'fileErr' in res ? 1 : (lab.items.find(x => x.id === sv.id) || {}).file || 0 }; delete it.fileK; ['age', 'dpv', 'n', 'gmt', 'cv', 'pctOk'].forEach(k => { if (it[k] === '') it[k] = k === 'gmt' || k === 'cv' || k === 'pctOk' ? null : 0; }); const at = lab.items.findIndex(x => x.id === sv.id); if (at >= 0) lab.items[at] = it; else lab.items.push(it); });
+        const res = await labCall({ action: 'labAdd', items, ...(files.length ? { files } : {}), ...(lab.v ? { chk: 1, verify: ver ? 1 : 0 } : {}) }, $('labModalMsg'), 'Đã lưu vào sổ.', () => labFlags());
+        if (!res) { unlock(); return; }
+        (res.saved || []).forEach((sv, i) => { const it = { ...items[i], dist: items[i].dist, id: sv.id, row: sv.row, by: '', st: sv.st, rev: sv.rev, file: items[i].fileK !== undefined && !res.fileErr && 'fileErr' in res ? 1 : (lab.items.find(x => x.id === sv.id) || {}).file || 0 }; delete it.fileK; delete it.seen; delete it.rep; ['age', 'dpv', 'n', 'gmt', 'cv', 'pctOk'].forEach(k => { if (it[k] === '') it[k] = k === 'gmt' || k === 'cv' || k === 'pctOk' ? null : 0; }); const at = lab.items.findIndex(x => x.id === sv.id); if (at >= 0) lab.items[at] = it; else lab.items.push(it); });
         lab.loaded = true; closeLabModal(); renderLab(); const oldSrv = files.length && !('fileErr' in res);
         if (oldSrv) lab.items.forEach(x => { if ((res.saved || []).some(sv => sv.id === x.id)) x.file = 0; });
-        showToast('Đã lưu ' + items.length + ' kết quả xét nghiệm.' + (oldSrv ? ' Chưa lưu được phiếu gốc: máy chủ Apps Script đang chạy Code.gs cũ – hãy dán Code.gs mới, chạy capQuyenDrive và Triển khai phiên bản mới.' : res.fileErr ? ' ' + res.fileErr : fileNote ? ' ' + fileNote : ''), !!(oldSrv || res.fileErr)); loadLab();
+        showToast('Đã lưu ' + items.length + ' kết quả xét nghiệm' + (!lab.v ? '.' : ver ? ', đã duyệt.' : ', đang chờ duyệt.') + (oldSrv ? ' Chưa lưu được phiếu gốc: máy chủ Apps Script đang chạy Code.gs cũ – hãy dán Code.gs mới, chạy capQuyenDrive và Triển khai phiên bản mới.' : res.fileErr ? ' ' + res.fileErr : fileNote ? ' ' + fileNote : ''), !!(oldSrv || res.fileErr)); loadLab();
       });
       // ----- nhận tệp: bấm chọn, kéo thả, dán -----
       $('labDrop').addEventListener('click', () => { if (isAdmin()) $('labFile').click(); });
@@ -5514,7 +5687,7 @@
         else if (kind === 'finScan') { $('popBody').innerHTML = scHtml(); $('popTitle').textContent = 'Nhập từ sao kê / chứng từ'; scSum(); }
         else if (kind === 'tgList') { $('popBody').innerHTML = tgListHtml(); $('popTitle').textContent = 'Tiền gửi ngân hàng'; }
         else if (kind === 'tgBook') { $('popBody').innerHTML = tgBookHtml(arg); $('popTitle').textContent = 'Sổ tiền gửi'; tgBookPreview(); }
-        else if (kind === 'labk') { $('popBody').innerHTML = labDash.html[arg] || ''; $('popTitle').textContent = labDash.title[arg] || ''; }
+        else if (kind === 'labk') { $('popBody').innerHTML = (labDash.tag || '') + (labDash.html[arg] || ''); $('popTitle').textContent = labDash.title[arg] || ''; }
         else if (kind === 'day') { $('popBody').innerHTML = salesDayHtml(arg); $('popTitle').textContent = 'Ngày ' + dmy(arg) + ' (' + WD7[new Date(arg + 'T00:00:00Z').getUTCDay()] + ')'; }
         else {
           const el = POP[kind] && POP[kind](); if (!el) return;
@@ -6950,7 +7123,7 @@
           throw new Error(error && error.name === 'AbortError' ? 'Google phản hồi quá lâu (quá 60 giây). Hãy thử lại.' : (error instanceof SyntaxError ? 'Google trả về trang lỗi (có thể đang bận hoặc cần triển khai lại). Hãy thử lại sau vài giây.' : 'Không kết nối được máy chủ Google (mạng chập chờn hoặc Google đang bận). App sẽ tự thử lại.'));
         } finally { if (timer) clearTimeout(timer); }
         perfAdd(payload.action, Date.now() - t0, !!data.ok);
-        if (!data.ok) { const e = new Error(data.error || 'Google Sheet báo lỗi'); e.srv = true; e.conflict = !!data.conflict; throw e; }   // máy chủ đã chạy và trả lời: kết quả chắc chắn
+        if (!data.ok) { const e = new Error(data.error || 'Google Sheet báo lỗi'); e.srv = true; e.conflict = !!data.conflict; e.dups = data.dups; e.stale = !!data.stale; throw e; }   // máy chủ đã chạy và trả lời: kết quả chắc chắn
         if (!rd && data.farm && sentBody.farm && data.farm !== String(sentBody.farm).toUpperCase()) { const e = new Error('Máy chủ ghi vào trại ' + data.farm + ' thay vì ' + sentBody.farm + '. Hãy báo quản trị viên kiểm tra.'); e.srv = true; throw e; }   // đối chiếu trại thực tế
         if (data.cat && Array.isArray(data.cat.farms)) catSet(data.cat);
         if (data.v1) v1Push();
