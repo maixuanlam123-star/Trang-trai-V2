@@ -1627,7 +1627,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 23/12/2026-d<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 23/12/2026-e<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -4882,7 +4882,8 @@
         labUse().slice().sort((a, b) => (a.vaccine ? 0 : 1) - (b.vaccine ? 0 : 1)).forEach(r => { if (!r.lastVac || !/^\d{4}-\d{2}-\d{2}$/.test(r.lastVac)) return; const c = labCode(r.type); if (out.some(v => v.so && v.date === r.lastVac && (v.dis.includes(c) || !v.dis.length))) return; const same = r.vaccine ? null : [...by.values()].find(v => v.date === r.lastVac && String(v.name).toUpperCase().split(/[^A-Z0-9]+/).includes(c)), k = same ? same.date + '|' + labNorm(same.name) : r.lastVac + '|' + labNorm(r.vaccine), v = by.get(k) || { date: r.lastVac, dis: [], name: r.vaccine || '', house: '', ids: [] }; if (!v.dis.includes(c)) v.dis.push(c); v.ids.push(r.id); by.set(k, v); });
         return out.concat([...by.values()]).sort((a, b) => a.date.localeCompare(b.date));
       }
-      const labVacName = v => (v.name || 'Vaccine') + (v.dis.length ? ' (' + labDisTxt(v.dis.join('+')) + ')' : '');
+      const labVacDoubt = v => !!v.so && /^chưa chắc/i.test(v.so.d.note || '');   // ghi chú mở đầu bằng "Chưa chắc": các phiếu ghi ngày khác nhau, nơi nào nhắc tới mũi này cũng phải nói rõ
+      const labVacName = v => (v.name || 'Vaccine') + (v.dis.length ? ' (' + labDisTxt(v.dis.join('+')) + ')' : '') + (labVacDoubt(v) ? ', chưa chắc' : '');
       const labVacFor = t => { const c = labCode(t); return labVacs().filter(v => v.dis.includes(c)); };
       const labOpt = (list, cur) => list.map(([v, t]) => `<option value="${escapeHtml(v)}"${v === cur ? ' selected' : ''}>${escapeHtml(t)}</option>`).join('');
       const labRowBtn = (attr, b, v, s, cls) => `<button type="button" class="lq-row ${cls || 'pl'}" ${attr}><b>${b}</b><span class="lq-v">${v}</span>${s ? `<small>${s}</small>` : ''}</button>`;
@@ -4893,7 +4894,7 @@
         return { a, b, days, vac, gmt: both(x.gmt, y.gmt) ? { p: x.gmt, q: y.gmt, d, txt: T.elisa ? (x.gmt > 0 ? labSg(d) + labP1(Math.abs(d / x.gmt * 100)) + '%' : '–') : `${labSg(Math.round(d * 10))}${labP1(Math.abs(d))} bậc (${Math.round(d * 10) < 0 ? `còn ${labInt(Math.pow(2, d) * 100)}%` : `gấp ${(Math.round(Math.pow(2, d) * 100) / 100).toString().replace('.', ',')} lần`})` } : null,
           cv: both(x.cv, y.cv) ? { p: x.cv, q: y.cv, txt: labSg(Math.round((y.cv - x.cv) * 10)) + labP1(Math.abs(y.cv - x.cv)) + ' điểm' } : null, ok: both(x.pctOk, y.pctOk) ? { p: x.pctOk, q: y.pctOk, txt: labSg(Math.round((y.pctOk - x.pctOk) * 10)) + labP1(Math.abs(y.pctOk - x.pctOk)) + ' điểm' } : null };
       }
-      const labCmpTxt = c => { const T = labTypeInfo(c.b.type); return `${dmy(c.a.sampleDate)} → ${dmy(c.b.sampleDate)} (cách ${labInt(c.days)} ngày): ${c.gmt ? `GMT ${labGm(T, c.gmt.p)} → ${labGm(T, c.gmt.q)}, ${c.gmt.txt}` : 'thiếu GMT'}${c.cv ? `; CV ${labF1(c.cv.p)}% → ${labF1(c.cv.q)}%` : ''}${c.vac.length ? `; giữa hai lần có ${c.vac.map(v => 'vaccine ' + dmy(v.date) + (v.so ? '' : ' (ngày in trên phiếu)')).join(', ')}` : ''}.`; };
+      const labCmpTxt = c => { const T = labTypeInfo(c.b.type); return `${dmy(c.a.sampleDate)} → ${dmy(c.b.sampleDate)} (cách ${labInt(c.days)} ngày): ${c.gmt ? `GMT ${labGm(T, c.gmt.p)} → ${labGm(T, c.gmt.q)}, ${c.gmt.txt}` : 'thiếu GMT'}${c.cv ? `; CV ${labF1(c.cv.p)}% → ${labF1(c.cv.q)}%` : ''}${c.vac.length ? `; giữa hai lần có ${c.vac.map(v => 'vaccine ' + dmy(v.date) + (!v.so ? ' (ngày in trên phiếu)' : labVacDoubt(v) ? ' (chưa chắc)' : '')).join(', ')}` : ''}.`; };
 
       // ----- Diễn biến: bộ lọc bệnh, nhà, kit, thời gian, chỉ số -----
       let labTf = { type: '', house: '', kit: '', time: '0', m: 'gmt' };
@@ -4989,7 +4990,7 @@
       // ----- Lịch vaccine, lịch lấy mẫu, hiện tượng -----
       const LAB_KN = { vac: 'Vaccine', test: 'Lấy mẫu', event: 'Hiện tượng', pcr: 'Kết quả PCR', rule: 'Ngưỡng bác sĩ duyệt' };
       const labPlans = () => labSo().filter(x => (x.k === 'vac' || x.k === 'test') && x.st !== 'done').sort((a, b) => a.date.localeCompare(b.date));
-      const labSoName = x => x.k === 'vac' ? 'Vaccine ' + labVacName({ name: x.name, dis: String(x.dis || '').split('+').filter(Boolean) }).replace(/^Vaccine /, '') : x.k === 'test' ? 'Lấy mẫu' + (x.dis ? ' ' + labTypeInfo(x.dis).short : '') : x.name;
+      const labSoName = x => x.k === 'vac' ? 'Vaccine ' + labVacName({ name: x.name, dis: String(x.dis || '').split('+').filter(Boolean), so: x }).replace(/^Vaccine /, '') : x.k === 'test' ? 'Lấy mẫu' + (x.dis ? ' ' + labTypeInfo(x.dis).short : '') : x.name;
       function labSoRow(x) {
         const today = serverToday(), late = x.st !== 'done' && x.date < today, dd = x.st === 'done' ? '' : late ? `quá ${labInt(labDays(x.date, today))} ngày` : x.date === today ? 'hôm nay' : `còn ${labInt(labDays(today, x.date))} ngày`, v = x.d.val !== undefined ? ' ' + String(x.d.val).replace('.', ',') + (x.d.unit ? ' ' + x.d.unit : '') : '';
         return labRowBtn(`data-so="${escapeHtml(x.id)}"`, escapeHtml(labSoName(x) + v), dmy(x.date), [x.st === 'wait' ? 'chờ Quản trị xác nhận' : x.st === 'plan' ? 'đã xác nhận' : '', dd, escapeHtml(x.house || ''), escapeHtml(x.d.note || '')].filter(Boolean).join(' · '), late ? 'lt' : x.st === 'wait' ? 'wait' : 'pl');
