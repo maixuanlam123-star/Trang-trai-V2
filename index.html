@@ -1613,7 +1613,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z46<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 23/12/2026-a<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2266,6 +2266,7 @@
       function todayIso() { return isoVN(Date.now()); }
       function parseDate(date) { return new Date(`${date}T12:00:00+07:00`); }
       // Mọi máy cùng một bản: 3 phút một lần (và khi mở lại app) hỏi GitHub bản index.html mới nhất; khác bản đang chạy thì tải lại (sw.js đã cất sẵn bản mới)
+      // ĐẶT TÊN BẢN CHỈ GỒM CHỮ (23/12/2026-a, -b … -z, -aa): các trang z1–z39 còn mở trên máy ai đó không hiểu tên có số (z44) nên không tự cập nhật
       const APP_VER = ((document.querySelector('.copyright') || {}).textContent || '').match(/Bản (\d{2}\/\d{2}\/\d{4}-[a-z]+\d*)/)?.[1] || '';
       async function checkAppUpdate() {
         if (!APP_VER || !window.appUpdate || !(location.protocol === 'https:' || location.hostname === 'localhost') || /google(usercontent)?\.com$/.test(location.hostname)) return;

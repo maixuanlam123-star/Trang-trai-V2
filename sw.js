@@ -25,6 +25,14 @@ self.addEventListener('fetch', function (e) {
   if (url.origin === self.location.origin && /\.gs$/.test(url.pathname)) return;   // Code.gs: không lưu
   if (!keep(url)) return;                                                // trang khác: để trình duyệt tự xử lý, không lưu
   var page = req.mode === 'navigate';
+  // App tự hỏi "có bản mới chưa" (checkAppUpdate): luôn lấy từ mạng, cất xong mới trả lời để lần tải lại ngay sau đó mở đúng bản mới
+  if (!page && url.origin + url.pathname === self.registration.scope) {
+    e.respondWith(fetch(req).then(function (res) {
+      if (!res.ok) return res;
+      return caches.open(CACHE).then(function (c) { return c.put(new Request(self.registration.scope), res.clone()); }).catch(function () {}).then(function () { return res; });
+    }));
+    return;
+  }
   var key = page ? new Request(new URL('./', self.registration.scope).href) : req;
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(key, { ignoreSearch: page }).then(function (old) {
