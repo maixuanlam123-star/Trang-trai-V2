@@ -1613,7 +1613,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z45<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 15/12/2026-z46<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -4599,7 +4599,8 @@
       const labDm = iso => iso ? iso.slice(8) + '/' + iso.slice(5, 7) : '';
       const labF1 = v => (Math.round(v * 10) / 10).toString().replace('.', ',');
       // Đánh giá một kết quả: good / warn / bad
-      function labAssess(r) {
+      function labAssess(r0) {
+        const r = { ...r0 }; ['gmt', 'cv', 'pctOk'].forEach(k => { if (r[k] === null || r[k] === '') r[k] = NaN; });   // ô để trống trong Sheet là 'không có số', không phải số 0
         const T = labTypeInfo(r.type), st = labDistStats(r.dist, T.min);
         const gmt = isFinite(r.gmt) ? r.gmt : (st ? st.gmt : NaN), cv = isFinite(r.cv) ? r.cv : (st ? st.cv : NaN);
         const pctOk = st ? st.pctOk : (isFinite(r.pctOk) ? r.pctOk : NaN), n = r.n || (st ? st.n : 0);
@@ -4627,7 +4628,7 @@
         const groups = {};
         recs.forEach(r => { const k = (r.type || '?') + '|' + String(r.house || '').toLowerCase().replace(/\s+/g, ''); (groups[k] = groups[k] || []).push(r); });
         Object.keys(groups).forEach(k => {
-          const list = groups[k], r = list[list.length - 1], prev = list.length > 1 ? list[list.length - 2] : null, T = labTypeInfo(r.type), a = labAssess(r);
+          const list = groups[k], r = list[list.length - 1], p0 = list.length > 1 ? list[list.length - 2] : null, prev = p0 && { ...p0, gmt: labAssess(p0).gmt }, T = labTypeInfo(r.type), a = labAssess(r);
           const where = r.house ? ` (${r.house})` : '', since = labDays(r.sampleDate, today);
           const dpvNow = r.lastVac ? labDays(r.lastVac, today) : (r.dpv ? r.dpv + since : null);
           out.groups.push({ key: k, type: r.type, house: r.house, latest: r, prev, assess: a, count: list.length, dpvNow });
@@ -4710,7 +4711,7 @@
         return `<div class="lab-hist" aria-label="Phân bố hiệu giá">${cols.join('')}</div><p class="alt-note" style="margin:4px 0 0">${T.elisa ? 'Trục ngang là nhóm hiệu giá ELISA (Group), số trên cột là số mẫu. Nhóm 0 là âm tính.' : `Trục ngang là hiệu giá (log2), số trên cột là số mẫu. Cột vàng là dưới mức bảo hộ ${T.min}.`}</p>`;
       }
       function labTrendSvg(groups) {
-        groups = groups.map(g => ({ ...g, list: g.list.filter(r => !labTypeInfo(r.type).elisa) })).filter(g => g.list.length);   // biểu đồ theo thang HI log2: không vẽ ELISA
+        groups = groups.map(g => ({ ...g, list: g.list.filter(r => !labTypeInfo(r.type).elisa).map(r => ({ ...r, gmt: labAssess(r).gmt })).filter(r => isFinite(r.gmt)) })).filter(g => g.list.length);   // biểu đồ theo thang HI log2: không vẽ ELISA
         const pts = groups.flatMap(g => g.list.filter(r => isFinite(r.gmt))); if (!pts.length) return '<p class="alt-note">Chưa có số liệu.</p>';
         const cw = ($('labTrend') && $('labTrend').clientWidth) || 640, W = Math.max(300, Math.min(900, cw)), H = W < 500 ? 210 : 250, L = 34, R = 12, Tp = 14, B = 28, dayN = iso => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5;
         let d0 = Math.min(...pts.map(r => dayN(r.sampleDate))), d1 = Math.max(...pts.map(r => dayN(r.sampleDate)));
