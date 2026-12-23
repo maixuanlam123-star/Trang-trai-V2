@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '23/12/2026-u';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '23/12/2026-v';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -449,7 +449,7 @@ let SHEET_SALES = 'XUẤT HÀNG';
 let SHEET_FIN = 'THU CHI';
 // XUẤT HÀNG: A ngày | B trứng trắng | C đơn giá | D tiền trắng | E trứng vỡ | F trứng đỏ | G đơn giá đỏ | H tiền đỏ | I tổng tiền | K..N bảng theo đợt, O tên đợt
 // THU CHI:  chi = A ngày, B nội dung, C thành tiền, D mục chi phí;  thu = F ngày, G nội dung, H thành tiền;  góp vốn = I..L (công thức, chỉ đọc)
-const FIN_ACTIONS = { finList: 0, labList: 0, labFile: 0, labHist: 0, labAdd: 1, labDel: 1, labEdit: 1, labVerify: 1, salesSet: 1, periodSet: 1, periodClear: 1, finAdd: 1, finAddMany: 1, finEdit: 1, finClear: 1, tcCfgSet: 1, dupOkAdd: 1, tgSettle: 1 };
+const FIN_ACTIONS = { finList: 0, labList: 0, labFile: 0, labHist: 0, labAdd: 1, labDel: 1, labEdit: 1, labVerify: 1, labSo: 1, labFilePut: 1, salesSet: 1, periodSet: 1, periodClear: 1, finAdd: 1, finAddMany: 1, finEdit: 1, finClear: 1, tcCfgSet: 1, dupOkAdd: 1, tgSettle: 1 };
 
 function dateKeyAny_(v, tz) {
   if (v instanceof Date) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
@@ -734,7 +734,7 @@ function labHist_(ss, body) {
   const id = String(body.id || ''), sh = labTab_(ss, LAB_AUDIT, LAB_AUDIT_HEAD, false), n = sh ? Math.max(0, sh.getLastRow() - 1) : 0, tz = ss.getSpreadsheetTimeZone(), out = [];
   if (id && n) sh.getRange(2, 1, n, LAB_AUDIT_HEAD.length).getValues().forEach(function (x) {
     if (String(x[1]) !== FARM_ || String(x[2]) !== id) return;
-    let old = null; try { if (x[9]) old = labRow_(JSON.parse(String(x[9])), tz, 0); } catch (e) { old = null; }
+    let old = null; try { const j = x[9] ? JSON.parse(String(x[9])) : null; if (Array.isArray(j)) old = labRow_(j, tz, 0); } catch (e) { old = null; }
     out.push({ t: labTxt_(x[0]), act: String(x[3] || ''), from: Number(x[4]) || 0, to: Number(x[5]) || 0, who: String(x[6] || ''), why: String(x[8] || ''), old: old });
   });
   return out_({ ok: true, id: id, hist: out });
@@ -751,7 +751,7 @@ function labList_(ss, who, fresh) {
       const o = labRow_(x, tz, 2 + i), s = labState_(M, o); Object.keys(s).forEach(function (k) { o[k] = s[k]; }); labs.push(o);
     });
   }
-  const res = { ok: true, labv: 1, labs: labs, role: who.role, today: todayVn_(), gen: gen };
+  const res = { ok: true, labv: 2, labs: labs, so: labSoList_(ss), role: who.role, today: todayVn_(), gen: gen };
   cachePut_('labList', gen, res);
   return out_(res);
 }
@@ -812,6 +812,15 @@ function labWrite_(ss, who, action, body) {
       m.rev = s.rev + 1; if (on) { M.map[id] = m; labConfirm_(ss, sh, M, id, row, who); } else { m.st = 'needs_review'; m.by = ''; m.at = ''; labMetaPut_(M, id, m); }
       return out_({ ok: true, id: id, st: on ? 'ok' : 'wait', rev: m.rev });
     }
+    if (action === 'labFilePut') {   // gắn phiếu gốc cho kết quả chưa có tệp (không thay tệp đã có)
+      const f = body.file || {}; if (String(all[at][18] || '')) return reject_('kết quả này đã có phiếu gốc.');
+      if (!f.b64 || String(f.b64).length > 14e6 || !/^(application\/pdf|image\/)/.test(String(f.mime || ''))) return reject_('chỉ nhận tệp PDF hoặc ảnh dưới 10 MB.');
+      let fid = ''; try { fid = labFolder_().createFile(Utilities.newBlob(Utilities.base64Decode(String(f.b64)), cleanText_(f.mime, 80), cleanText_(f.name, 120) || 'phieu-xet-nghiem')).getId(); }
+      catch (e) { return reject_('chưa lưu được tệp vào Google Drive (' + (e && e.message || e) + ').'); }
+      labLog_(ss, who, id, 'gắn phiếu gốc', s.rev, s.rev + 1, '', null, body.opId);
+      sh.getRange(row, 19).setValue(fid); m.rev = s.rev + 1; if (/^[0-9a-f]{64}$/.test(String(f.sha || ''))) m.sha = f.sha; labMetaPut_(M, id, m);
+      return out_({ ok: true, id: id, rev: m.rev });
+    }
     const r = labClean_(body.lab || {}, '', true); if (r.err) return reject_(r.err);
     labLog_(ss, who, id, 'sửa', s.rev, s.rev + 1, body.why, all[at], body.opId);
     m.st = 'needs_review'; m.rev = s.rev + 1; m.by = ''; m.at = ''; labMetaPut_(M, id, m);   // về "chờ duyệt" TRƯỚC khi đổi số: lỗi giữa chừng thì phiếu không lọt vào biểu đồ
@@ -862,7 +871,69 @@ function labWrite_(ss, who, action, body) {
     const raw = sh.getRange(row, 1, 1, LAB_HEAD.length).getValues()[0], o = labRow_(raw, tz, row), e = { id: id, row: row, raw: raw, o: o, s: labState_(M, o), type: c.type, code: c.code, house: c.house, sd: c.sd, sha: c.sha };
     if (t) cur[cur.indexOf(t)] = e; else cur.push(e);
   });
-  return out_({ ok: true, labv: 1, saved: saved, fileErr: fileErr });
+  return out_({ ok: true, labv: 2, saved: saved, fileErr: fileErr });
+}
+// ----- Sổ theo dõi của mục Xét nghiệm (máy chủ 23/12/2026-v): tab LAB_SO, chung các trại, chỉ tạo khi ghi lần đầu -----
+// Loại: vac (vaccine) · test (lịch lấy mẫu) · event (hiện tượng, cám, nước, nhiệt độ…) · pcr (kết quả PCR nhập tay) · rule (ngưỡng bác sĩ đã duyệt) · fb (phản hồi cảnh báo)
+// Trạng thái: wait (kế hoạch chờ Quản trị xác nhận) · plan (kế hoạch đã xác nhận) · done (đã làm / đã ghi) · void (đã bỏ). Không xoá dòng; mọi thay đổi vào LAB_AUDIT.
+const LAB_SO = 'LAB_SO', LAB_SO_HEAD = ['Mã', 'Trại', 'Loại', 'Ngày', 'Nhà/đàn', 'Bệnh', 'Nội dung', 'Chi tiết (JSON)', 'Trạng thái', 'Phiên bản', 'Người ghi', 'Ghi lúc', 'schemaVersion'];
+const LAB_SO_KIND = { vac: 1, test: 1, event: 1, pcr: 1, rule: 1, fb: 1 };
+function labSoRow_(x, row, tz) {
+  let d = {}; try { d = JSON.parse(String(x[7] || '{}')) || {}; } catch (e) { d = {}; }
+  return { row: row, id: String(x[0]), k: String(x[2]), date: dateKeyAny_(x[3], tz) || labTxt_(x[3]), house: labTxt_(x[4]), dis: labTxt_(x[5]), name: labTxt_(x[6]), d: d, st: String(x[8]), rev: Number(x[9]) || 0, by: labTxt_(x[10]), at: labTxt_(x[11]) };
+}
+function labSoRead_(ss) {
+  const sh = labTab_(ss, LAB_SO, LAB_SO_HEAD, false), n = sh ? Math.max(0, sh.getLastRow() - 1) : 0, tz = ss.getSpreadsheetTimeZone(), out = [];
+  if (n) sh.getRange(2, 1, n, LAB_SO_HEAD.length).getValues().forEach(function (x, i) { if (String(x[1]) === FARM_ && String(x[0] || '').trim()) out.push(labSoRow_(x, 2 + i, tz)); });
+  return out;
+}
+function labSoList_(ss) { return labSoRead_(ss).filter(function (o) { return o.st !== 'void'; }).map(function (o) { delete o.row; return o; }); }
+function labSoClean_(k, it, st) {   // trả { o } hoặc { err }
+  const d = String(it.date || ''), today = todayVn_(), t = function (v, n) { return cleanText_(v, n); }, o = { k: k, date: d, house: t(it.house, 60), dis: t(it.dis, 24).toUpperCase(), name: t(it.name, 120), d: {} }, src = it.d && typeof it.d === 'object' ? it.d : {};
+  if (!isDate_(d)) return { err: 'ngày không hợp lệ.' };
+  if ((k === 'event' || k === 'pcr' || k === 'fb' || st === 'done') && k !== 'rule' && d > today) return { err: 'việc đã làm thì ngày không được sau hôm nay.' };
+  const num = function (v, max) { if (v === '' || v === null || v === undefined) return null; const z = Number(v); return isFinite(z) && z >= 0 && z <= max ? Math.round(z * 100) / 100 : NaN; };
+  ({ vac: ['lot', 'note'], test: ['note'], event: ['unit', 'note'], pcr: ['sample', 'kit', 'ct', 'qc', 'note'], rule: ['source', 'vet', 'kit'], fb: ['key', 'say', 'note'] })[k].forEach(function (f) { const v = t(src[f], 200); if (v) o.d[f] = v; });
+  if (k === 'vac' && !o.name && !o.dis) return { err: 'hãy nhập tên vaccine hoặc bệnh.' };
+  if (k === 'event') { if (!o.name) return { err: 'hãy ghi hiện tượng.' }; const v = num(src.val, 1e7); if (v !== v) return { err: 'số đo không hợp lệ.' }; if (v !== null) o.d.val = v; }
+  if (k === 'pcr') { if (!o.dis) return { err: 'hãy nhập tác nhân xét nghiệm.' }; if (!o.name) return { err: 'hãy ghi kết luận của phòng xét nghiệm.' }; }
+  if (k === 'fb' && (!o.d.key || ['huuich', 'nham', 'chuaro', 'nguyennhan'].indexOf(o.d.say) < 0)) return { err: 'phản hồi không hợp lệ.' };
+  if (k === 'rule') {
+    const a = num(src.min, 1e6), b = num(src.good, 1e6);
+    if (!o.dis) return { err: 'hãy chọn loại xét nghiệm.' }; if (!(a > 0) || !(b >= a)) return { err: 'mức tốt phải bằng hoặc cao hơn mức bảo hộ, và đều lớn hơn 0.' };
+    if (!/ELISA/.test(o.dis) && b > 20) return { err: 'ngưỡng HI ghi theo log2, không quá 20.' };
+    if (!o.d.vet || !o.d.source) return { err: 'ngưỡng phải có tên bác sĩ thú y duyệt và nguồn.' }; o.d.min = a; o.d.good = b;
+  }
+  return { o: o };
+}
+function labSoWrite_(ss, who, body) {
+  const boss = labBoss_(who), all = labSoRead_(ss), act = String(body.act || 'put'), cur = body.id ? all.filter(function (x) { return x.id === String(body.id); })[0] : null;
+  if (body.id && (!cur || cur.st === 'void')) return reject_('không thấy mục này (có thể đã bỏ).');
+  if (cur && Number(body.rev) !== cur.rev) return out_({ ok: false, stale: 1, error: 'Không được lưu: mục này vừa được sửa ở nơi khác. Hãy xem lại số mới rồi làm lại.' });
+  const kind = cur ? cur.k : String(body.kind || ''); if (!Object.prototype.hasOwnProperty.call(LAB_SO_KIND, kind)) return reject_('loại ghi không hợp lệ.');
+  if (kind === 'rule' && !boss) return reject_('chỉ tài khoản Quản trị mới nhập được ngưỡng bác sĩ duyệt.');
+  const planK = kind === 'vac' || kind === 'test'; let o, st, why = '';
+  if (act === 'st') {
+    if (!cur) return reject_('không thấy mục này.'); st = String(body.st || ''); o = cur;
+    if (['plan', 'done', 'void'].indexOf(st) < 0 || (st !== 'void' && !planK)) return reject_('trạng thái không hợp lệ.');
+    if (st === 'plan' && !boss) return reject_('chỉ tài khoản Quản trị mới xác nhận được kế hoạch.');
+    if (st === 'done') { const c = labSoClean_(kind, { date: body.date || cur.date, house: cur.house, dis: cur.dis, name: cur.name, d: cur.d }, 'done'); if (c.err) return reject_(c.err); if (body.date && body.date !== cur.date) c.o.d.plan = cur.date; o = c.o; }
+    why = { plan: 'xác nhận kế hoạch', done: 'đánh dấu đã làm', void: 'bỏ' }[st];
+  } else {
+    st = planK ? (body.st === 'done' ? 'done' : boss ? 'plan' : 'wait') : 'done';
+    const c = labSoClean_(kind, body.item || {}, st); if (c.err) return reject_(c.err); o = c.o; why = cur ? 'sửa' : 'thêm';
+    if (cur && cur.d.plan) o.d.plan = cur.d.plan;
+    if (kind === 'vac' && body.sure !== 1) { const h = all.filter(function (x) { return x !== cur && x.k === 'vac' && x.st !== 'void' && x.date === o.date && labNorm_(x.house) === labNorm_(o.house) && labNorm_(x.name + x.dis) === labNorm_(o.name + o.dis); })[0]; if (h) return out_({ ok: false, dup: 1, twin: h.id, error: 'Chưa lưu: đã có mũi vaccine này cùng ngày, cùng nhà. Bấm lưu lần nữa nếu đúng là hai mũi khác nhau.' }); }
+    if (kind === 'fb' && !cur) { const h = all.filter(function (x) { return x.k === 'fb' && x.st !== 'void' && x.d.key === o.d.key; })[0]; if (h) { return labSoPut_(ss, who, h, o, 'done', 'sửa', body); } }
+  }
+  return labSoPut_(ss, who, cur, o, st, why, body);
+}
+function labSoPut_(ss, who, cur, o, st, why, body) {
+  const sh = labTab_(ss, LAB_SO, LAB_SO_HEAD, true), row = cur ? cur.row : sh.getLastRow() + 1, id = cur ? cur.id : 'S' + Utilities.formatDate(new Date(), TZ_VN, 'yyMMddHHmmss') + row, rev = (cur ? cur.rev : 0) + 1;
+  labLog_(ss, who, id, why, rev - 1, rev, '', null, body.opId);
+  if (cur) { const a = ss.getSheetByName(LAB_AUDIT); a.getRange(a.getLastRow(), 10).setValue(JSON.stringify({ k: cur.k, date: cur.date, house: cur.house, dis: cur.dis, name: cur.name, d: cur.d, st: cur.st })); }
+  sh.getRange(row, 1, 1, LAB_SO_HEAD.length).setValues([[id, FARM_, o.k, "'" + o.date, lit_(o.house), lit_(o.dis), lit_(o.name), JSON.stringify(o.d), st, rev, lit_(who.name), labNow_(), LAB_SCHEMA]]);
+  return out_({ ok: true, id: id, st: st, rev: rev });
 }
 function labFolder_() {
   const it = DriveApp.getFoldersByName(LAB_FOLDER);
@@ -918,7 +989,8 @@ function finWrite_(ss, who, action, body) {
     return out_({ ok: true, tcCfg: cfg });
   }
 
-  if (action === 'labAdd' || action === 'labDel' || action === 'labEdit' || action === 'labVerify') return labWrite_(ss, who, action, body);
+  if (action === 'labAdd' || action === 'labDel' || action === 'labEdit' || action === 'labVerify' || action === 'labFilePut') return labWrite_(ss, who, action, body);
+  if (action === 'labSo') return labSoWrite_(ss, who, body);
 
   if (action === 'salesSet') {
     const sheet = ss.getSheetByName(SHEET_SALES);
@@ -2435,7 +2507,7 @@ function v1sAfterWrite_(action, finAct) {
 // rồi app tự gọi 'v1Push' (gửi được cả khi vừa đóng app). Lỡ thì máy đang mở app khác gọi hộ (cờ v1 trong 'subs'), cuối cùng là lần đối chiếu ~23h30.
 let V1BG_ = false;
 const V1S_DUE = 'v1sDue';
-function v1sHas_(who, action) { return FARM_ === 'QN1' && !(who && who.role === 'entry') && ['tcCfgSet', 'dupOkAdd', 'setConfig', 'rejectSub', 'labVerify'].indexOf(action) < 0 && v1sOn_(); }   // các thao tác này không đổi số liệu trong sổ
+function v1sHas_(who, action) { return FARM_ === 'QN1' && !(who && who.role === 'entry') && ['tcCfgSet', 'dupOkAdd', 'setConfig', 'rejectSub', 'labVerify', 'labSo'].indexOf(action) < 0 && v1sOn_(); }   // các thao tác này không đổi số liệu trong sổ
 function v1sDueGet_() { try { return JSON.parse(CacheService.getScriptCache().get(V1S_DUE) || 'null'); } catch (e) { return null; } }
 function v1sDuePut_(d) { try { CacheService.getScriptCache().put(V1S_DUE, JSON.stringify(d), 21600); } catch (e) { /* lần 23h30 chép bù */ } }
 function v1sKind_(action, finAct) { return /^lab/.test(action) ? 'L' : !finAct ? 'F' : action === 'salesSet' || action === 'periodSet' || action === 'periodClear' ? 'X' : 'M'; }
