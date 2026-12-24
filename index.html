@@ -221,6 +221,9 @@
     .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .toolbar-actions .button { font-size: .84rem; padding: 8px 10px; }
     .history-toolbar { flex-wrap: nowrap; align-items: flex-start; } .history-toolbar > div:first-child { min-width: 0; } .toolbar-actions { flex: none; flex-wrap: nowrap; gap: 6px; } .tb-ib { position: relative; color: var(--green-800); } .tb-ib:hover { background: var(--green-100); } .tb-ib .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .history-toolbar.bk-bar { align-items: center; margin-bottom: 8px; } .bk-bar > div:first-child { flex: 1 1 auto; }
+    .bk-list { max-height: 46vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; margin: 12px 0; } .bk-list[hidden] { display: none; }
+    .bk-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px; cursor: pointer; } .bk-row.no { cursor: default; } .bk-row input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; } .bk-row.no input { visibility: hidden; } .bk-row > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; } .bk-row b { white-space: nowrap; } .bk-row small { display: block; color: var(--muted); } .bk-row small.w { color: #b3391c; } @media (max-width: 480px) { .bk-row { flex-wrap: wrap; row-gap: 2px; } .bk-row > span { flex: 1 1 calc(100% - 44px); } .bk-row > b { margin-left: 30px; } }
     .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: 12px; }
     table { width: 100%; min-width: 1000px; border-collapse: collapse; font-size: .88rem; }
     th { text-align: left; padding: 11px 12px; font-size: .78rem; color: #526157; background: #f7efe0; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -1628,7 +1631,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 24/12/2026-b<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 24/12/2026-c<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1735,6 +1738,7 @@
       <article class="card rep-card sales-book sales-day">
         <div class="card-head"><h2>Sổ xuất hàng theo ngày</h2><span id="salesCount"></span></div>
         <div class="table-wrap"><table class="alt-table"><thead><tr><th>Ngày</th><th class="number">Trứng trắng</th><th class="number">Giá</th><th class="number hide-s">Trứng đỏ</th><th class="number hide-s">Giá đỏ</th><th class="number hide-s">Trứng vỡ</th><th class="number">Thành tiền</th><th class="admin-only"></th></tr></thead><tbody id="salesBody"></tbody></table></div>
+        <div class="history-toolbar bk-bar"><div><p class="alt-note" id="salesBkNote"></p></div><div class="toolbar-actions"><button type="button" class="fin-ib tb-ib" data-bk="sales-csv" title="Xuất CSV" aria-label="Xuất CSV Xuất hàng"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg></button><button type="button" class="fin-ib tb-ib" data-bk="sales-bak" title="Sao lưu" aria-label="Sao lưu Xuất hàng"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.6A3.8 3.8 0 0 1 17.5 18"/><path d="M12 12v8M9 15l3-3 3 3"/></svg></button><button type="button" class="fin-ib tb-ib admin-only" data-bk="sales-imp" title="Nhập bản sao" aria-label="Nhập bản sao Xuất hàng"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M12 4v11M8 11l4 4 4-4"/></svg></button></div></div>
         <div class="sales-list" id="salesList"></div>
         <button type="button" class="button button-secondary sales-more" id="salesMore" hidden>Xem thêm tháng trước</button>
         <div class="pager" id="salesPager"></div>
@@ -1803,7 +1807,7 @@
       <article class="card rep-card fin-book">
         <div class="fin-top"><div class="range-btns" id="finKind" role="group" aria-label="Sổ chi hay sổ thu"><button type="button" data-k="chi" class="on">Chi</button><button type="button" data-k="thu">Thu</button></div><span class="fin-sp"></span><button type="button" class="fin-ib" id="finSrchBtn" aria-label="Tìm kiếm" title="Tìm kiếm" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><button type="button" class="fin-ib" id="finCatBtn" aria-label="Lọc theo mục" title="Lọc theo mục"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></button></div>
         <div class="fin-srch" id="finSrch" hidden><input id="finQ" placeholder="Tìm nội dung hoặc số tiền" autocomplete="off" aria-label="Tìm nội dung hoặc số tiền"></div><label id="finCatSel" hidden>Mục<select id="finCat"></select></label>
-        <p class="alt-note" id="finSum" style="margin-bottom:8px"></p>
+        <div class="history-toolbar bk-bar"><div><p class="alt-note" id="finSum"></p></div><div class="toolbar-actions"><button type="button" class="fin-ib tb-ib" data-bk="fin-csv" title="Xuất CSV" aria-label="Xuất CSV Thu chi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg></button><button type="button" class="fin-ib tb-ib" data-bk="fin-bak" title="Sao lưu" aria-label="Sao lưu Thu chi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.6A3.8 3.8 0 0 1 17.5 18"/><path d="M12 12v8M9 15l3-3 3 3"/></svg></button><button type="button" class="fin-ib tb-ib admin-only" data-bk="fin-imp" title="Nhập bản sao" aria-label="Nhập bản sao Thu chi"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M12 4v11M8 11l4 4 4-4"/></svg></button></div></div>
         <div class="table-wrap fin-wrap"><table class="alt-table"><thead><tr><th>Ngày</th><th>Nội dung</th><th class="hide-s" id="thCat">Mục</th><th class="number">Số tiền</th><th class="admin-only"></th></tr></thead><tbody id="finBody"></tbody></table></div>
         <div class="pager" id="finPager"></div>
       </article>
@@ -2094,6 +2098,17 @@
         <div class="form-actions"><button type="button" class="button button-secondary" id="confKeep">Giữ số trong sổ</button><button type="button" class="button button-primary" id="confMine">Ghi số vừa nhập</button></div>
       </div>
     </div>
+    <div class="modal modal-center" id="bkModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="bkTitle" style="max-width:620px">
+        <button type="button" class="modal-close" id="bkClose" aria-label="Đóng">✕</button>
+        <h2 id="bkTitle"></h2>
+        <p class="modal-sub" id="bkSub"></p>
+        <div class="bk-list" id="bkList"></div>
+        <p class="alt-note" id="bkMsg" role="status" hidden></p>
+        <div class="form-actions"><button type="button" class="button button-secondary" id="bkAll">Chọn tất cả</button><button type="button" class="button button-primary" id="bkGo">Ghi vào sổ</button></div>
+      </div>
+    </div>
+    <input class="hidden-input" id="bkFile" type="file" accept="application/json,.json">
     <div class="modal modal-center" id="pwModal" hidden>
       <form class="modal-card" id="pwForm" role="dialog" aria-modal="true" aria-labelledby="pwTitle" style="max-width:440px">
         <button type="button" class="modal-close" id="pwClose" aria-label="Đóng">✕</button>
@@ -3287,7 +3302,7 @@
         // bảng
         const list = rows.slice().reverse(), pages = Math.max(1, Math.ceil(list.length / PAGE)), admin = isAdmin();
         salesPage = Math.min(Math.max(1, salesPage), pages); const shown = list.slice((salesPage - 1) * PAGE, salesPage * PAGE);
-        $('salesCount').textContent = `${rows.length} ngày`;
+        $('salesCount').textContent = $('salesBkNote').textContent = `${rows.length} ngày`;
         $('salesBody').innerHTML = shown.map(r => {
           const nf = n => numberFormat.format(n), wd = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(r.date + 'T00:00:00Z').getUTCDay()];
           // Trên điện thoại (≤ 640 px) mỗi ngày là một thẻ: ngày · thành tiền / Trắng (số quả × giá = tiền) / Đỏ (…) / Vỡ · Sửa – đủ thông tin, không vuốt ngang
@@ -5945,6 +5960,115 @@
         const rd = await finCall({ action: 'finClear', kind: dk, row, old: { date: item.date || '', text: item.text || '', amount: item.amount, cat: dk === 'chi' ? (item.cat || '') : undefined, lua: dk === 'chi' ? (item.lua || '') : undefined } }, $('finMsg'), 'Đã xóa khoản này.', 0, undo);
         if (rd) showToast('Đã xóa khoản này.'); else { renderAlt(); showToast('Chưa xóa được: ' + ($('finMsg').textContent || 'hãy thử lại.'), true); }
       });
+      // ---------- Xuất CSV / Sao lưu / Nhập bản sao cho Thu chi và Xuất hàng (24/12/2026-c) ----------
+      // Nhập bản sao = so bản sao với sổ đang có rồi liệt kê chỗ thiếu / khác; chỉ ghi những dòng Quản trị tick chọn. Không tự xoá, không tự ghi đè.
+      const BK_NAME = { fin: 'Thu chi', sales: 'Xuất hàng' }, BK_PRICE = [['price', 'giá trắng'], ['redPrice', 'giá đỏ'], ['broken', 'vỡ']];
+      let bk = null;   // { kind, rows: [{ on, no, warn, ... }], busy }
+      const toCsv = (headers, data) => '\ufeff' + [headers, ...data].map(row => row.map(csvCell).join(',')).join('\r\n');
+      function bkCsv(kind) {
+        if (kind === 'fin') {   // đúng những khoản đang hiện trong sổ (Chi hoặc Thu, theo kỳ, mục, ô tìm)
+          const chi = finKind === 'chi', rows = finFiltered().slice().reverse(), rg = finPRange();
+          if (!rows.length) { showToast('Không có khoản nào để xuất.', true); return; }
+          downloadFile(`so-${finKind}-${FK}-${todayIso()}.csv`, toCsv(['Ngày', 'Nội dung', ...(chi ? ['Mục', 'Lứa'] : []), 'Số tiền'], rows.map(r => [r.date || r.dateText, r.text, ...(chi ? [r.cat || '', r.lua || ''] : []), Math.round(r.amount)])), 'text/csv;charset=utf-8');
+          showToast(`Đã xuất ${numberFormat.format(rows.length)} khoản ${finKind}${rg ? ' · ' + rg.label : ''}.`); return;
+        }
+        const rows = salesRows(); if (!rows.length) { showToast('Không có ngày nào để xuất.', true); return; }
+        downloadFile(`xuat-hang-${FK}-${todayIso()}.csv`, toCsv(['Ngày', 'Trứng trắng', 'Giá trắng', 'Tiền trắng', 'Trứng đỏ', 'Giá đỏ', 'Tiền đỏ', 'Trứng vỡ', 'Thành tiền'], rows.map(r => [r.date, r.qty, r.price || '', r.wMoney, r.red, r.redPrice || '', r.rMoney, r.broken || 0, r.total])), 'text/csv;charset=utf-8');
+        showToast(`Đã xuất ${numberFormat.format(rows.length)} ngày xuất hàng.`);
+      }
+      function bkSave(kind) {
+        const head = { app: 'Trang trại V2', kind, version: 1, farm: FK, exportedAt: new Date().toISOString() };
+        const body = kind === 'fin' ? { chi: fin.chi.map(r => ({ date: r.date, dateText: r.dateText, text: r.text, amount: r.amount, cat: r.cat || '', lua: r.lua || '' })), thu: fin.thu.map(r => ({ date: r.date, dateText: r.dateText, text: r.text, amount: r.amount })) }
+          : { sales: salesRows().map(r => ({ date: r.date, qty: r.qty, price: r.price, red: r.red, redPrice: r.redPrice, broken: r.broken || 0 })), periods: (fin.periods || []).map(r => ({ name: r.name, stt: r.stt, label: r.label, from: r.from, to: r.to, open: r.open })) };
+        downloadFile(`sao-luu-${kind === 'fin' ? 'thu-chi' : 'xuat-hang'}-${FK}-${todayIso()}.json`, JSON.stringify({ ...head, ...body }, null, 2), 'application/json');
+        showToast('Đã tạo bản sao lưu ' + BK_NAME[kind] + '.');
+      }
+      const bkText = t => String(t || '').normalize('NFC').replace(/\s+/g, ' ').trim().toLowerCase();
+      function bkFinDiff(data) {
+        const out = [];
+        ['chi', 'thu'].forEach(k => {
+          // so theo từng khoản (hai khoản giống hệt nhau vẫn tính là hai)
+          const left = fin[k].map(r => ({ d: r.date || r.dateText || '', t: bkText(r.text), a: Math.round(r.amount) })), miss = [];
+          data[k].forEach(x => { const o = { d: x.date || x.dateText || '', t: bkText(x.text), a: Math.round(Number(x.amount) || 0) }, i = left.findIndex(y => y.d === o.d && y.t === o.t && y.a === o.a); if (i >= 0) left.splice(i, 1); else miss.push([x, o]); });
+          miss.forEach(([x, o]) => {
+            const near = left.find(y => (y.d === o.d) + (y.t === o.t) + (y.a === o.a) === 2);
+            const no = !/^\d{4}-\d{2}-\d{2}$/.test(x.date || '') ? 'Không có ngày đầy đủ, hãy nhập tay' : TG_TAG.test(String(x.text || '')) ? 'Khoản tiền gửi, hãy ghi ở ô Tiền gửi ngân hàng' : k === 'thu' && thuKindOf(x) === 'tl' ? 'Khoản bán gà loại, hãy ghi ở Trại & Lứa' : !o.a || !o.t ? 'Thiếu nội dung hoặc số tiền' : '';
+            out.push({ k, x, no, warn: near ? `Trong sổ có khoản gần giống, có thể đã sửa: ${near.t.slice(0, 60)} · ${/^\d{4}-/.test(near.d) ? dmy(near.d) : near.d} · ${vnd(near.a)}` : '' });
+          });
+        });
+        return out.sort((a, b) => String(b.x.date || '').localeCompare(String(a.x.date || '')));
+      }
+      function bkSalesDiff(data) {
+        const cur = {}; fin.sales.forEach(r => { cur[r.date] = r; });
+        return data.sales.map(x => {
+          const c = cur[x.date], set = {}, txt = []; let over = false;
+          BK_PRICE.forEach(([f, ten]) => { const v = Math.round(Number(x[f]) || 0), o = c ? Math.round(Number(c[f]) || 0) : 0; if (v <= 0 || v === o) return; set[f] = v; if (o) over = true; txt.push(`${ten} ${numberFormat.format(v)}${o ? ` (sổ đang ghi ${numberFormat.format(o)})` : ''}`); });
+          return { x, set, txt: txt.join(' · '), no: c ? '' : 'Sổ chưa có dòng cho ngày này', warn: over ? 'Ghi sẽ thay số đang có trong sổ' : '' };
+        }).filter(r => r.txt).sort((a, b) => b.x.date.localeCompare(a.x.date));
+      }
+      function bkValid(d, kind) {
+        const list = kind === 'fin' ? [d.chi, d.thu] : [d.sales];
+        return list.every(l => Array.isArray(l) && l.length <= 20000 && l.every(x => x && typeof x === 'object')) && (kind === 'fin' || d.sales.every(x => /^\d{4}-\d{2}-\d{2}$/.test(x.date)));
+      }
+      async function bkOpen(kind, file) {
+        let d; try { d = JSON.parse(await file.text()); } catch (_) { d = null; }
+        if (d && Array.isArray(d.records)) { showToast('Đây là bản sao của mục Trang trại, hãy nhập ở mục Trang trại.', true); return; }
+        if (d && d.kind !== kind && BK_NAME[d.kind]) { showToast(`Đây là bản sao ${BK_NAME[d.kind]}, hãy nhập ở mục ${BK_NAME[d.kind]}.`, true); return; }
+        if (!d || d.kind !== kind || !bkValid(d, kind)) { showToast(`Không đọc được bản sao. Hãy chọn tệp .json tạo bằng nút Sao lưu ở mục ${BK_NAME[kind]}.`, true); return; }
+        if (d.farm !== FK) { showToast(`Bản sao này của trại ${d.farm || '?'}, app đang mở trại ${FK}. Hãy đổi trại rồi nhập lại.`, true); return; }
+        const at = new Date(d.exportedAt), when = isNaN(at) ? '' : `Bản sao lúc ${at.toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' })}. `;
+        showToast('Đang so với sổ…');
+        const t0 = finLoadedAt; await loadFin(true); for (let i = 0; i < 100 && finBusy; i++) await new Promise(r => setTimeout(r, 200));
+        if (!isAdmin()) return;
+        if (finLoadedAt === t0 || fin.error) { showToast('Chưa tải được sổ mới nhất để so. Hãy kiểm tra mạng rồi thử lại.', true); return; }
+        const rows = kind === 'fin' ? bkFinDiff(d) : bkSalesDiff(d); bk = { kind, rows, busy: false };
+        $('bkTitle').textContent = 'Nhập bản sao ' + BK_NAME[kind];
+        $('bkSub').textContent = when + (rows.length ? (kind === 'fin' ? `Có ${numberFormat.format(rows.length)} khoản trong bản sao mà sổ không có.` : `Có ${numberFormat.format(rows.length)} ngày khác với sổ.`) + ' Tick khoản cần ghi lại vào sổ.' : `Sổ đang có đủ mọi ${kind === 'fin' ? 'khoản' : 'giá'} trong bản sao, không cần ghi gì.`);
+        $('bkList').innerHTML = rows.map((r, i) => { const wd = escapeHtml(dmy(r.x.date) || r.x.dateText || 'Không ngày');
+          return `<label class="sc-row bk-row k-${kind === 'fin' ? r.k : 'x'}${r.no ? ' no' : ''}"><input type="checkbox" data-bki="${i}"${r.no ? ' disabled' : ''}><span>${kind === 'fin' ? `${escapeHtml(r.x.text || '')}<small>${wd} · ${r.k === 'chi' ? 'Chi' : 'Thu'}${r.x.cat ? ' · ' + escapeHtml(r.x.cat) : ''}</small>` : `${wd}<small>${r.txt}</small>`}${r.no || r.warn ? `<small class="w">${escapeHtml(r.no || r.warn)}</small>` : ''}</span>${kind === 'fin' ? `<b class="amt-${r.k}">${vnd(Number(r.x.amount) || 0)}</b>` : ''}</label>`; }).join('');
+        $('bkList').hidden = !rows.length; altMsg($('bkMsg'), ''); $('bkModal').hidden = false; $('bkList').scrollTop = 0; bkPaint();
+      }
+      const bkBoxes = () => [...$('bkList').querySelectorAll('input[data-bki]')], bkPicked = () => bkBoxes().filter(b => b.checked && !b.disabled).map(b => bk.rows[+b.dataset.bki]);
+      const bkEasy = () => bkBoxes().filter(b => { const r = bk.rows[+b.dataset.bki]; return !r.no && !r.warn && !r.done; });   // "Chọn tất cả" không chọn khoản có cảnh báo: phải tự tick từng khoản
+      function bkPaint() {
+        if (!bk) return; const n = bkPicked().length, easy = bkEasy();
+        $('bkGo').hidden = !bk.rows.some(r => !r.no && !r.done); $('bkGo').disabled = !n || bk.busy; $('bkGo').textContent = bk.busy ? 'Đang ghi…' : n ? `Ghi ${n} ${bk.kind === 'fin' ? 'khoản' : 'ngày'} vào sổ` : 'Ghi vào sổ';
+        $('bkAll').hidden = easy.length < 2; $('bkAll').disabled = bk.busy; $('bkAll').textContent = easy.length && easy.every(b => b.checked) ? 'Bỏ chọn' : 'Chọn tất cả';
+        bkBoxes().forEach(b => { const r = bk.rows[+b.dataset.bki]; b.disabled = bk.busy || !!r.no || !!r.done; });
+      }
+      function bkClose() { if (bk && bk.busy) return; bk = null; $('bkModal').hidden = true; $('bkList').innerHTML = ''; }
+      async function bkGo() {
+        if (!bk || bk.busy || !isAdmin()) return; const c = bk, on = bkPicked(); if (!on.length) return;
+        // còn thao tác chưa rõ kết quả thì chưa ghi, tránh ghi trùng
+        if (outboxMine().length || finPatches.some(p => !p.okAt) || salesPatches.length) { altMsg($('bkMsg'), 'Đang có khoản chưa gửi xong. Chờ vài giây rồi bấm lại.', true); return; }
+        const tot = k => vnd(sumBy(on.filter(r => r.k === k), r => Math.round(Number(r.x.amount)))), nk = k => on.filter(r => r.k === k).length, over = on.filter(r => r.warn).length;
+        if (!window.confirm(c.kind === 'fin' ? `Ghi ${on.length} khoản vào Sổ thu chi?\n${nk('chi') ? `\nChi: ${nk('chi')} khoản, ${tot('chi')}` : ''}${nk('thu') ? `\nThu: ${nk('thu')} khoản, ${tot('thu')}` : ''}${over ? `\n\n${over} khoản gần giống khoản đang có trong sổ, ghi thêm có thể bị trùng.` : ''}` : `Ghi giá của ${on.length} ngày vào Sổ xuất hàng?${over ? `\n\n${over} ngày sẽ bị thay số đang có trong sổ.` : ''}`)) return;
+        c.busy = true; bkPaint(); let done = 0, why = '';
+        const ch = on.filter(r => r.k === 'chi'), th = on.filter(r => r.k === 'thu'), sl = c.kind === 'sales' ? on.slice() : [];
+        while (ch.length || th.length || sl.length) {   // máy chủ nhận tối đa 50 khoản chi + 10 khoản thu, hoặc 60 ngày xuất hàng mỗi lần
+          const a = ch.splice(0, 50), b = th.splice(0, 10), s = sl.splice(0, 60);
+          const res = s.length ? await salesWrite({ action: 'salesSet', rows: s.map(r => ({ date: r.x.date, ...r.set })) }, rows => { const m = {}; s.forEach(r => { m[r.x.date] = r.set; }); rows.forEach(x => { if (m[x.date]) Object.assign(x, m[x.date]); }); }, 'Đã ghi giá từ bản sao.')
+            : await finCall({ action: 'finAddMany', kind: 'chi', rows: a.map(r => ({ date: r.x.date, text: r.x.text, amount: Math.round(Number(r.x.amount)), cat: r.x.cat || '', lua: r.x.lua || '' })), thu: b.map(r => ({ date: r.x.date, text: r.x.text, amount: Math.round(Number(r.x.amount)) })) }, $('bkMsg'), 'Đang ghi…');
+          if (!res) { why = $(s.length ? 'priceMsg' : 'bkMsg').textContent || 'Chưa ghi được phần còn lại.'; break; }
+          a.concat(b, s).forEach(r => { r.done = true; }); done += a.length + b.length + s.length;
+        }
+        c.busy = false; loadFin(true); if (bk !== c) return;
+        // ghi dở: không cho bấm ghi tiếp trên danh sách cũ, phải so lại với sổ
+        if (why) { c.rows.forEach(r => { r.done = true; }); bkPaint(); altMsg($('bkMsg'), `${done ? `Đã ghi ${done} trên ${on.length}. ` : ''}${why.replace(/ ?Bấm lưu lại sẽ KHÔNG bị ghi trùng\./, '')} Đóng hộp này rồi nhập lại bản sao để so phần còn thiếu.`, true); return; }
+        bkClose(); showToast(c.kind === 'fin' ? `Đã ghi ${done} khoản vào Sổ thu chi.` : `Đã ghi giá ${done} ngày vào Sổ xuất hàng.`);
+      }
+      let bkKind = '';
+      document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('[data-bk]'); if (!b) return; const [kind, act] = b.dataset.bk.split('-');
+        if (!fin.loaded) { showToast('Đang tải số liệu, chờ vài giây rồi bấm lại.'); return; }
+        if (act === 'csv') bkCsv(kind); else if (act === 'bak') bkSave(kind); else if (isAdmin()) { bkKind = kind; $('bkFile').click(); }
+      });
+      $('bkFile').addEventListener('change', async () => { const f = $('bkFile').files?.[0], k = bkKind; if (f && k && isAdmin()) await bkOpen(k, f); $('bkFile').value = ''; });
+      $('bkList').addEventListener('change', bkPaint);
+      $('bkAll').addEventListener('click', () => { const l = bkEasy(), v = !l.every(b => b.checked); l.forEach(b => { b.checked = v; }); bkPaint(); });
+      $('bkGo').addEventListener('click', bkGo); $('bkClose').addEventListener('click', bkClose);
+      $('bkModal').addEventListener('click', e => { if (e.target === $('bkModal')) bkClose(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('bkModal').hidden) bkClose(); });
       // Tải lại phần đang xem khi Sheet đã đổi (gen khác) – không tải lại khi đang sửa dở
       function altEditing() { return !!(finEditRow || salesEditDate || periodEdit !== null || (document.activeElement && document.activeElement.closest && document.activeElement.closest('#periodBody, #salesBody, #finForm'))); }
       function freshen() {
@@ -7496,7 +7620,7 @@
         sync.pf = FK; changeStamp++; saveState(); saveSync();
       }
       function forceLogout(message) {
-        if (!message) sync.conf = []; sync.own = {}; $('confModal').hidden = true;
+        if (!message) sync.conf = []; sync.own = {}; $('confModal').hidden = true; try { bk = null; $('bkModal').hidden = true; } catch (_) { /* chưa khởi tạo */ }
         if (message) stashSave();   // tự bấm Đăng xuất thì không cất (đã hỏi lại ở nút Đăng xuất)
         sync.role = ''; sync.mgr = false; sync.name = ''; sync.uid = ''; sync.token = ''; sync.pending = {}; sync.flockPending = false; subs = []; pendClear();
         clearFin(); clearLab(); try { accessRows = []; $('accessModal').hidden = true; $('fdModal').hidden = true; $('txModal').hidden = true; $('seModal').hidden = true; salesEditDate = ''; } catch (_) { /* chưa khởi tạo */ }
