@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '24/12/2026-w';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '24/12/2026-x';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -2374,8 +2374,10 @@ function v1sStateSave_(st) {
   if (!st.dirty) return;
   const rows = Object.keys(st.map).sort().map(function (k) { const x = st.map[k]; return [x.g, "'" + x.k, "'" + x.sig, x.row || '', x.at || '']; });
   const old = Math.max(0, st.sh.getLastRow() - 1);
-  if (old) st.sh.getRange(2, 1, old, V1S_HEAD.length).clearContent();
+  // ghi đè trước, xoá phần thừa sau: bị ngắt giữa chừng cũng không mất dấu đã chép
   if (rows.length) st.sh.getRange(2, 1, rows.length, V1S_HEAD.length).setValues(rows);
+  if (old > rows.length) st.sh.getRange(2 + rows.length, 1, old - rows.length, V1S_HEAD.length).clearContent();
+  st.dirty = false;
 }
 function v1sPut_(st, g, k, sig, row) { st.map[g + '|' + k] = { g: g, k: k, sig: sig, row: row || 0, at: new Date() }; st.dirty = true; }
 // dòng theo ngày (sổ Trang trại, Xuất hàng): ngày ISO → số dòng
@@ -2438,9 +2440,11 @@ function v1sFin_(a, b, st, tza, tzb, ssb, log) {
       if (mine[k]) return;
       const o = want[k], f = o.fp, same = B.filter(function (y) { return y.fp === f && !claimed[y.row] && fpOfRow[y.row] === f; })[0];
       if (same) { claimed[same.row] = 1; v1sPut_(st, g, k, f, same.row); return; }
-      const row = ++last, vals = cols.map(function (c, j) { const v = o.r[c - 1]; return j === 0 ? dateCell_(v, ssb) : j === 2 ? Math.round(Number(v) || 0) : lit_(cleanText_(v, 200)); });
+      last++;   // dòng V1 vừa có người ghi (nhập thẳng ở app V1 cùng lúc), hoặc còn ghi chú mã bán gà loại → bỏ qua, không ghi đè
+      for (let t = 0; t < 200; t++) { if (g === 'T') last = cullFreeRow_(b, last); if (b.getRange(last, c0, 1, 3).getValues()[0].every(function (v) { return v === '' || v === null; })) break; last++; }
+      const row = last, vals = cols.map(function (c, j) { const v = o.r[c - 1]; return j === 0 ? dateCell_(v, ssb) : j === 2 ? Math.round(Number(v) || 0) : lit_(cleanText_(v, 200)); });
       const rg = b.getRange(row, c0, 1, cols.length);
-      rg.setValues([vals]); rg.setNumberFormats([cols.map(function (c, j) { return j === 0 ? 'dd/MM/yyyy' : j === 2 ? '#,##0' : 'General'; })]);
+      rg.setValues([vals]); fmtSafe_(rg, [cols.map(function (c, j) { return j === 0 ? 'dd/MM/yyyy' : j === 2 ? '#,##0' : 'General'; })]);
       claimed[row] = 1; v1sPut_(st, g, k, f, row); n++;
     });
   });
@@ -2527,7 +2531,7 @@ function v1sRunNow_(what, force) {
     v1sStateSave_(st);
     if (all && !res.log.some(function (x) { return /^thiếu tab/.test(x); })) pv.setProperty('v1sAll', day);
   } catch (e) { res.ok = false; res.log.push('LỖI: ' + (e && e.message || e)); }
-  finally { farmSet_(keep); }
+  finally { try { if (st) v1sStateSave_(st); } catch (e) { /* lần sau đối chiếu lại */ } farmSet_(keep); }   // lỗi giữa chừng vẫn ghi dấu phần đã chép
   try { if (st && !V1S_V1_) st.sh.getRange(1, 7, 1, 2).setValues([['Lần chép gần nhất', Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'dd/MM/yyyy HH:mm:ss') + ' · ' + what + ' · ' + (res.ok ? 'xong, ' + res.n + ' ô/dòng' : 'LỖI') + (res.log.length ? ' · ' + res.log.slice(0, 3).join(' | ') : '')]]); } catch (e) { /* bỏ qua */ }
   try { PropertiesService.getScriptProperties().setProperty('v1syncLast', JSON.stringify({ at: new Date().toISOString(), what: what, ok: res.ok, n: res.n, ms: Date.now() - at0, log: res.log.slice(0, 5) })); } catch (e) { /* bỏ qua */ }
   return res;
