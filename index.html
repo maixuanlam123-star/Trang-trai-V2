@@ -301,6 +301,7 @@
     .metric small { display: block; color: var(--muted); font-size: .74rem; }
     .modal-card h3.modal-h { font-size: .95rem; margin: 16px 0 8px; }
     .modal-card .alert-zone { margin-bottom: 0; }
+    #askModal { z-index: 96; } .ask-wrap { max-height: 46vh; overflow: auto; } .miss-box { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; } .miss-box span { flex: 1 1 240px; } .plk { margin: 4px 0 0; padding: 6px 0; display: block; } #askModal .conf-table { table-layout: auto; } #askBody td.number { white-space: nowrap; } #missBox:not([hidden]) { margin: 0 0 14px; }
     #confModal { z-index: 95; } .conf-wrap { margin: 14px 0; } .conf-table { width: 100%; min-width: 0; table-layout: fixed; } .conf-table th:first-child { width: 36%; } .conf-table td { overflow-wrap: break-word; white-space: normal; } .conf-table .khac td { font-weight: 750; } .conf-table .khac td:last-child { color: var(--green-800); }
     @media (max-width: 620px) { .metric-grid { grid-template-columns: 1fr 1fr; } .modal-card { padding: 16px; } .care-card { padding: 16px; } .care-item { flex-direction: column; gap: 6px; } }
     .alert-zone { display: grid; gap: 10px; margin-bottom: 18px; }
@@ -1632,7 +1633,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 25/12/2026-c<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 25/12/2026-d<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -1986,6 +1987,7 @@
       <div id="subsList"></div>
     </section>
 
+    <div id="missBox" role="alert" hidden></div>
     <section class="main-view alert-zone data-only no-entry" id="alertZone" aria-label="Cảnh báo" aria-live="polite"></section>
 
     <section class="main-view dashboard-grid data-only no-entry" aria-label="Biểu đồ và số liệu gần nhất">
@@ -2097,6 +2099,14 @@
         <p class="modal-sub" id="confSub"></p>
         <div class="table-wrap conf-wrap"><table class="alt-table conf-table"><thead><tr><th></th><th class="number">Trong sổ</th><th class="number">Vừa nhập</th></tr></thead><tbody id="confBody"></tbody></table></div>
         <div class="form-actions"><button type="button" class="button button-secondary" id="confKeep">Giữ số trong sổ</button><button type="button" class="button button-primary" id="confMine">Ghi số vừa nhập</button></div>
+      </div>
+    </div>
+    <div class="modal modal-center" id="askModal" hidden>
+      <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="askTitle" style="max-width:520px">
+        <h2 id="askTitle"></h2>
+        <p class="modal-sub" id="askSub"></p>
+        <div class="table-wrap conf-wrap ask-wrap"><table class="alt-table conf-table"><thead><tr id="askHead"></tr></thead><tbody id="askBody"></tbody></table></div>
+        <div class="form-actions"><button type="button" class="button button-plain" id="askLater" hidden>Để sau</button><button type="button" class="button button-secondary" id="askNo"></button><button type="button" class="button button-primary" id="askYes"></button></div>
       </div>
     </div>
     <div class="modal modal-center" id="bkModal" hidden>
@@ -2986,23 +2996,25 @@
 
       // Đời dữ liệu (gen) của máy chủ: đổi mỗi khi Sheet có thay đổi. Chỉ tải lại phần nào có gen khác bản đang có.
       let srvGen = '', srvFin = '', srvLab = '', listGen = '', finGen = '', labGen = '';   // đời dữ liệu máy chủ (chung + từng nhóm) và đời của bản đang có trong máy
-      function loadFinCache() { try { const c = JSON.parse(localStorage.getItem(FIN_KEY)); if (c && Array.isArray(c.sales)) { fin = { ...fin, ...c, loaded: true }; delete fin.gen; delete fin.av; if (c.gen && c.av === APP_VER) finGen = c.gen; } } catch (_) { /* bỏ qua */ } }
-      function clearFin() { salesPatches = []; finPatches = []; salesExpect = null; fin = { sales: [], chi: [], thu: [], holders: [], loaded: false, error: '' }; try { localStorage.removeItem(FIN_KEY); } catch (_) { /* bỏ qua */ } }
+      function loadFinCache() { try { const c = JSON.parse(localStorage.getItem(FIN_KEY)); if (c && Array.isArray(c.sales)) { fin = { ...fin, ...c, loaded: true }; delete fin.gen; delete fin.av; finRaw = { chi: fin.chi, thu: fin.thu }; if (c.gen && c.av === APP_VER) finGen = c.gen; } } catch (_) { /* bỏ qua */ } }
+      function clearFin() { salesPatches = []; finPatches = []; salesExpect.clear(); salesBase = []; finRaw = { chi: [], thu: [] }; fin = { sales: [], chi: [], thu: [], holders: [], loaded: false, error: '' }; try { localStorage.removeItem(FIN_KEY); } catch (_) { /* bỏ qua */ } }
+      const finSave = gen => { try { localStorage.setItem(FIN_KEY, JSON.stringify({ ...fin, chi: finRaw.chi, thu: finRaw.thu, sales: salesBase, gen: String(gen || ''), av: APP_VER })); } catch (_) { /* bỏ qua */ } };
       async function loadFin(fresh, pre) {
         if (!syncReady() || !sync.role || isEntry() || sync.def) return;
         if (finBusy) { finAgain = true; finAgainFresh = finAgainFresh || !!fresh; return; }
-        finBusy = true;
+        finBusy = true; const s = sessN;
         try {
-          const at0 = Date.now(), who0 = sync.uid + '|' + sync.role, data = pre || await callScript(fresh ? { action: 'finList', fresh: true } : { action: 'finList' });
-          if (who0 !== sync.uid + '|' + sync.role) { finBusy = false; if (finAgain) { finAgain = false; finAgainFresh = false; loadFin(true); } return; }   // đã đăng xuất / đổi người trong lúc tải: bỏ
+          const at0 = Date.now(), data = pre || await callScript(fresh ? { action: 'finList', fresh: true } : { action: 'finList' });
+          if (s !== sessN) return;   // đã đăng xuất / đổi người trong lúc tải: bỏ
           finPatches = finPatches.filter(p => !(p.okAt && p.okAt <= at0)); salesPatches = salesPatches.filter(p => !(p.okAt && p.okAt <= at0));
-          fin = { dupOk: Array.isArray(data.dupOk) ? data.dupOk : (fin.dupOk || []), tcCfg: data.tcCfg || null, sales: data.sales || [], periods: data.periods || [], periodTotal: data.periodTotal || null, chi: data.chi || [], thu: data.thu || [], holders: data.holders || [], sheetTotals: data.sheetTotals || null, loaded: true, error: '' };
+          fin = { dupOk: Array.isArray(data.dupOk) ? data.dupOk : (fin.dupOk || []), passLk: data.passLk || null, tcCfg: data.tcCfg || null, sales: data.sales || [], periods: data.periods || [], periodTotal: data.periodTotal || null, chi: data.chi || [], thu: data.thu || [], holders: data.holders || [], sheetTotals: data.sheetTotals || null, loaded: true, error: '' };
           if (data.gen) finGen = String(data.gen);
           if (!salesPatches.length) Object.keys(seMine).forEach(k => delete seMine[k]);
-          salesBase = salesCopy(); applySalesPatches(); applyFinPatches(); finLoadedAt = Date.now(); salesCheck(); setTimeout(outboxReplay, 0);
-          try { localStorage.setItem(FIN_KEY, JSON.stringify({ ...fin, gen: salesPatches.length || finPatches.length ? '' : String(data.gen || ''), av: APP_VER })); } catch (_) { /* bỏ qua */ }
+          salesBase = salesCopy(); finRaw = { chi: fin.chi, thu: fin.thu }; finSave(data.gen);   // bộ nhớ trên máy chỉ giữ số Sheet đã có, không giữ phần đang chờ ghi
+          if (!data.stale) salesCheck(at0); applySalesPatches(); applyFinPatches(); finLoadedAt = Date.now(); setTimeout(outboxReplay, 0);
         } catch (error) {
-          if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); finBusy = false; return; }
+          if (s !== sessN) return;
+          if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return; }
           fin.error = String(error && error.message || error);
         }
         finBusy = false; renderAlt();
@@ -3255,12 +3267,16 @@
         const box = (color, bg, label, value, sub) => `<div class="card kpi" style="--kc:${color};--kb:${bg}"><div class="k-label">${label}</div><div class="k-value">${value}</div><div class="k-sub">${sub}</div></div>`;
         const noPrice = rows.filter(r => r.noPrice);
         fillPSel(salesP, rows.map(r => r.date), 'sP');
-        const rg = periodFair(periodRange(salesP), rows.filter(r => r.date <= today && r.total > 0).map(r => r.date).pop()), cur = rows.filter(r => !rg || (r.date >= rg.from && r.date <= rg.to)), prv = rg && rg.pfrom ? rows.filter(r => r.date >= rg.pfrom && r.date <= rg.pto) : null;
+        // sản lượng và doanh thu chốt ở hai ngày khác nhau: hôm nay đã có trứng mà chưa đặt giá thì chỉ sản lượng được tính tới hôm nay
+        const lastOf = f => rows.filter(r => r.date <= today && f(r)).map(r => r.date).pop(), rg0 = periodRange(salesP), rg = periodFair(rg0, lastOf(r => r.total > 0 && !r.noPrice)), rgQ = periodFair(rg0, lastOf(r => r.qty + r.red > 0)), cur = rows.filter(r => !rg || (r.date >= rg.from && r.date <= rg.to)), dOff = (d, a) => Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+        // ngày chưa đủ giá ở giữa kỳ (thiếu giá trắng hoặc giá đỏ): bỏ đúng ngày tương ứng của kỳ trước, để hai vế doanh thu cùng số ngày
+        const hole = new Set(rg && rg.pfrom ? cur.filter(r => r.date <= today && r.noPrice).map(r => dOff(r.date, rg.from)) : []);
+        const prv = rg && rg.pfrom ? rows.filter(r => r.date >= rg.pfrom && r.date <= rg.pto && !hole.has(dOff(r.date, rg.pfrom))) : null, prvQ = rgQ && rgQ.pfrom ? rows.filter(r => r.date >= rgQ.pfrom && r.date <= rgQ.pto) : null;
         $('sPLabel').textContent = rg ? rg.label : 'Toàn bộ sổ';
         const avgOf = (list, qty, price) => { const l = list.filter(r => r[qty] > 0 && r[price] > 0), q = sumBy(l, r => r[qty]); return q ? sumBy(l, r => r[qty] * r[price]) / q : 0; };
         const pct = (c, pv) => prv === null ? '' : !pv ? `<div class="k-delta">Chưa có ${rg.prevLabel} để so sánh</div>` : (() => { const d = (c - pv) / pv * 100; if (Math.abs(d) < 0.5) return `<div class="k-delta">Không đổi so với ${rg.prevLabel}</div>`; return `<div class="k-delta"><span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(0)}%</span> so với ${rg.prevLabel}</div>`; })();
         const absd = (c, pv) => prv === null || !c || !pv ? '' : Math.round(c) === Math.round(pv) ? `<div class="k-delta">Không đổi so với ${rg.prevLabel}</div>` : `<div class="k-delta"><span class="${c >= pv ? 'up' : 'down'}">${c >= pv ? '▲ tăng ' : '▼ giảm '}${numberFormat.format(Math.abs(Math.round(c - pv)))} đ</span> so với ${rg.prevLabel}</div>`;
-        const tot = sumBy(cur, r => r.total), pTot = prv ? sumBy(prv, r => r.total) : 0, qW = sumBy(cur, r => r.qty), qR = sumBy(cur, r => r.red), pQ = prv ? sumBy(prv, r => r.qty + r.red) : 0, miss = cur.filter(r => r.noPrice).length;
+        const tot = sumBy(cur, r => r.total), totC = sumBy(cur, r => r.noPrice ? 0 : r.total), pTot = prv ? sumBy(prv, r => r.total) : 0, qW = sumBy(cur, r => r.qty), qR = sumBy(cur, r => r.red), pQ = prvQ ? sumBy(prvQ, r => r.qty + r.red) : 0, miss = cur.filter(r => r.noPrice).length;
         const aW = avgOf(cur, 'qty', 'price'), aR = avgOf(cur, 'red', 'redPrice');
         // cao nhất / thấp nhất theo ngày (chỉ tính ngày có số liệu)
         // "Thấp nhất" của doanh thu chỉ tính từ khi gà ĐẺ ĐỀU = ngày đầu tiên tỷ lệ đẻ đạt ngưỡng tối thiểu (Cảnh báo, mặc định 90%) –
@@ -3272,7 +3288,7 @@
         const fm = v => numberFormat.format(Math.round(v)) + ' đ';
         $('salesKpis').classList.add('kpis-4');
         $('salesKpis').innerHTML =
-          box('#b5391c', '#fbebdd', 'Doanh thu', moneyFull(tot), `${cur.length} ngày${miss ? ` · ${miss} ngày chưa có giá, chưa tính` : ''}${ext(cur, 'total', moneyFull, true)}${pct(tot, pTot)}`) +
+          box('#b5391c', '#fbebdd', 'Doanh thu', moneyFull(tot), `${cur.length} ngày${miss ? ` · ${miss} ngày chưa đủ giá${prv ? ', không đem so' : ''}` : ''}${ext(cur, 'total', moneyFull, true)}${pct(totC, pTot)}`) +
           box('#1f9d55', '#e8f5ec', 'Số quả xuất', numberFormat.format(qW + qR), `Trắng ${numberFormat.format(qW)} · Đỏ ${numberFormat.format(qR)}${pct(qW + qR, pQ)}`) +
           box('#7a8594', '#eceff3', 'Giá trứng trắng TB', aW ? numberFormat.format(Math.round(aW)) + ' đ' : '—', `Bình quân theo số lượng${ext(cur, 'price', fm)}${absd(aW, prv ? avgOf(prv, 'qty', 'price') : 0)}`) +
           box('#b5391c', '#fdeee4', 'Giá trứng đỏ TB', aR ? numberFormat.format(Math.round(aR)) + ' đ' : '—', `Bình quân theo số lượng${ext(cur, 'redPrice', fm)}${absd(aR, prv ? avgOf(prv, 'red', 'redPrice') : 0)}`);
@@ -3396,7 +3412,7 @@
       ['finKpis', 'finCatChart'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fdFrom(e); } }));
       let finDataMemo = null;
       function finData() {
-        const key = [fin.chi, fin.thu, fin.holders, fin.chi.length, fin.thu.length, serverToday(), finDataGen];
+        const key = [fin.passLk, fin.chi, fin.thu, fin.holders, fin.chi.length, fin.thu.length, serverToday(), finDataGen];
         if (finDataMemo && finDataMemo.key.every((v, i) => v === key[i])) return finDataMemo.val;
         const val = finDataBuild(); finDataMemo = { key, val }; return val;
       }
@@ -3405,16 +3421,20 @@
         const today = serverToday(), mark = r => ({ ...r, future: !!r.date && r.date > today, noYear: !r.date });
         capExcess = (fin.holders || []).map(h => { const n = normName(h.name); return Math.round(sumBy((fin.thu || []).filter(t => normName(t.text) === n), t => t.amount) - h.total); }).filter(v => v > 1000);
         const chi = fin.chi.map(r => { const dv = isDiv(r), dp = !dv && isDep(r), rf = !dv && !dp && isCapRefund(r); return { ...mark(r), div: dv, dep: dp, refund: rf, loanPay: !rf && !dv && !dp && isLoanPay(r) }; }), thu = fin.thu.map(r => { const k = thuKindOf(r); return { ...mark(r), kind: k, egg: k === 'egg' }; });
-        // Khoản chuyển nhầm rồi được hoàn lại: khoản CHI có chữ "chuyển sai/nhầm, hoàn lại, chuyển hoàn, hoàn tiền, trả lại" + khoản THU cùng số tiền (không phải bán trứng/góp vốn), ngày cách nhau ≤ 180 ngày.
-        // Cả cặp vẫn hiện ở Thu chi, nhưng báo cáo tài chính không tính (không phải chi phí, không phải thu nhập).
+        // Khoản chuyển nhầm rồi được hoàn lại: cả cặp vẫn hiện ở Thu chi, nhưng báo cáo tài chính không tính (không phải chi phí, không phải thu nhập).
+        // Tự ghép CHỈ khi: cùng số tiền, đủ ngày, tiền về cùng ngày hoặc sau (≤ 180 ngày), NỘI DUNG KHOẢN THU cũng nói là tiền hoàn / chuyển nhầm, và không có khoản nào khác tranh cặp.
+        // Còn lại giữ nguyên là thu / chi thật, đưa vào Kiểm tra số liệu để người dùng xác nhận (fin.passLk, lưu chung mọi máy).
         const PASS_RE = /chuy[ểe]n\s*(sai|nh[ầa]m)|ho[àa]n\s*l[ạa]i|chuy[ểe]n\s*ho[àa]n|ho[àa]n\s*ti[ềe]n|tr[ảa]\s*l[ạa]i|nh[ầa]m\s*t[àa]i\s*kho[ảa]n/;
-        const dn = r => r.date ? Date.parse(r.date + 'T00:00:00Z') / 864e5 : null, used = new Set();
-        const isPassCat = r => /chuy[ểe]n\s*nh[ầa]m|ho[àa]n\s*l[ạa]i/i.test(String(r.cat || ''));
-        chi.filter(r => !r.refund && !r.div && !r.dep && r.amount > 0 && (isPassCat(r) || PASS_RE.test(String(r.text || '').normalize('NFC').toLowerCase()))).sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))).forEach(c => {
-          const m = thu.filter(t => !used.has(t.row) && (t.kind === 'khac' || t.kind === 'hoancp') && !TG_TAG.test(String(t.text || '')) && Math.round(t.amount) === Math.round(c.amount) && (dn(t) === null || dn(c) === null || Math.abs(dn(t) - dn(c)) <= 180))
-            .sort((a, b) => (/ho[àa]n|nh[ầa]m|sai/i.test(b.text || '') - /ho[àa]n|nh[ầa]m|sai/i.test(a.text || '')) || Math.abs((dn(a) || 0) - (dn(c) || 0)) - Math.abs((dn(b) || 0) - (dn(c) || 0)))[0];
-          if (m) { used.add(m.row); c.pass = m.row; m.pass = c.row; } else c.passWant = true;
-        });
+        const dn = r => r.date ? Date.parse(r.date + 'T00:00:00Z') / 864e5 : null, says = r => PASS_RE.test(String(r.text || '').normalize('NFC').toLowerCase());
+        const isPassCat = r => /chuy[ểe]n\s*nh[ầa]m|ho[àa]n\s*l[ạa]i/i.test(String(r.cat || '')), lk = fin.passLk || {}, no = new Set((lk.no || []).map(x => x.join('>')));
+        const C = chi.filter(r => !r.refund && !r.div && !r.dep && r.amount > 0), T = thu.filter(t => (t.kind === 'khac' || t.kind === 'hoancp') && !TG_TAG.test(String(t.text || '')) && t.amount > 0);
+        [C, T].forEach(l => { const n = {}; l.filter(r => r.date).forEach(r => { let h = 5381; for (const c of String(r.text || '').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim()) h = (h * 33 ^ c.codePointAt(0)) >>> 0; const k = `${r.date}|${Math.round(r.amount)}|${h.toString(36)}`; n[k] = (n[k] || 0) + 1; r.fp = k + (n[k] > 1 ? '#' + n[k] : ''); }); });
+        const pair = (c, t, by) => { c.pass = t.row; t.pass = c.row; c.passBy = by; };
+        (lk.ok || []).forEach(([a, b]) => { const c = C.find(r => r.fp === a), t = T.find(r => r.fp === b); if (c && t && !c.pass && !t.pass) pair(c, t, 'user'); });
+        const open = C.filter(c => !c.pass && (isPassCat(c) || says(c)));
+        open.forEach(c => { c.passCand = T.filter(t => !t.pass && Math.round(t.amount) === Math.round(c.amount) && dn(t) !== null && dn(c) !== null && Math.abs(dn(t) - dn(c)) <= 180 && (dn(t) >= dn(c) || says(t))); c.sure = c.passCand.filter(t => dn(t) >= dn(c) && says(t) && !no.has(c.fp + '>' + t.fp)); });   // cặp đã bấm Gỡ: không tự ghép lại, nhưng vẫn cho ghép tay
+        open.filter(c => c.sure.length === 1 && open.filter(x => x.sure.includes(c.sure[0])).length === 1).forEach(c => pair(c, c.sure[0], 'auto'));
+        open.forEach(c => { if (!c.pass) { c.passWant = true; c.passCand = c.passCand.filter(t => !t.pass); } });
         return { chi, thu };
       }
       function renderFin() { finDataGen++;
@@ -4225,10 +4245,10 @@
         // 6b. khoản chuyển nhầm – hoàn lại
         const pp = M.passPairs.filter(o => R.all || inP(o.c) || (o.t && inP(o.t)));
         if (pp.length) out.push({ id: 'pass', bad: 1, soft: true, info: true, t: `${pp.length} cặp khoản chuyển nhầm / hoàn lại (${mf(sumBy(pp, o => o.c.amount))}) <b>không tính</b> vào báo cáo: khoản chi và khoản thu cùng số tiền triệt tiêu nhau.`, h: 'Các khoản này vẫn hiện bình thường ở trang Thu chi.',
-          rows: () => pp.flatMap(o => [{ c: [o.c.date ? dmy(o.c.date) : (o.c.dateText || '—'), o.c.text || '—', `Chi · dòng ${o.c.row}`, mf(-o.c.amount)], v: -o.c.amount }, { c: [o.t.date ? dmy(o.t.date) : (o.t.dateText || '—'), o.t.text || '—', `Thu · dòng ${o.t.row}`, mf(o.t.amount)], v: o.t.amount }]), cols: ['Ngày', 'Nội dung', 'Loại · vị trí', 'Số tiền'] });
+          rows: () => pp.flatMap(o => [{ c: [o.c.date ? dmy(o.c.date) : (o.c.dateText || '—'), o.c.text || '—', `Chi · dòng ${o.c.row}`, mf(-o.c.amount)], v: -o.c.amount }, { c: [o.t.date ? dmy(o.t.date) : (o.t.dateText || '—'), o.t.text || '—', `Thu · dòng ${o.t.row}`, mf(o.t.amount)], v: o.t.amount, lk: o.c.fp && o.t.fp ? { c: o.c.fp, t: o.t.fp, to: 'no', l: 'Gỡ cặp này' } : null }]), cols: ['Ngày', 'Nội dung', 'Loại · vị trí', 'Số tiền'] });
         const pw = M.passWant.filter(r => R.all || inP(r));
-        if (pw.length) out.push({ id: 'passWant', bad: pw.length, t: `<b>${pw.length} khoản chi có chữ "hoàn / chuyển sai" nhưng không thấy khoản thu cùng số tiền</b> (${mf(sumBy(pw, r => r.amount))}) → đang tính là chi phí.`, h: 'Nếu tiền đã được hoàn lại, hãy ghi khoản thu với đúng số tiền đó; nếu chưa hoàn thì đây đúng là khoản đang mất.',
-          rows: () => pw.map(r => ({ c: [r.date ? dmy(r.date) : (r.dateText || '—'), r.text || '—', `Chi · dòng ${r.row}`, mf(r.amount)], v: r.amount })), cols: ['Ngày', 'Nội dung', 'Vị trí', 'Số tiền'] });
+        if (pw.length) out.push({ id: 'passWant', bad: pw.length, t: `<b>${pw.length} khoản chi có chữ "hoàn / chuyển sai" chưa ghép được với khoản tiền về</b> (${mf(sumBy(pw, r => r.amount))}) → đang tính là chi phí.`, h: 'Dòng có dấu ↳ là khoản thu cùng số tiền có thể là tiền hoàn: đúng thì bấm "Ghép cặp này", báo cáo sẽ không tính cả hai. Nếu tiền đã được hoàn lại, hãy ghi khoản thu với đúng số tiền đó; nếu chưa hoàn thì đây đúng là khoản đang mất.',
+          rows: () => pw.flatMap(r => [{ c: [r.date ? dmy(r.date) : (r.dateText || '—'), r.text || '—', `Chi · dòng ${r.row}`, mf(r.amount)], v: r.amount }, ...(r.passCand || []).map(t => ({ c: [dmy(t.date), '↳ Thu: ' + (t.text || '—'), `Thu · dòng ${t.row}`, mf(t.amount)], v: 0, sd: r.date, lk: { c: r.fp, t: t.fp, to: 'ok', l: 'Ghép cặp này' } }))]), cols: ['Ngày', 'Nội dung', 'Vị trí', 'Số tiền'] });
         const early = M.opex.filter(r => r._pd && (R.all || (r._pd >= R.from && r._pd <= R.to)));
         if (early.length) out.push({ id: 'early', bad: 1, soft: true, info: true, t: `${early.length} khoản chi phí mua trước ngày bắt đầu xuất trứng (${mf(sumBy(early, r => r.amount))}, vd cám mua trữ) được tính vào chi phí ngày ${dmy(M.start)} – lúc gà bắt đầu dùng – chứ không vào tháng mua.`, h: 'Dòng tiền vẫn ghi theo ngày chi thật.',
           rows: () => early.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(r => ({ c: [dmy(r.date), r.text || '—', r.cat || '(chưa có mục)', mf(r.amount)], v: r.amount })), cols: ['Ngày chi', 'Nội dung', 'Mục', 'Số tiền'] });
@@ -4272,9 +4292,16 @@
         const E = txState && txState.e; if (!E || !E.rows) return;
         const q = ($('txQ').value || '').trim().toLowerCase(), rows = E.rows.filter(r => !q || r.c.join(' ').toLowerCase().includes(q));
         const cls = (i, n) => i === n - 1 ? 'number' : i === 2 ? 'hide-s' : '';
-        $('txBody').innerHTML = rows.map(r => `<tr>${r.c.map((c, i) => `<td class="${cls(i, r.c.length)}">${escapeHtml(String(c))}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${E.cols.length}" class="alt-note">Không có khoản nào.</td></tr>`;
+        $('txBody').innerHTML = rows.map(r => `<tr>${r.c.map((c, i) => `<td class="${cls(i, r.c.length)}">${escapeHtml(String(c))}${i === 1 && r.lk && isAdmin() ? `<button type="button" class="link-btn plk" data-plk="${escapeHtml([r.lk.c, r.lk.t, r.lk.to].join('>'))}">${r.lk.l}</button>` : ''}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${E.cols.length}" class="alt-note">Không có khoản nào.</td></tr>`;
         $('txFoot').textContent = `${rows.length} khoản · Cộng: ${moneyFull(sumBy(rows, r => r.v || 0))}`;
       }
+      $('txBody').addEventListener('click', async e => {
+        const b = e.target.closest('[data-plk]'); if (!b || !isAdmin()) return; const [c, t, to] = b.dataset.plk.split('>'); b.disabled = true;
+        try {
+          const r = await callScript({ action: 'tcCfgSet', cfg: fin.tcCfg || {}, passOp: { c, t, to } }); if (!r || !r.passLk) throw new Error('máy chủ chưa nhận bản mới, thử lại sau 5 phút.');
+          fin.passLk = r.passLk; finDataGen++; renderAlt(); $('txModal').hidden = true; showToast(to === 'ok' ? 'Đã ghép cặp, báo cáo không tính hai khoản này.' : 'Đã gỡ cặp, hai khoản được tính lại vào báo cáo.'); loadFin(true);
+        } catch (error) { b.disabled = false; if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return; } showToast('Chưa lưu được: ' + String(error && error.message || error).replace(/^Không được lưu: /, ''), true); }
+      });
       // Vốn góp: bấm một người (lát biểu đồ / chú thích / dòng bảng) → các lần góp và hoàn trả của người đó, xếp theo ngày
       function holderOpen(name) {
         const h = (fin.holders || []).find(x => x.name === name); if (!h) return;
@@ -4304,7 +4331,7 @@
         // Danh sách có cột đầu là ngày (dd/mm/yyyy): luôn xếp theo NGÀY, cũ → mới (khoản thiếu ngày xuống cuối) – không để lộn xộn
         if (E.rows && E.rows.length > 1) {
           const dk = r => { const m = /^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(r.c[0] || '')); return m ? m[3] + m[2] + m[1] : ''; };
-          if (E.rows.filter(r => dk(r)).length >= E.rows.length / 2) E.rows = E.rows.map((r, i) => ({ r, i, d: dk(r) })).sort((a, b) => (a.d || '99999999').localeCompare(b.d || '99999999') || a.i - b.i).map(o => o.r);
+          if (E.rows.filter(r => dk(r)).length >= E.rows.length / 2) E.rows = E.rows.map((r, i) => ({ r, i, d: r.sd ? r.sd.replace(/-/g, '') : dk(r) })).sort((a, b) => (a.d || '99999999').localeCompare(b.d || '99999999') || a.i - b.i).map(o => o.r);
         }
         if (fromKey) txBackStack.push(fromKey); else if (fromKey === undefined) txBackStack = [];
         txState = { key, e: E };
@@ -4332,6 +4359,8 @@
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('txModal').hidden) txClose(); });
       $('txQ').addEventListener('input', txRender);
       $('txAct').addEventListener('click', () => { const E = txState && txState.e; if (!E || !E.action) return; E.action.fn(); txClose(); renderTc(); showToast('Đã ghi nhận. Các khoản này không bị cảnh báo nữa.'); });
+      // thẻ Kiểm tra số liệu mở trong cửa sổ (nút chuông) thì nằm ngoài #tcView: phải nghe riêng, nếu không bấm "Xem danh sách" không ra gì
+      $('tcChkCard').addEventListener('click', e => { const t = e.target.closest('[data-tx]'); if (t && !t.closest('#tcView')) txOpen(t.dataset.tx); });
       $('tcView').addEventListener('click', e => { const t = e.target.closest('[data-tx]'); if (e.target.closest('[data-tgk]')) { popOpen('tgList'); return; } if (t && !e.target.closest('button, a, select, input')) txOpen(t.dataset.tx); });
 
       // ---------- thẻ Cài đặt khấu hao ----------
@@ -4377,7 +4406,7 @@
         const cfg = { rearCap: tcCfgDraft.preCap === true, cats: { ...tcCfgDraft.cats }, salv: { ...tcCfgDraft.salv }, salvF, texts: tcCfgDraft.texts.filter(t => String(t.key || '').trim()).map(t => ({ key: String(t.key).trim(), months: t.months })) };
         const before = fin.tcCfg; fin.tcCfg = cfg; tcCfgDraft = null; renderTc(); renderTcCfg();   // áp dụng ngay trên màn hình
         altMsg($('tcCfgMsg'), 'Đã áp dụng. Đang lưu lên máy chủ…');
-        try { const r = await callScript({ action: 'tcCfgSet', cfg }); if (!r || !r.tcCfg) throw new Error('tcCfgSet'); fin.tcCfg = r.tcCfg; try { localStorage.setItem(FIN_KEY, JSON.stringify(fin)); } catch (_) { /* bỏ qua */ } altMsg($('tcCfgMsg'), 'Đã lưu cài đặt khấu hao (dùng chung cho mọi máy).'); showToast('Đã lưu cài đặt khấu hao.'); }
+        try { const r = await callScript({ action: 'tcCfgSet', cfg }); if (!r || !r.tcCfg) throw new Error('tcCfgSet'); fin.tcCfg = r.tcCfg; if (finRaw.chi.length || finRaw.thu.length) finSave(''); altMsg($('tcCfgMsg'), 'Đã lưu cài đặt khấu hao (dùng chung cho mọi máy).'); showToast('Đã lưu cài đặt khấu hao.'); }
         catch (error) {
           if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return; }
           fin.tcCfg = before; renderTc(); renderTcCfg();
@@ -4754,14 +4783,15 @@
       async function loadLab() {
         if (!syncReady() || !sync.role || isEntry() || sync.def) return;
         if (labBusy) { labAgain = true; return; }
-        labBusy = true;
+        labBusy = true; const s = sessN;
         try {
-          const data = await callScript({ action: 'labList' });
+          const data = await callScript({ action: 'labList' }); if (s !== sessN) return;
           lab = { items: data.labs || [], so: data.so || [], loaded: true, error: '', v: data.labv || 0 }; if (data.gen) labGen = String(data.gen);
           try { localStorage.setItem(LAB_KEY, JSON.stringify({ items: lab.items, so: lab.so, v: lab.v })); } catch (_) { /* bỏ qua */ }
           labPendApply();
         } catch (error) {
-          if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); labBusy = false; return; }
+          if (s !== sessN) return;
+          if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return; }
           lab.error = String(error && error.message || error);
         }
         labBusy = false; if (curView === 'lab') renderLab();
@@ -5232,7 +5262,7 @@
       $('labBody').addEventListener('click', async event => {
         const del = event.target.closest('[data-labdel]');
         if (del) { event.stopPropagation(); if (!isAdmin() || !window.confirm('Xóa kết quả xét nghiệm này khỏi sổ (tab XÉT NGHIỆM)?')) return; const id = del.dataset.labdel, it = lab.items.find(x => x.id === id) || {}; if (labPend.has(id)) { showToast('Kết quả này đang ghi vào Sheet, chờ vài giây.'); return; }
-          labPend.set(id, null); labPendApply(); renderLab(); const r = await labCall({ action: 'labDel', id, ...(lab.v && it.fp ? { rev: it.rev, fp: it.fp } : {}) }, $('labListMsg'), 'Đã xóa kết quả.'); labPend.delete(id);
+          const sn = sessN; labPend.set(id, null); labPendApply(); renderLab(); const r = await labCall({ action: 'labDel', id, ...(lab.v && it.fp ? { rev: it.rev, fp: it.fp } : {}) }, $('labListMsg'), 'Đã xóa kết quả.'); if (sn !== sessN) return; labPend.delete(id);
           if (!r) { if (!sync.role) return; if (it.id && !lab.items.some(x => x.id === id)) lab.items = lab.items.concat(it); showToast('Chưa xoá được kết quả xét nghiệm. ' + $('labListMsg').textContent, true); } renderLab(); loadLab(); return; }
         const tr = event.target.closest('tr[data-lab]'); if (!tr) return; lxOpen(tr.dataset.lab);
       });
@@ -5282,7 +5312,7 @@
         const now = { st: on ? 'ok' : 'wait', chg: 0, vby: on ? sync.name || '' : '', vat: '' }; labPend.set(id, now); Object.assign(r, now); renderLab();
         const next = on && $('labQueueBody').querySelector(`.lq-row.${from}`);
         if (!on) { lxOpen(id); showToast('Đã đưa phiếu về chờ duyệt.'); } else { showToast('Đã duyệt phiếu.' + (next ? ' Đang mở phiếu tiếp theo.' : '')); lxClose(); if (next) lxOpen(next.dataset.lq); }
-        const res = await labCall(body, box, 'Đã ghi.'); labPend.delete(id); if (!sync.role) return;
+        const sn = sessN, res = await labCall(body, box, 'Đã ghi.'); if (sn !== sessN) return; labPend.delete(id);
         const cur = lab.items.find(x => x.id === id);
         if (res) { if (cur) Object.assign(cur, now, { st: res.st, rev: res.rev }); }
         else { if (cur && cur.st === now.st && cur.rev === body.rev) Object.assign(cur, keep); showToast(`Phiếu ${ten} ${on ? 'CHƯA duyệt được' : 'chưa bỏ duyệt được'}: ${box.textContent.replace(/^Không ghi được: /, '')}`, true); }
@@ -5317,7 +5347,7 @@
         altMsg(msgEl, 'Đang ghi vào Sheet…'); const key = JSON.stringify(payload, (k, v) => k === 'b64' ? String(v).length : v);
         if (!labOps.has(key)) labOps.set(key, 'lab' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
         try { const r = await callScript({ ...payload, opId: labOps.get(key) }); labOps.delete(key); altMsg(msgEl, okText || 'Đã ghi vào Sheet.'); return r; }
-        catch (error) { if (error && error.srv) labOps.delete(key); if (error && (error.stale || error.dups)) { await loadLab(); if (onErr) onErr(error); } if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return null; } altMsg(msgEl, 'Không ghi được: ' + (error && error.message || error), true); return null; }
+        catch (error) { if (error && error.old) return null; if (error && error.srv && !error.exc && !error.busy) labOps.delete(key); if (error && (error.stale || error.dups)) { await loadLab(); if (onErr) onErr(error); } if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return null; } altMsg(msgEl, 'Không ghi được: ' + (error && error.message || error), true); return null; }
       }
       // ----- đọc tệp: PDF (chữ có tọa độ) hoặc ảnh (OCR) -----
       const labScripts = {};
@@ -5582,8 +5612,9 @@
       // - Máy chủ trả lời rõ (ghi xong / từ chối): bỏ mã; lần bấm sau là ý định mới, mã mới.
       // - Đang lưu mà bấm lần nữa đúng nội dung đó: hỏi lại (ghi thêm một khoản thật giống hệt, hay chờ lần đang lưu).
       // - Tải lại trang / mất mạng giữa chừng: lần mở app sau, các thao tác chưa có kết quả được gửi lại với ĐÚNG mã cũ (máy chủ lưu mã bền vững nên không ghi trùng).
-      const OUTBOX_KEY = 'trai-v2-outbox-' + FK, OP_RE = /^(finAdd|finAddMany|finEdit|finClear|periodSet|periodClear|tgSettle)$/;
-      const opState = new Map();   // nội dung → { id, busy }
+      const OUTBOX_KEY = 'trai-v2-outbox-' + FK, OP_RE = /^(finAdd|finAddMany|finEdit|finClear|periodSet|periodClear|tgSettle|salesSet)$/, OP_ADD = /^finAdd(Many)?$/;
+      const opState = new Map();   // nội dung → { id, busy, msg }
+      const opLate = new Map();    // nội dung → giờ: khoản chưa rõ kết quả đã được app tự gửi lại xong. Bấm lưu lần nữa thì hỏi: thử lại hay thêm khoản giống hệt
       function outboxRead() { try { const l = JSON.parse(localStorage.getItem(OUTBOX_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (_) { return []; } }
       // Kiểm toán 03: KHÔNG tự bỏ thao tác chưa xác nhận. Đầy (OUTBOX_MAX) hoặc không lưu được vào máy → báo rõ và KHÔNG gửi thao tác mới.
       const OUTBOX_MAX = 30;
@@ -5601,25 +5632,51 @@
         return outboxWrite(all) ? '' : 'Máy không lưu được thao tác vào bộ nhớ (bộ nhớ trình duyệt đầy hoặc bị chặn) nên chưa ghi, để tránh mất dấu. Hãy giải phóng bộ nhớ rồi thử lại.';
       }
       function outboxDel(id) { outboxWrite(outboxRead().filter(x => x.p && x.p.opId !== id)); }
+      function outboxSet(id, o) { outboxWrite(outboxRead().map(x => x.p && x.p.opId === id ? { ...x, ...o } : x)); }
+      const opNew = () => 'op' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      const opGoing = () => new Set([...opState.values()].filter(s => s.busy).map(s => s.id));
+      const opItems = p => p.action === 'finAdd' ? [[p.kind, p]] : [...(p.rows || []).map(x => ['chi', x]), ...(p.thu || []).map(x => ['thu', x])];
+      // Khoản định ghi đang nằm trong một lần ghi TRƯỚC chưa rõ kết quả (mã khác): chưa cho ghi, kẻo lần trước gửi lại xong thành hai
+      function opClash(payload) {
+        if (!OP_ADD.test(payload.action)) return '';
+        const st = opState.get(JSON.stringify(payload)), going = opGoing(), mine = new Set(opItems(payload).map(([k, x]) => k + finKey(x)));
+        const hit = outboxMine().find(x => OP_ADD.test(x.p.action) && !going.has(x.p.opId) && !(st && st.id === x.p.opId) && opItems(x.p).some(([k, y]) => mine.has(k + finKey(y))));
+        return !hit ? '' : hit.chk ? 'Khoản này nằm trong một lần ghi trước đang cần đối soát. Hãy trả lời bảng “Cần đối soát” trước.' : 'Khoản này nằm trong một lần ghi trước chưa rõ kết quả, app đang gửi lại lần đó. Chờ vài giây rồi xem sổ trước khi ghi.';
+      }
       function opFor(payload) {
         if (!OP_RE.test(payload.action) || payload.opId) return '';
         const k = JSON.stringify(payload); let st = opState.get(k);
+        if (opLate.has(k)) {
+          if (OP_ADD.test(payload.action) && !window.confirm(`Lần ghi giống hệt trước đó đã được gửi lại xong lúc ${timeVN(opLate.get(k))}, đã có trong sổ.\n\nOK = ghi THÊM một lần nữa (khoản thật giống hệt).\nHuỷ = không ghi thêm.`)) return false;
+          opLate.delete(k);
+        }
         if (st && st.busy) {
           if (!window.confirm('Thao tác giống hệt đang được lưu.\n\nOK = ghi THÊM một lần nữa (khoản thật giống hệt).\nHuỷ = chờ lần đang lưu.')) return null;
           st = null;
         }
-        if (!st) st = { id: 'op' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10) };
-        st.busy = true; opState.set(k, st); payload.opId = st.id;
+        if (!st) st = { id: opNew() };
+        st.busy = true; opState.set(k, st); payload.opId = st.id; payload.wv = 1;   // wv: app giữ mã khi máy chủ trục trặc, máy chủ khỏi phải đoán theo nội dung
         return { k, st };
+      }
+      // Lần ghi của mã này đã rõ kết quả nhờ app tự gửi lại: bỏ mã khỏi phiên; ghi được thì báo ở biểu mẫu cũ còn đang mở
+      function opSettle(id, ok) {
+        [...opState].forEach(([k, st]) => { if (st.id !== id || st.busy) return; opState.delete(k); if (!ok) return; opLate.set(k, Date.now()); if (st.msg && st.msg.isConnected && st.msg.id !== 'bkMsg') altMsg(st.msg, 'Khoản này vừa được gửi lại xong, đã có trong sổ. Không cần bấm lưu nữa.'); });
       }
       function opDone(op) { if (op && opState.get(op.k) === op.st) opState.delete(op.k); }
       // z42: thêm / sửa / xoá khoản thu chi hiện NGAY trên màn hình, ghi vào Sheet ở nền; lỗi thì trả lại như cũ.
       // Trong lúc chờ, số tải về từ Sheet (có thể còn là số cũ) không được đè lên thay đổi đang gửi.
       let finPatches = [];   // [{ kind, row, item }]  item = null: xoá; row âm: dòng tạm của khoản vừa thêm
-      function applyFinPatches() { finPatches.forEach(p => { const l = (fin[p.kind] || []).filter(x => x.row !== p.row); if (p.item) l.push(p.item); fin[p.kind] = l; }); }
+      // Khoản vừa thêm: lượt tải có thể ĐÃ có dòng thật trước khi app nhận trả lời "đã ghi". n0 = số dòng giống hệt có sẵn lúc bấm lưu
+      // (cộng các khoản giống hệt đang chờ ghi trước nó); Sheet có nhiều hơn n0 nghĩa là khoản này đã vào sổ → bỏ dòng tạm, không cộng hai lần.
+      let finRaw = { chi: [], thu: [] };   // đúng số liệu Sheet của lượt tải gần nhất, chưa ghép phần đang chờ
+      const finKey = x => `${x.date || ''}|${Math.round(Number(x.amount) || 0)}|${String(x.text || '').replace(/\[TG-[\w-]+\]/g, '[TG]').replace(/\s+/g, ' ').trim()}`;
+      const finSeen = (kind, key) => finRaw[kind].filter(x => finKey(x) === key).length;
+      const finOnSheet = p => p.key !== undefined && finSeen(p.kind, p.key) > p.n0;
+      function applyFinPatches() { finPatches.forEach(p => { const l = (fin[p.kind] || []).filter(x => x.row !== p.row); if (p.item && !(p.row < 0 && finOnSheet(p))) l.push(p.item); fin[p.kind] = l; }); }
       const finPending = (kind, row) => finPatches.some(p => p.kind === kind && p.row === row && !p.okAt);
       function finPatchAdd(kind, row, item) {
         const at = (fin[kind] || []).findIndex(x => x.row === row), old = at >= 0 ? fin[kind][at] : null, p = { kind, row, item };
+        if (row < 0 && item) { p.key = finKey(item); p.n0 = finSeen(kind, p.key) + finPatches.filter(q => q.kind === kind && q.key === p.key && !finOnSheet(q)).length; }
         finPatches.push(p);
         if (at >= 0 && item) { fin[kind] = fin[kind].slice(); fin[kind][at] = item; } else applyFinPatches();   // sửa: giữ đúng chỗ
         // done(true, dòng thật): Sheet đã nhận → giữ số mới tới khi có số liệu tải SAU lúc này (lượt tải bắt đầu trước đó còn là số cũ);
@@ -5627,6 +5684,7 @@
         return (ok, realRow) => {
           if (!finPatches.includes(p)) return;
           if (ok) { p.okAt = Date.now(); if (realRow && realRow !== p.row) { fin[kind] = (fin[kind] || []).filter(x => x.row !== p.row); p.row = realRow; p.item = { ...p.item, row: realRow }; applyFinPatches(); } return; }
+          finPatches.forEach(q => { if (q !== p && q.kind === kind && q.key !== undefined && q.key === p.key && q.n0 > p.n0) q.n0--; });
           finPatches = finPatches.filter(x => x !== p);
           const l = (fin[kind] || []).filter(x => x.row !== row); if (old) l.push(old); fin[kind] = l.sort((a, b) => a.row - b.row);
         };
@@ -5635,7 +5693,8 @@
       let finTmpN = 0;
       function finTmpAdd(list) {   // list: [[kind, {date, text, amount, cat, lua}]]
         const ds = list.map(([kind, x]) => { const row = -(Date.now() * 100 + (finTmpN++ % 100)); return finPatchAdd(kind, row, { row, date: x.date, dateText: x.date.split('-').reverse().join('/'), text: x.text, amount: x.amount, cat: x.cat || '', lua: x.lua || '' }); });
-        return ok => ds.forEach(d => d(ok));
+        const at = { chi: 0, thu: 0 }, nth = list.map(([kind]) => [kind, at[kind]++]);
+        return (ok, _, res) => ds.forEach((d, i) => { const [k, j] = nth[i], rows = res && (k === 'chi' ? res.rows : res.thuRows); d(ok, ok && Array.isArray(rows) ? rows[j] : 0); });
       }
       // Bấm ghi xong thì cất cửa sổ đi ngay (Sheet ghi ở nền). Ghi lỗi: mở lại đúng cửa sổ đó với mọi số đã gõ; đang mở cửa sổ khác thì chờ đóng xong mới mở.
       function popPark() {
@@ -5647,12 +5706,14 @@
         }; go(); };
       }
       async function finCall(payload, msgEl, okText, tempRow, patchDone) {   // tempRow: dòng tạm đã hiện sẵn trên màn hình, bỏ đi khi có kết quả thật
-        const dropTemp = (ok, realRow) => { if (patchDone) patchDone(ok === true, realRow); if (tempRow) { ['thu', 'chi'].forEach(k => { fin[k] = (fin[k] || []).filter(x => x.row !== tempRow); }); } };
-        const op = opFor(payload);
+        const sn = sessN, dropTemp = (ok, realRow, r) => { if (patchDone) patchDone(ok === true, realRow, r); if (tempRow) { ['thu', 'chi'].forEach(k => { fin[k] = (fin[k] || []).filter(x => x.row !== tempRow); }); } };
+        const clash = opClash(payload); if (clash) { dropTemp(); altMsg(msgEl, clash, true); setTimeout(outboxReplay, 0); return null; }
+        const op = opFor(payload); if (op) op.st.msg = msgEl;
+        if (op === false) { dropTemp(); altMsg(msgEl, 'Không ghi thêm: khoản này đã có trong sổ.'); loadFin(); return null; }
         if (op === null) { dropTemp(); altMsg(msgEl, 'Đang chờ lần lưu trước…'); return null; }
         altMsg(msgEl, 'Đang ghi vào Sheet…');
         if (op) { const bad = outboxAdd(payload); if (bad) { opDone(op); dropTemp(); altMsg(msgEl, 'Chưa ghi: ' + bad, true); return null; } }
-        try { const r = await callScript(payload); if (op) { opDone(op); outboxDel(payload.opId); } altMsg(msgEl, okText || 'Đã ghi vào Sheet.'); dropTemp(true, payload.action === 'finAdd' && r ? r.row : 0);
+        try { const r = await callScript(payload); if (sn !== sessN) return null; if (op) { opDone(op); outboxDel(payload.opId); } altMsg(msgEl, okText || 'Đã ghi vào Sheet.'); dropTemp(true, payload.action === 'finAdd' && r ? r.row : 0, r);
           // Hiện ngay khoản vừa thêm (không chờ tải lại cả Sheet), rồi đồng bộ lại ngầm
           if (payload.action === 'finAdd' && r && r.row && (payload.kind === 'thu' || payload.kind === 'chi')) {
             const d = String(payload.date || ''), item = { row: r.row, date: d, dateText: d.split('-').reverse().join('/'), text: String(payload.text || ''), amount: Math.round(Number(payload.amount) || 0), cat: String(payload.cat || ''), lua: String(payload.lua || '') };
@@ -5660,11 +5721,16 @@
             renderAlt();
           }
           loadFin(); return r; }
-        catch (error) { dropTemp(); if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return null; }
-          const em = String(error && error.message || error), sure = !!(error && error.srv);
-          if (op) { if (sure) { opDone(op); outboxDel(payload.opId); } else op.st.busy = false; }   // không rõ kết quả: giữ mã để gửi lại không bị trùng
-          if (/đã thay đổi|tải lại app/.test(em)) loadFin(true);           // A10/B07: dòng trong Sheet đã đổi → tải lại
-          altMsg(msgEl, 'Không ghi được: ' + em + (op && !sure ? ' Bấm lưu lại sẽ KHÔNG bị ghi trùng.' : ''), true); return null; }
+        catch (error) {
+          if (sn !== sessN) return null;   // mã còn trong hộp chờ của tài khoản cũ, đăng nhập lại đúng người đó thì gửi tiếp
+          dropTemp(); if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return null; }
+          const em = String(error && error.message || error), sure = !!(error && error.srv && !error.exc && !error.busy && !error.unsure);   // sure: máy chủ từ chối hẳn, chắc chắn chưa ghi
+          if (op) {
+            if (sure) { opDone(op); outboxDel(payload.opId); }
+            else { op.st.busy = false; if (error.unsure) { outboxSet(payload.opId, { chk: em }); setTimeout(chkShow, 0); } else setTimeout(outboxReplay, 15000); }   // không rõ kết quả: giữ mã để gửi lại không bị trùng
+          }
+          if (/đã thay đổi|tải lại app/.test(em) || (error && error.exc)) loadFin(true);           // A10/B07: dòng trong Sheet đã đổi → tải lại; máy chủ trục trặc: xem phần nào đã vào sổ
+          altMsg(msgEl, (sure ? 'Không ghi được: ' + em : 'Chưa rõ đã ghi được chưa: ' + em + (op && !error.unsure ? ' App sẽ tự gửi lại. Bấm lưu lại sẽ KHÔNG bị ghi trùng.' : '')), true); return null; }
       }
       // gửi lại các thao tác ghi chưa có kết quả từ lần mở app trước (cùng tài khoản, cùng máy chủ, ≤ 24 giờ) – đúng mã cũ nên không ghi trùng
       let outboxBusy = false;
@@ -5678,18 +5744,22 @@
         const all = outboxRead(); if (!all.length) return;
         // chỉ gửi lại thao tác của ĐÚNG tài khoản + máy chủ này (máy chủ lưu mã thao tác bền vững nên quá 24 giờ vẫn không ghi trùng);
         // thao tác của tài khoản / máy chủ khác được GIỮ NGUYÊN để đối soát, không xoá
-        const mine = outboxMineOf(all), going = new Set([...opState.values()].filter(s => s.busy).map(s => s.id));
-        const send = mine.filter(x => !going.has(x.p.opId));   // z43: thao tác đang gửi dở (chưa có trả lời) thì không gửi thêm lần nữa
+        const mine = outboxMineOf(all), going = opGoing();
+        if (mine.some(x => x.p.action === 'salesSet')) salesRun();   // lệnh đặt giá có hàng riêng, gửi lần lượt đúng thứ tự
+        if (mine.some(x => x.chk)) setTimeout(chkShow, 0);
+        const send = mine.filter(x => !going.has(x.p.opId) && !x.chk && x.p.action !== 'salesSet');   // z43: thao tác đang gửi dở (chưa có trả lời) thì không gửi thêm lần nữa
         const other = all.length - mine.length;
         if (other) showToast(`Máy này còn ${other} thao tác ghi chưa xác nhận của tài khoản / máy chủ khác. Đăng nhập lại đúng tài khoản đó để gửi.`);
         if (!send.length) return;
-        outboxBusy = true; let done = 0, busy = false; const bad = [];
+        outboxBusy = true; const sn = sessN; let done = 0, busy = false; const bad = [];
         for (const x of send) {
-          try { await callScript(x.p); outboxDel(x.p.opId); done++; }
-          catch (e) { if (isAuthError(e)) break; if (!e || !e.srv) continue;
+          const id = x.p.opId; if (opGoing().has(id)) continue;   // người dùng vừa bấm lưu lại đúng khoản này
+          try { await callScript(x.p); if (sn !== sessN) return; outboxDel(id); opSettle(id, true); done++; }
+          catch (e) { if (sn !== sessN) return; if (isAuthError(e)) break; if (!e || !e.srv) continue;
             if (e.busy) { busy = true; break; }   // máy chủ đang bận = chưa xét tới khoản này: giữ lại, lần sau gửi tiếp
-            if (e.exc && (x.n || 0) < 4) { outboxWrite(outboxRead().map(y => y.p && y.p.opId === x.p.opId ? { ...y, n: (y.n || 0) + 1 } : y)); continue; }   // Google Sheet trục trặc: thử lại ở lần mở app sau, tối đa 5 lần
-            outboxDel(x.p.opId); bad.push(outboxName(x.p) + ': ' + String(e.message || '').replace(/^Không được lưu: /, '')); }
+            if (e.exc && (x.n || 0) < 4) { outboxSet(id, { n: (x.n || 0) + 1 }); continue; }   // Google Sheet trục trặc: thử lại ở lần mở app sau, tối đa 5 lần
+            if (e.exc || e.unsure) { outboxSet(id, { chk: e.unsure ? e.message : 'Google Sheet báo lỗi nhiều lần liền.' }); setTimeout(chkShow, 0); continue; }   // không biết đã ghi hay chưa: để người dùng đối soát, không tự bỏ
+            outboxDel(id); opSettle(id, false); bad.push(outboxName(x.p) + ': ' + String(e.message || '').replace(/^Không được lưu: /, '')); }
         }
         outboxBusy = false;
         if (busy) setTimeout(outboxReplay, 60000);
@@ -5697,44 +5767,124 @@
         else if (done) showToast(`Đã gửi lại ${done} thao tác ghi chưa xác nhận từ lần trước. Không bị ghi trùng.`);
         if (done || bad.length) loadFin(true);
       }
+      // ----- bảng hỏi dùng chung: trả true (nút chính), false (nút phụ), null (để sau) -----
+      let askFn = null; const askQ = [];
+      function askDrop() { askQ.length = 0; askFn = null; if ($('askModal')) $('askModal').hidden = true; }
+      function askList(o) { return new Promise(res => { askQ.push([o, res]); askNext(); }); }
+      function askNext() {
+        if (askFn || !askQ.length) return; const [o, res] = askQ.shift(); askFn = res;
+        $('askTitle').textContent = o.title; $('askSub').textContent = o.sub;
+        $('askHead').innerHTML = o.head.map((h, i) => `<th${i ? ' class="number"' : ''}>${escapeHtml(h)}</th>`).join('');
+        $('askBody').innerHTML = o.rows.map(r => `<tr>${r.map((c, i) => `<td${i ? ' class="number"' : ''}>${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
+        $('askNo').textContent = o.no; $('askYes').textContent = o.yes || ''; $('askYes').hidden = !o.yes; $('askLater').hidden = !o.later; $('askModal').hidden = false;
+      }
+      [['askYes', true], ['askNo', false], ['askLater', null]].forEach(([id, v]) => $(id).addEventListener('click', () => { const f = askFn; askFn = null; $('askModal').hidden = true; if (f) f(v); setTimeout(askNext, 200); }));
+      // Lần ghi không biết đã vào sổ hay chưa: so từng khoản với sổ vừa tải, người dùng quyết định. Không tự ghi, không tự xoá.
+      const chkSkip = new Set(); let chkBusy = false;
+      async function chkShow() {
+        if (chkBusy || !isAdmin() || !fin.loaded) return;
+        const x = outboxMine().find(k => k.chk && !chkSkip.has(k.p.opId)); if (!x) return;
+        chkBusy = true; const sn = sessN, t0 = finLoadedAt; loadFin(true); for (let i = 0; i < 120 && finLoadedAt === t0; i++) await new Promise(r => setTimeout(r, 250));
+        if (sn !== sessN || finLoadedAt === t0) { chkBusy = false; return; }
+        const p = x.p, add = OP_ADD.test(p.action), used = {}, list = add ? opItems(p).map(([k, y]) => { const key = finKey(y), u = k + key; used[u] = (used[u] || 0) + 1; return { k, y, has: finSeen(k, key) >= used[u] }; }) : [], miss = list.filter(o => !o.has);
+        const v = await askList({ title: 'Cần đối soát: lần ghi chưa rõ kết quả', sub: `${add ? `Bấm lưu lúc ${timeVN(x.t)} ngày ${dmy(new Date(x.t + 7 * 36e5).toISOString().slice(0, 10))}. ${miss.length ? `Sổ hiện chưa thấy ${miss.length} trên ${list.length} khoản dưới đây.` : 'Sổ đang có đủ các khoản dưới đây.'}` : outboxName(p) + ': hãy mở sổ xem đã đúng chưa rồi sửa lại nếu cần.'}`,
+          head: ['Khoản', 'Trong sổ'], rows: list.map(o => [`${o.k === 'thu' ? 'Thu' : 'Chi'} ${vnd(Number(o.y.amount) || 0)} · ${dmy(o.y.date)} · ${o.y.text}`, o.has ? 'Đã có' : 'Chưa thấy']), later: true, no: miss.length ? 'Bỏ, không ghi nữa' : 'Xong', yes: miss.length ? `Ghi ${miss.length} khoản chưa thấy` : '' });
+        chkBusy = false; if (sn !== sessN) return;
+        if (v === null) { chkSkip.add(p.opId); return; }
+        outboxDel(p.opId); opSettle(p.opId, false);
+        if (v) { const of = k => miss.filter(o => o.k === k).map(o => o.y), box = document.createElement('p'), r = await finCall({ action: 'finAddMany', kind: 'chi', rows: of('chi').map(y => ({ date: y.date, text: y.text, amount: y.amount, cat: y.cat || '', lua: y.lua || '' })), thu: of('thu').map(y => ({ date: y.date, text: y.text, amount: y.amount })) }, box, 'Đã ghi.'); showToast(r ? `Đã ghi ${miss.length} khoản.` : box.textContent, !r); }
+        setTimeout(chkShow, 500);
+      }
       // ---------- sửa giá: hiện NGAY trên màn hình, ghi vào Sheet ở nền; lỗi thì hoàn lại ----------
       // Như thu chi (finPatches): Sheet đã nhận thì đánh dấu okAt và giữ số mới tới khi có số liệu tải SAU lúc đó, để lượt tải cũ về muộn không kéo giá cũ lên màn hình.
-      let salesPatches = [];   // [{ apply(rows), okAt }]
+      // Lệnh đặt giá nằm trong hộp chờ (outbox) TRƯỚC khi hiện giá mới, gửi lần lượt đúng thứ tự bấm. Mất mạng / đóng app giữa chừng: giá vẫn hiện,
+      // mở lại app thì gửi tiếp đúng mã cũ. Mỗi lệnh kèm giá đã thấy lúc bấm nên gửi muộn cũng không đè giá máy khác vừa sửa.
+      let salesPatches = [];   // [{ id, p, skip, okAt }]
       let salesBase = [];      // sổ xuất hàng lần tải gần nhất, chưa áp các thay đổi ở trên → ghi lỗi thì dựng lại từ đây
-      let salesQueue = Promise.resolve();   // ghi lần lượt: hai lần đặt giá liền nhau phải vào Sheet đúng thứ tự đã bấm
+      const salesJobs = new Map();   // mã → { patch, okText, onEnd, first }
+      let salesBusy = false, salesTimer = 0, salesTry = 0, salesErr = false;   // salesErr: ô thông báo đang nói lý do bị từ chối, lệnh khác ghi xong thì đừng đè
       const salesCopy = () => (fin.sales || []).map(x => ({ ...x }));
       const salesPending = () => salesPatches.some(p => !p.okAt);
-      function applySalesPatches() { salesPatches.forEach(p => { try { p.apply(fin.sales || []); } catch (_) { /* bỏ qua */ } }); }
-      function salesUndo(patch) { salesPatches = salesPatches.filter(p => p !== patch); fin.sales = salesBase.map(x => ({ ...x })); applySalesPatches(); renderSales(); }
-      let salesExpect = null;   // giá vừa lưu, chờ đối chiếu với số đọc lại từ Sheet
-      function salesCheck() {
-        if (!salesExpect || salesPatches.length) return;
-        const ex = salesExpect; salesExpect = null;
-        const bad = ex.filter(e => { const x = (fin.sales || []).find(r => r.date === e.date); return !x || (e.price != null && x.price !== e.price) || (e.redPrice != null && x.redPrice !== e.redPrice); });
-        if (!bad.length) return;
-        const t = 'Sheet CHƯA nhận giá của ngày ' + bad.map(e => dmy(e.date)).join(', ') + '. Hãy mở tab XUẤT HÀNG trong Sheet kiểm tra ô giá (có bị khoá / công thức không) rồi thử lại.';
-        altMsg($('priceMsg'), t, true); showToast(t);
-      }
-      function salesWrite(payload, apply, okText, expect) {
-        const patch = { apply }, who = sync.uid + '|' + sync.role, waiting = salesPending();
-        if (!salesPatches.length) salesBase = salesCopy();
-        salesPatches.push(patch); apply(fin.sales || []); salesEditDate = ''; renderSales();
-        altMsg($('priceMsg'), okText + ' Đang lưu vào Sheet…');
-        const send = () => who === sync.uid + '|' + sync.role ? callScript(payload) : Promise.reject(new Error('đã đăng xuất.'));
-        const sent = waiting ? salesQueue.then(send) : send(); salesQueue = sent.catch(() => { /* báo lỗi ở dưới */ });
-        return sent.then(res => {
-          const lech = res && res.conflicts && res.conflicts.length;
-          if (lech) { res.conflicts.forEach(c => { const x = salesBase.find(k => k.date === c.date); if (x && c.cur) Object.assign(x, { price: c.cur.price, redPrice: c.cur.redPrice, broken: c.cur.broken }); }); salesUndo(patch); }
-          else patch.okAt = Date.now();
-          if (lech || !$('priceMsg').classList.contains('warn')) altMsg($('priceMsg'), lech ? 'Chưa ghi: máy khác vừa sửa ngày này.' : okText + ' Đã lưu vào Sheet.', !!lech);   // không đè lời báo lỗi của lần đặt giá khác if (expect && !lech) salesExpect = expect;
-          if (res && res.missing && res.missing.length) altMsg($('priceMsg'), `${okText} Sheet chưa có dòng cho ${res.missing.length} ngày nên chưa ghi được các ngày đó.`, true);
-          loadFin(); return res;
-        }).catch(error => {
-          if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return null; }
-          if (salesPatches.includes(patch)) salesUndo(patch); loadFin();
-          altMsg($('priceMsg'), 'Không ghi được, đã hoàn lại giá cũ: ' + (error && error.message || error), true); showToast('Không ghi được giá vào Sheet. Đã hoàn lại.', true);
-          return null;
+      const salesDays = p => p.range ? Object.keys(p.base || {}).sort() : (p.rows || []).map(r => r.date);
+      // skip: những ngày ('2026-12-21') hoặc ô ('2026-12-21|price') Sheet không nhận
+      function salesApply(p, skip, rows) {
+        const set = p.range ? new Map(salesDays(p).map(d => [d, { price: p.price, redPrice: p.redPrice }])) : new Map((p.rows || []).map(r => [r.date, r]));
+        rows.forEach(x => {
+          const r = set.get(x.date); if (!r || skip.has(x.date)) return; if (r.clear) { x.price = 0; x.redPrice = 0; x.broken = 0; return; }
+          ['price', 'redPrice', 'broken', 'qty', 'red'].forEach(k => { if (r[k] === undefined || skip.has(x.date + '|' + k) || (k === 'qty' && x.qtyLinked) || (k === 'red' && x.redLinked)) return; const n = priceNum(r[k]); if (n !== null) x[k] = n; });
         });
+      }
+      function applySalesPatches() { salesPatches.forEach(q => { try { salesApply(q.p, q.skip, fin.sales || []); } catch (_) { /* bỏ qua */ } }); }
+      function salesDraw() { fin.sales = salesBase.map(x => ({ ...x })); applySalesPatches(); renderSales(); }
+      function salesUndo(patch) { salesPatches = salesPatches.filter(p => p !== patch); salesDraw(); }
+      const salesExpect = new Map();   // 'ngày|cột' → { v, t }: giá Sheet báo đã nhận, chờ đối chiếu với lượt đọc BẮT ĐẦU sau đó
+      const dayList = l => l.slice(0, 6).map(d => dmy(d)).join(', ') + (l.length > 6 ? ` và ${l.length - 6} ngày nữa` : '');
+      function salesCheck(at0) {   // chạy trên số vừa đọc từ Sheet, trước khi ghép phần đang chờ
+        const cur = new Map(salesBase.map(x => [x.date, x])), bad = [];
+        salesExpect.forEach((e, k) => { if (e.t > at0) return; salesExpect.delete(k); const [d, f] = k.split('|'), x = cur.get(d); if (!x || x[f] !== e.v) bad.push(`${dmy(d)} giá ${f === 'price' ? 'trắng' : 'đỏ'} đặt ${numberFormat.format(e.v)}, sổ đang là ${x ? numberFormat.format(x[f] || 0) : 'trống'}`); });
+        if (!bad.length) return;
+        const t = `Giá trong Sheet khác giá vừa đặt: ${bad.slice(0, 4).join('; ')}${bad.length > 4 ? ` và ${bad.length - 4} chỗ nữa` : ''}. Có thể máy khác vừa sửa, hoặc ô giá trong tab XUẤT HÀNG bị khoá.`;
+        altMsg($('priceMsg'), t, true); showToast(t, true);
+      }
+      // Trả lời đầu tiên: kết quả máy chủ, null (chưa ghi: bị từ chối) hoặc { later: 1 } (chưa rõ, app tự gửi lại). onEnd(kết quả | null) chạy khi đã rõ hẳn.
+      function salesWrite(payload, okText, onEnd) {
+        payload = { ...payload, opId: opNew(), wv: 1 };
+        const bad = outboxAdd(payload); if (bad) { altMsg($('priceMsg'), 'Chưa ghi: ' + bad, true); showToast('Chưa ghi: ' + bad, true); if (onEnd) onEnd(null); return Promise.resolve(null); }
+        if (!salesPatches.length) salesBase = salesCopy();
+        salesDays(payload).forEach(d => ['price', 'redPrice'].forEach(k => salesExpect.delete(d + '|' + k)));   // đặt lại giá ngày này: thôi đối chiếu giá lần trước
+        const job = salesAdopt(payload); job.okText = okText; job.onEnd = onEnd; const first = new Promise(r => { job.first = r; });
+        salesApply(payload, job.patch.skip, fin.sales || []); salesEditDate = ''; renderSales();
+        salesErr = false; altMsg($('priceMsg'), 'Đang lưu vào Sheet…'); salesRun(); return first;
+      }
+      function salesAdopt(p) { const patch = { id: p.opId, p, skip: new Set() }, job = { patch, okText: '', onEnd: null, first: () => { /* lệnh từ lần mở app trước */ } }; salesPatches.push(patch); salesJobs.set(p.opId, job); return job; }
+      // mở lại app: các lệnh chưa rõ kết quả hiện lại trên màn hình rồi gửi tiếp
+      function salesBoot() {
+        const l = isAdmin() && !sync.def ? outboxMine().filter(x => x.p.action === 'salesSet' && !salesJobs.has(x.p.opId)) : []; if (!l.length) return;
+        if (!salesPatches.length) salesBase = salesCopy(); l.forEach(x => salesAdopt(x.p)); applySalesPatches();
+        showToast(`Còn ${l.length} lệnh đặt giá từ lần trước chưa được Sheet xác nhận, đang gửi lại.`);
+      }
+      async function salesRun() {
+        if (salesBusy || !isAdmin() || sync.def || !syncReady()) return;
+        const x = outboxMine().find(k => k.p.action === 'salesSet'); if (!x) return;
+        clearTimeout(salesTimer); if (!salesJobs.has(x.p.opId)) salesBoot(); const job = salesJobs.get(x.p.opId); if (!job) return;
+        salesBusy = true; const sn = sessN; let res = null, err = null;
+        try { res = await callScript(x.p); } catch (e) { err = e; }
+        if (sn !== sessN) return; salesBusy = false;
+        if (isAuthError(err)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return; }
+        if (err && (!err.srv || err.busy || (err.exc && (x.n || 0) < 4))) {   // chưa rõ đã ghi chưa: giữ giá trên màn hình, gửi lại đúng mã
+          if (err.exc) outboxSet(x.p.opId, { n: (x.n || 0) + 1 });
+          const t = 'Sheet chưa xác nhận giá vừa đặt (mạng hoặc Google đang chập chờn). App tự gửi lại, không cần bấm lại.'; altMsg($('priceMsg'), t, true); if (!salesTry) showToast(t, true);
+          job.first({ later: 1 }); salesTimer = setTimeout(salesRun, Math.min(120000, 5000 * Math.pow(2, salesTry++))); return;
+        }
+        salesTry = 0; outboxDel(x.p.opId); salesJobs.delete(x.p.opId);
+        if (err) {
+          salesErr = true; salesUndo(job.patch); loadFin(true); const why = String(err.message || err).replace(/^Không được lưu: /, '');
+          altMsg($('priceMsg'), (err.exc ? 'Google Sheet báo lỗi nhiều lần: ' : 'Sheet không nhận: ') + why + ' Màn hình đã trả về giá trước đó.', true); showToast(`Chưa ghi được giá ngày ${dayList(salesDays(x.p))}: ${why}`, true);
+          job.first(null); if (job.onEnd) job.onEnd(null);
+        } else salesEnd(job, x.p, res || {});
+        salesRun();
+      }
+      function salesEnd(job, p, res) {
+        const days = salesDays(p), miss = res.missing || [], conf = res.conflicts || [], out = new Set([...miss, ...conf.map(c => c.date)]);
+        const done = Array.isArray(res.done) ? res.done : days.filter(d => !out.has(d)), nDone = Array.isArray(res.done) ? done.length : Math.min(done.length, Number(res.updated) || 0);   // máy chủ bản cũ không trả danh sách ngày đã ghi
+        miss.forEach(d => job.patch.skip.add(d)); conf.forEach(c => { if (c.cols) c.cols.forEach(k => job.patch.skip.add(c.date + '|' + k)); else job.patch.skip.add(c.date); const x = salesBase.find(k => k.date === c.date); if (x && c.cur) Object.assign(x, { price: c.cur.price, redPrice: c.cur.redPrice, broken: c.cur.broken }); });
+        job.patch.okAt = Date.now(); if (out.size) salesDraw();
+        const row = new Map((p.rows || []).map(r => [r.date, r]));
+        done.forEach(d => ['price', 'redPrice'].forEach(k => { const v = priceNum(p.range ? p[k] : (row.get(d) || {})[k]); if (v !== null && !job.patch.skip.has(d + '|' + k) && !salesPatches.some(q => !q.okAt && salesDays(q.p).includes(d))) salesExpect.set(d + '|' + k, { v, t: Date.now() }); }));
+        const ex = (res.extra || []).length, part = nDone < days.length || ex || conf.length;
+        const text = !part ? `${job.okText || `Đã lưu giá ngày ${dayList(days)}.`} Đã lưu vào Sheet.` : `Đã ghi ${nDone} trên ${days.length} ngày.${miss.length ? ` Sổ chưa có dòng cho ngày ${dayList(miss)}.` : ''}${conf.length ? ` Máy khác vừa sửa giá ngày ${dayList(conf.map(c => c.date))} nên để nguyên.` : ''}${ex ? ` Sổ có thêm ngày ${dayList(res.extra)} mà máy này chưa thấy, chưa đặt giá.` : ''}`;
+        if (!salesErr || part) altMsg($('priceMsg'), text, !!part); if (p.range || part || !job.okText) showToast(text, !!part);
+        job.first(res); if (job.onEnd) job.onEnd(res); else conf.filter(c => !c.cols).forEach(c => { const r = row.get(c.date); if (r) seConflict(c, r); });
+        const cc = conf.filter(c => c.cols); if (cc.length) salesAsk(p, cc, row);
+        loadFin();
+      }
+      // máy khác vừa sửa giá: hiện giá đang có và giá định đặt, người dùng chọn
+      async function salesAsk(p, conf, row) {
+        const n = v => numberFormat.format(v || 0), want = (c, k) => p.range ? p[k] : (row.get(c.date) || {})[k];
+        const v = await askList({ title: `${conf.length} ngày vừa được máy khác sửa giá`, sub: 'Các ngày này chưa ghi giá vừa đặt.', head: ['Ngày', 'Trong sổ', 'Vừa đặt'], no: 'Giữ giá trong sổ', yes: 'Ghi giá vừa đặt',
+          rows: conf.flatMap(c => c.cols.map(k => [`${dmy(c.date)} · ${k === 'price' ? 'trắng' : 'đỏ'}`, n(c.cur[k]), n(want(c, k))])) });
+        if (v) salesWrite({ action: 'salesSet', rows: conf.map(c => { const r = { date: c.date, seen: [[c.cur.price, c.cur.redPrice]] }; c.cols.forEach(k => { r[k] = want(c, k); }); return r; }) }, `Đã ghi giá ${conf.length} ngày.`);
+        else showToast('Giữ giá trong sổ.');
       }
       // đọc số người dùng gõ: 1700, 1.700, 1,700, "1 700 đ" đều là 1700; trống → ''; sai → NaN
       function numIn(v) {
@@ -5752,21 +5902,22 @@
         if (Number.isNaN(w) || Number.isNaN(r)) { altMsg($('priceMsg'), 'Giá không hợp lệ. Hãy gõ số nguyên, vd 2200 hoặc 2.200.', true); return; }
         if (w === '' && r === '') { altMsg($('priceMsg'), 'Hãy nhập ít nhất một loại giá.', true); return; }
         if (!a || !b || a > b) { altMsg($('priceMsg'), 'Ngày kết thúc phải từ ngày bắt đầu trở đi.', true); return; }
-        if (!window.confirm(`Đặt giá${w !== '' ? ' trứng trắng ' + numberFormat.format(Number(w)) + ' đ' : ''}${r !== '' ? ' trứng đỏ ' + numberFormat.format(Number(r)) + ' đ' : ''} cho các ngày từ ${dmy(a)} đến ${dmy(b)}? Giá cũ trong khoảng này sẽ bị thay.`)) return;
-        const pw = priceNum(w), pr = priceNum(r), hit = (fin.sales || []).filter(x => x.date >= a && x.date <= b).length;
-        if (!hit) { altMsg($('priceMsg'), 'Sổ xuất hàng chưa có ngày nào trong khoảng này.', true); return; }
-        // giá mới hiện ngay và cửa sổ đóng luôn, Sheet ghi ở nền; ghi lỗi thì trả giá cũ và mở lại cửa sổ với đúng số vừa gõ
-        const typed = ['pFrom', 'pTo', 'pWhite', 'pRed'].map(id => [id, $(id).value]), done = `Đã đặt giá cho ${hit} ngày.`;
-        salesWrite({ action: 'salesSet', range: { from: a, to: b }, price: w === '' ? undefined : Number(w), redPrice: r === '' ? undefined : Number(r) },
-          rows => rows.forEach(x => { if (x.date >= a && x.date <= b) { if (pw !== null) x.price = pw; if (pr !== null) x.redPrice = pr; } }), done).then(res => {
-            if (res) { if (!(res.missing && res.missing.length)) showToast(done + ' Đã lưu vào Sheet.'); else showToast($('priceMsg').textContent, true); return; }
-            if (!sync.role) return;
+        const pw = priceNum(w), pr = priceNum(r), hit = (fin.sales || []).filter(x => x.date >= a && x.date <= b), hd = hit.map(x => x.date);
+        if (!hit.length) { altMsg($('priceMsg'), 'Sổ xuất hàng chưa có ngày nào trong khoảng này.', true); return; }
+        if (hit.length > 400) { altMsg($('priceMsg'), `Khoảng này có ${hit.length} ngày, mỗi lần đặt tối đa 400 ngày.`, true); return; }
+        const was = (k, v, t) => { const l = v === null ? [] : hit.filter(x => x[k] > 0 && x[k] !== v), u = [...new Set(l.map(x => x[k]))].sort((x, y) => x - y); return l.length ? `\n${l.length} ngày đang có giá ${t} khác (${u.slice(0, 4).map(x => numberFormat.format(x)).join(', ')}${u.length > 4 ? ', …' : ''} đ) sẽ bị thay.` : ''; };
+        if (!window.confirm(`Đặt giá${w !== '' ? ' trứng trắng ' + numberFormat.format(Number(w)) + ' đ' : ''}${r !== '' ? ' trứng đỏ ' + numberFormat.format(Number(r)) + ' đ' : ''} cho ${hit.length} ngày từ ${dmy(a)} đến ${dmy(b)}?${was('price', pw, 'trắng')}${was('redPrice', pr, 'đỏ')}`)) return;
+        // giá mới hiện ngay và cửa sổ đóng luôn, Sheet ghi ở nền; Sheet từ chối thì trả giá cũ và mở lại cửa sổ với đúng số vừa gõ
+        const base = {}; hit.forEach(x => { const o = salesBase.find(k => k.date === x.date), l = [[x.price || 0, x.redPrice || 0]]; if (o && salesPatches.length && ((o.price || 0) !== l[0][0] || (o.redPrice || 0) !== l[0][1])) l.push([o.price || 0, o.redPrice || 0]); base[x.date] = l; });
+        const typed = ['pFrom', 'pTo', 'pWhite', 'pRed'].map(id => [id, $(id).value]);
+        salesWrite({ action: 'salesSet', range: { from: hd.reduce((x, y) => x < y ? x : y), to: hd.reduce((x, y) => x > y ? x : y) }, price: w === '' ? undefined : Number(w), redPrice: r === '' ? undefined : Number(r), base }, `Đã đặt giá cho ${hit.length} ngày.`, res => {
+            if (res || !sync.role) return;
             if (!$('pWhite').value && !$('pRed').value) { typed.forEach(([id, v]) => { $(id).value = v; }); pBlank = false; }
             if (curView === 'sales' && $('popSheet').hidden && $('seModal').hidden && $('revModal').hidden) popOpen('price');
           });
         pBlank = true; typed.forEach(([id]) => { $(id).value = ''; });   // z37 (Liam 20/12): lưu xong thì để trắng các ô
         if (popEl === $('priceCard')) popClose();
-        showToast(done + ' Đang ghi vào Sheet…');
+        if (salesPending()) showToast(`Đang ghi giá ${hit.length} ngày vào Sheet…`);
       });
       // xem trước số quả / thành tiền ngay khi đổi ngày (chưa ghi vào Sheet, bấm Lưu mới ghi)
       // ---------- ghi tiền một đợt xuất vào sổ thu ----------
@@ -5911,11 +6062,10 @@
       }
       // hai máy cùng sửa một ngày: seOld = số đang hiện lúc mở ô sửa; seMine = các bản chính máy này vừa ghi mà chưa tải lại sổ
       let seOld = null; const seMine = {}, seNum = x => ({ price: x.price || 0, redPrice: x.redPrice || 0, broken: x.broken || 0, qty: x.qty || 0, red: x.red || 0 });
-      function seWrite(date, row, apply, okText, expect) {
+      function seWrite(date, row, okText) {
         const old = [seOld || seNum((fin.sales || []).find(x => x.date === date) || {}), ...(seMine[date] || [])].slice(-5);
-        const res = salesWrite({ action: 'salesSet', rows: [{ ...row, old }] }, rows => rows.forEach(x => { if (x.date === date) apply(x); }), okText, expect);
+        salesWrite({ action: 'salesSet', rows: [{ ...row, old }] }, okText, r => { const c = r && (r.conflicts || []).find(k => k.date === date); if (c) seConflict(c, row); });
         const now = (fin.sales || []).find(x => x.date === date); if (now) seMine[date] = [...old, seNum(now)].slice(-4);
-        res.then(r => { const c = r && (r.conflicts || []).find(k => k.date === date); if (c) seConflict(c, row); });
       }
       function seConflict(c, row) {
         delete seMine[c.date]; const x = (fin.sales || []).find(k => k.date === c.date), n = v => numberFormat.format(v || 0), k = c.cur;
@@ -5957,15 +6107,12 @@
         if (btn.dataset.sa === 'del') {
           if (!window.confirm(`Xóa đơn giá và số trứng vỡ của ngày ${dmy(btn.dataset.d)}? Số lượng trứng lấy từ tab trứng được giữ nguyên.`)) return;
           const dd = btn.dataset.d;
-          closeSe(); seWrite(dd, { date: dd, clear: true }, x => { x.price = 0; x.redPrice = 0; x.broken = 0; }, 'Đã xóa giá ngày ' + dmy(dd) + '.');
+          closeSe(); seWrite(dd, { date: dd, clear: true }, 'Đã xóa giá ngày ' + dmy(dd) + '.');
           return;
         }
         const val = id => { const el = $(id); if (!el) return undefined; const n = numIn(el.value); return n === '' ? '' : n; }, row = { date: btn.dataset.d, price: val('sePrice'), redPrice: val('seRedPrice'), broken: val('seBroken'), qty: val('seQty'), red: val('seRed') };
         Object.keys(row).forEach(k => { if (row[k] === undefined) delete row[k]; });
-        const sd = btn.dataset.d, np = priceNum(row.price), nr = priceNum(row.redPrice), nb = priceNum(row.broken), nq = priceNum(row.qty), nrd = priceNum(row.red);
-        closeSe(); seWrite(sd, row, x => {
-          if (np !== null) x.price = np; if (nr !== null) x.redPrice = nr; if (row.broken !== undefined && nb !== null) x.broken = nb;
-          if (row.qty !== undefined && nq !== null && !x.qtyLinked) x.qty = nq; if (row.red !== undefined && nrd !== null && !x.redLinked) x.red = nrd; }, 'Đã lưu ngày ' + dmy(sd) + '.', [{ date: sd, price: np, redPrice: nr }]);
+        const sd = btn.dataset.d; closeSe(); seWrite(sd, row, 'Đã lưu ngày ' + dmy(sd) + '.');
       };
       $('salesList').addEventListener('click', e => { const b = e.target.closest('[data-sd]'); if (!b) return; if (isAdmin()) openSe(b.dataset.sd); else popOpen('day', b.dataset.sd); });
       $('salesMore').addEventListener('click', () => { salesMonths += 3; renderSales(); });
@@ -6012,7 +6159,7 @@
         renderAlt(); showToast(isEdit ? 'Đang lưu thay đổi…' : `Đang ghi khoản ${vn}…`);
         const res = await finCall(payload, $('finMsg'), isEdit ? 'Đã cập nhật khoản này.' : 'Đã thêm vào sổ.', isEdit ? 0 : row, undo);
         if (res) { showToast(isEdit ? 'Đã cập nhật khoản này.' : `Đã thêm khoản ${vn} vào sổ.`); return; }
-        const why = $('finMsg').textContent || 'hãy thử lại.'; renderAlt(); showToast('Chưa ghi được: ' + why, true);
+        const why = $('finMsg').textContent || 'hãy thử lại.'; renderAlt(); showToast((/^Chưa rõ/.test(why) ? '' : 'Chưa ghi được: ') + why, true);
         if (!isAdmin() || finEditRow || $('fText').value || $('fAmount').value) return;   // đang gõ khoản khác: không đè lên, chỉ báo
         if (isEdit && !(fin[kind] || []).some(x => x.row === row)) return;
         finEditRow = kept.row; $('fKind').value = kind; $('fKind').disabled = isEdit; paintFinKind();
@@ -6080,7 +6227,7 @@
         return data.sales.map(x => {
           const c = cur[x.date], set = {}, txt = []; let over = false;
           BK_PRICE.forEach(([f, ten]) => { const v = Math.round(Number(x[f]) || 0), o = c ? Math.round(Number(c[f]) || 0) : 0; if (v <= 0 || v === o) return; set[f] = v; if (o) over = true; txt.push(`${ten} ${numberFormat.format(v)}${o ? ` (sổ đang ghi ${numberFormat.format(o)})` : ''}`); });
-          return { x, set, txt: txt.join(' · '), no: c ? '' : 'Sổ chưa có dòng cho ngày này', warn: over ? 'Ghi sẽ thay số đang có trong sổ' : '' };
+          return { x, set, old: c ? [seNum(c)] : undefined, txt: txt.join(' · '), no: c ? '' : 'Sổ chưa có dòng cho ngày này', warn: over ? 'Ghi sẽ thay số đang có trong sổ' : '' };
         }).filter(r => r.txt).sort((a, b) => b.x.date.localeCompare(a.x.date));
       }
       function bkValid(d, kind) {
@@ -6124,10 +6271,16 @@
         const ch = on.filter(r => r.k === 'chi'), th = on.filter(r => r.k === 'thu'), sl = c.kind === 'sales' ? on.slice() : [];
         while (ch.length || th.length || sl.length) {   // máy chủ nhận tối đa 50 khoản chi + 10 khoản thu, hoặc 60 ngày xuất hàng mỗi lần
           const a = ch.splice(0, 50), b = th.splice(0, 10), s = sl.splice(0, 60);
-          const res = s.length ? await salesWrite({ action: 'salesSet', rows: s.map(r => ({ date: r.x.date, ...r.set })) }, rows => { const m = {}; s.forEach(r => { m[r.x.date] = r.set; }); rows.forEach(x => { if (m[x.date]) Object.assign(x, m[x.date]); }); }, 'Đã ghi giá từ bản sao.')
+          const res = s.length ? await salesWrite({ action: 'salesSet', rows: s.map(r => ({ date: r.x.date, ...r.set, old: r.old })) }, `Đã ghi giá ${s.length} ngày từ bản sao.`, () => { /* báo trong hộp này */ })
             : await finCall({ action: 'finAddMany', kind: 'chi', rows: a.map(r => ({ date: r.x.date, text: r.x.text, amount: Math.round(Number(r.x.amount)), cat: r.x.cat || '', lua: r.x.lua || '' })), thu: b.map(r => ({ date: r.x.date, text: r.x.text, amount: Math.round(Number(r.x.amount)) })) }, $('bkMsg'), 'Đang ghi…');
           if (!res) { why = $(s.length ? 'priceMsg' : 'bkMsg').textContent || 'Chưa ghi được phần còn lại.'; break; }
-          a.concat(b, s).forEach(r => { r.done = true; }); done += a.length + b.length + s.length;
+          if (res.later) { why = 'Sheet chưa xác nhận phần đang ghi, app tự gửi lại.'; break; }
+          if (s.length) {   // chỉ những ngày Sheet thật sự nhận mới tính là xong
+            const no = new Set([...(res.missing || []), ...(res.conflicts || []).map(k => k.date)]), okR = s.filter(r => !no.has(r.x.date)); okR.forEach(r => { r.done = true; }); done += okR.length;
+            if (no.size) { why = `Chưa ghi ngày ${dayList([...no])}${(res.conflicts || []).length ? ' (máy khác vừa sửa)' : ' (sổ chưa có dòng)'}.`; break; }
+            continue;
+          }
+          a.concat(b).forEach(r => { r.done = true; }); done += a.length + b.length;
         }
         c.busy = false; loadFin(true); if (bk !== c) return;
         // ghi dở: không cho bấm ghi tiếp trên danh sách cũ, phải so lại với sổ
@@ -6660,7 +6813,7 @@
         if (!isAdmin() || deciding.has(date)) return;
         const target = seen || subs.find(s => s.date === date); if (!target) return;
         if (kind === 'reject' && !window.confirm(`Từ chối số liệu ngày ${formatDate(date)}? Số liệu này sẽ bị bỏ, người nhập có thể gửi lại.`)) return;
-        const uid = sync.uid, before = state.records.find(r => r.date === date) || null; let shown = null;
+        const uid = sync.uid, sn = sessN, before = state.records.find(r => r.date === date) || null; let shown = null;
         deciding.add(date); changeStamp++; els.apvError.hidden = true;
         subs = subs.filter(s => s.date !== date);
         if (kind === 'approve') { dayPut(date, { huyEggs: before ? before.huyEggs : 0, whiteEggs: target.whiteEggs, redEggs: target.redEggs, brokenEggs: target.brokenEggs, deaths: target.deaths, notes: target.notes }); shown = state.records.find(r => r.date === date); }
@@ -6668,10 +6821,10 @@
         const send = () => callScript({ action: kind === 'approve' ? 'approve' : 'rejectSub', date, at: target.at || undefined });
         try {
           try { await send(); } catch (error) { if (!error.busy) throw error; await new Promise(r => setTimeout(r, 3000)); await send(); }   // máy chủ bận (chưa ghi gì): thử lại một lần
-          deciding.delete(date); if (sync.uid !== uid) return;
+          deciding.delete(date); if (sync.uid !== uid || sn !== sessN) return;
           showToast(kind === 'approve' ? 'Đã duyệt và ghi vào sổ.' : 'Đã từ chối số liệu.');
         } catch (error) {
-          deciding.delete(date); if (sync.uid !== uid) return;   // đã đổi người đăng nhập
+          deciding.delete(date); if (sync.uid !== uid || sn !== sessN) return;   // đã đổi người đăng nhập
           if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return; }
           if (shown && state.records.includes(shown)) dayPut(date, before);
           if (!subs.some(s => s.date === date)) subs = [target, ...subs];
@@ -6742,7 +6895,7 @@
       setInterval(quickPoll, 1000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastTouch = Date.now(); quickPoll(true); } });
       window.addEventListener('focus', () => quickPoll(true));
-      window.addEventListener('online', () => quickPoll(true));
+      window.addEventListener('online', () => { quickPoll(true); salesTry = 0; outboxReplay(); });
       // ---- Báo phiếu mới khi app đã đóng (máy chủ gửi tin rỗng, sw.js hiện câu báo). Mỗi máy tự bật; gắn với phiên đăng nhập trên máy đó
       const PUSH_LS = 'trai-v2-push', pushGet = () => { try { return JSON.parse(localStorage.getItem(PUSH_LS)) || {}; } catch (_) { return {}; } }, pushPut = o => { try { localStorage.setItem(PUSH_LS, JSON.stringify(o)); } catch (_) { /* bỏ qua */ } };
       const pushOn = () => { const o = pushGet(); return !!o.on && o.uid === sync.uid && window.Notification && Notification.permission === 'granted'; };
@@ -6808,7 +6961,9 @@
       const POLL_MS = 300000;
       const syncEls = { body: document.querySelector('#syncBody'), toggle: document.querySelector('#syncToggle'), url: document.querySelector('#syncUrl'), token: document.querySelector('#syncToken'), login: document.querySelector('#syncSaveButton'), all: document.querySelector('#syncAllButton'), refresh: document.querySelector('#syncRefreshButton'), logout: document.querySelector('#logoutButton'), status: document.querySelector('#syncStatus'), message: document.querySelector('#syncMessage') };
       let sync = { url: '', token: '', role: '', mgr: false, name: '', uid: '', today: '', flockPending: false, pending: {} };
-      let syncing = false, pulling = false, changeStamp = 0;
+      let syncing = false, pulling = false, changeStamp = 0, sessN = 0;
+      let missDays = {};   // ngày đã nhập mà Sheet chưa có dòng: vẫn nằm trong sync.pending (giữ trên máy), chỉ tạm thôi gửi. { ngày: { t, tab } }
+      const sendDays = () => Object.keys(sync.pending).filter(d => !missDays[d]);
       let lockedDates = [];   // các ngày đã được duyệt/ghi vào sổ (tài khoản nhập liệu không sửa được)
       let subs = [];   // số liệu nhập liệu đã gửi, đang chờ quản trị viên duyệt
 
@@ -7504,7 +7659,7 @@
       themeApply(themeCur());
       $('farmSel').addEventListener('change', () => {
         const v = $('farmSel').value; if (!v || v === FK) return;
-        if (outboxMine().length || salesPending() || Object.keys(sync.pending).length || sync.flockPending) { $('farmSel').value = FK; alert('Còn thao tác chưa gửi lên máy chủ. Hãy chờ gửi xong rồi đổi trại.'); return; }
+        if (outboxMine().length || salesPending() || sendDays().length || sync.flockPending) { $('farmSel').value = FK; alert('Còn thao tác chưa gửi lên máy chủ. Hãy chờ gửi xong rồi đổi trại.'); return; }
         try { localStorage.setItem(FARM_KEY, v); } catch (_) { /* bỏ qua */ }
         location.reload();
       });
@@ -7682,9 +7837,10 @@
       function setSyncStatus(text, kind) { syncEls.status.textContent = text; syncEls.status.className = kind || ''; }
       function setSyncMessage(text, isError) { syncEls.message.textContent = text; syncEls.message.classList.toggle('error', !!isError); if (isError && text) setSyncOpen(true); }
       function refreshSyncStatus() {
-        const pending = Object.keys(sync.pending).length;
+        const pending = sendDays().length, miss = Object.keys(sync.pending).length - pending; missPaint();
         if (!syncReady() || !sync.role) setSyncStatus('Chưa đăng nhập');
         else if (pending) setSyncStatus(`Chờ gửi ${pending} ngày`, 'error');
+        else if (miss) setSyncStatus(`${miss} ngày chờ thêm dòng trong Sheet`, 'error');
         else setSyncStatus(roleLabel(), 'ok');
       }
       function rowPayload(row) { return { date: row.date, whiteEggs: safeNumber(row.whiteEggs), redEggs: safeNumber(row.redEggs), brokenEggs: safeNumber(row.brokenEggs), huyEggs: safeNumber(row.huyEggs), deaths: safeNumber(row.deaths), notes: String(row.notes || '').slice(0, 240) }; }
@@ -7695,6 +7851,12 @@
  
       // A15–A17: (1) đọc giống hệt đang chờ → dùng chung một yêu cầu (single-flight); (2) đo thời gian từng loại yêu cầu (p50/p95, xem ở Kiểm tra máy chủ)
       const inflight = new Map(), perfLog = {};
+      // Mỗi lần đăng nhập / đăng xuất / đổi quyền là một phiên mới. Câu trả lời của phiên cũ về muộn thì bỏ: không vào bộ nhớ, không vẽ, không làm đăng xuất.
+      function sessNew() {
+        sessN++; inflight.clear(); finBusy = labBusy = pulling = syncing = outboxBusy = salesBusy = false; finAgain = finAgainFresh = labAgain = false;
+        opState.clear(); opLate.clear(); labOps.clear(); salesJobs.clear(); clearTimeout(salesTimer); salesTry = 0; missDays = {}; askDrop();
+      }
+      const oldSess = () => { const e = new Error('Phiên đăng nhập đã đổi.'); e.old = true; return e; };
       function perfAdd(action, ms, ok) { const l = perfLog[action] || (perfLog[action] = []); l.push({ ms, ok }); if (l.length > 60) l.shift(); }
       function perfRows() {
         const q = (a, p) => a[Math.min(a.length - 1, Math.floor(p * (a.length - 1) + 0.5))];
@@ -7702,14 +7864,14 @@
       }
       function callScript(payload, retried) {
         if (!retried && READ_ACTIONS[payload.action] && payload.action !== 'login' && payload.action !== 'diag') {
-          const key = payload.action + '|' + sync.token.slice(-12) + '|' + JSON.stringify(payload);
+          const key = sessN + '|' + payload.action + '|' + sync.token.slice(-12) + '|' + JSON.stringify(payload);
           if (inflight.has(key)) return inflight.get(key);
-          const pr = callScriptRaw(payload).finally(() => inflight.delete(key)); inflight.set(key, pr); return pr;
+          const pr = callScriptRaw(payload).finally(() => { if (inflight.get(key) === pr) inflight.delete(key); }); inflight.set(key, pr); return pr;
         }
         return callScriptRaw(payload, retried);
       }
       async function callScriptRaw(payload, retried) {
-        const t0 = Date.now(), rd = !!READ_ACTIONS[payload.action] && payload.action !== 'labFile' && payload.action !== 'diag';
+        const s0 = sessN, t0 = Date.now(), rd = !!READ_ACTIONS[payload.action] && payload.action !== 'labFile' && payload.action !== 'diag';
         const ac = typeof AbortController === 'function' ? new AbortController() : null, timer = ac ? setTimeout(() => ac.abort(), rd && !retried ? 15000 : 60000) : 0;
         let data; const sentBody = { token: sync.token, dev: DEVICE.dev, did: DEVICE.did, farm: FK, v1bg: 1, ...payload };
         try {
@@ -7717,14 +7879,16 @@
           const response = await fetch(sync.url, { method: 'POST', keepalive, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: text, signal: ac ? ac.signal : undefined });
           data = await response.json();
         } catch (error) {
+          if (s0 !== sessN) throw oldSess();
           const net = !(error instanceof SyntaxError) && (rd || !(error && error.name === 'AbortError'));   // đọc: hết 15 giây cũng gửi lại
           // Lỗi mạng ("Failed to fetch"): sóng yếu, đổi Wi-Fi/4G, hoặc Google đang bận. Chỉ ĐỌC số liệu thì tự thử lại một lần (ghi thì không, tránh ghi trùng).
           if (net && !retried && READ_ACTIONS[payload.action]) { if (timer) clearTimeout(timer); await new Promise(r => setTimeout(r, 1000 + Math.random() * 1500)); return callScriptRaw(payload, true); }   // chờ 1–2,5 giây (lệch ngẫu nhiên) rồi thử lại
           perfAdd(payload.action, Date.now() - t0, false);
           throw new Error(error && error.name === 'AbortError' ? 'Google phản hồi quá lâu (quá 60 giây). Hãy thử lại.' : (error instanceof SyntaxError ? 'Google trả về trang lỗi (có thể đang bận hoặc cần triển khai lại). Hãy thử lại sau vài giây.' : 'Không kết nối được máy chủ Google (mạng chập chờn hoặc Google đang bận). App sẽ tự thử lại.'));
         } finally { if (timer) clearTimeout(timer); }
+        if (s0 !== sessN) { if (data.ok && payload.opId) outboxDel(payload.opId); throw oldSess(); }   // đã ghi xong thì khỏi gửi lại
         perfAdd(payload.action, Date.now() - t0, !!data.ok);
-        if (!data.ok) { const e = new Error(data.error || 'Google Sheet báo lỗi'); e.srv = true; e.busy = !!data.busy; e.exc = !!data.exc; e.conflict = !!data.conflict; e.dups = data.dups; e.stale = !!data.stale; throw e; }   // máy chủ đã chạy và trả lời: kết quả chắc chắn
+        if (!data.ok) { const e = new Error(data.error || 'Google Sheet báo lỗi'); e.srv = true; e.busy = !!data.busy; e.exc = !!data.exc; e.conflict = !!data.conflict; e.dups = data.dups; e.stale = !!data.stale; e.unsure = !!data.unsure; throw e; }   // máy chủ đã chạy và trả lời: kết quả chắc chắn
         if (!rd && data.farm && sentBody.farm && data.farm !== String(sentBody.farm).toUpperCase()) { const e = new Error('Máy chủ ghi vào trại ' + data.farm + ' thay vì ' + sentBody.farm + '. Hãy báo quản trị viên kiểm tra.'); e.srv = true; throw e; }   // đối chiếu trại thực tế
         if (data.cat && Array.isArray(data.cat.farms)) catSet(data.cat);
         if (data.v1) v1Push();
@@ -7761,6 +7925,7 @@
         sync.pf = FK; changeStamp++; saveState(); saveSync();
       }
       function forceLogout(message) {
+        sessNew();
         if (!message) sync.conf = []; sync.own = {}; $('confModal').hidden = true; try { bk = null; $('bkModal').hidden = true; } catch (_) { /* chưa khởi tạo */ }
         if (pushGet().on) { pushStop(); pushPut({}); pushPaint(); }   // đã đăng xuất: máy này thôi nhận báo phiếu
         changeStamp++;   // số liệu đang tải dở của tài khoản này về muộn thì bỏ, không lưu lại vào máy sau khi đã đăng xuất
@@ -7781,7 +7946,7 @@
         changeStamp++;
         if (!canWrite() || !syncReady()) return;
         if (base && !sync.pending[date]) sync.base = { ...sync.base, [date]: base };
-        pendRev[date] = changeStamp; sync.pending[date] = action; if (isEntry()) { const s = subs.find(x => x.date === date); if (s) sync.rows = { ...sync.rows, [date]: s }; } sync.pf = FK; saveSync(); refreshSyncStatus(); flushSync();
+        delete missDays[date]; pendRev[date] = changeStamp; sync.pending[date] = action; if (isEntry()) { const s = subs.find(x => x.date === date); if (s) sync.rows = { ...sync.rows, [date]: s }; } sync.pf = FK; saveSync(); refreshSyncStatus(); flushSync();
       }
       function queueFlock() {
         changeStamp++; if (!isAdmin()) return;
@@ -7816,6 +7981,17 @@
         showToast(useMine ? `Đang ghi số vừa nhập cho ngày ${formatDate(c.date)}.` : `Ngày ${formatDate(c.date)} giữ nguyên số trong sổ.`);
       }
       $('confKeep').addEventListener('click', () => confPick(false)); $('confMine').addEventListener('click', () => confPick(true));
+      const missLua = d => { const l = farmLuas().find(x => x.code === luaByDate(d)); return l ? l.name : ''; };
+      function missText(days, tab) { const f = farmOf(FK), lu = [...new Set(days.map(missLua).filter(Boolean))].join(', '); return `${f ? f.name : 'Trại ' + FK}${lu ? ' · ' + lu : ''}: sổ chưa có dòng cho ngày ${days.map(formatDate).join(', ')} nên CHƯA ghi. Số đã nhập vẫn giữ trên máy này. Hãy thêm ngày vào cột A của tab ${tab ? '“' + tab + '”' : 'số liệu ngày của trại'} rồi bấm Gửi lại.`; }
+      function missPaint() {
+        const l = sync.role ? Object.keys(missDays).filter(d => sync.pending[d]).sort() : [], b = $('missBox'); b.hidden = !l.length; if (!l.length) { b.innerHTML = ''; return; }
+        b.innerHTML = `<div class="alert-item danger miss-box"><span>${escapeHtml(missText(l, missDays[l[0]].tab))}</span><button type="button" class="button button-primary" data-miss="go">Gửi lại</button><button type="button" class="button button-secondary" data-miss="csv">Tải về</button></div>`;
+      }
+      $('missBox').addEventListener('click', e => {
+        const b = e.target.closest('[data-miss]'); if (!b) return; const l = Object.keys(missDays).filter(d => sync.pending[d]).sort();
+        if (b.dataset.miss === 'go') { missDays = {}; showToast('Đang gửi lại…'); flushSync(); return; }
+        downloadFile(`cho-ghi-${FK}-${todayIso()}.csv`, toCsv(['Ngày', 'Trứng trắng', 'Trứng đỏ', 'Trứng vỡ', 'Trứng huỷ', 'Gà chết', 'Ghi chú'], l.map(d => state.records.find(r => r.date === d)).filter(Boolean).map(rowPayload).map(r => [r.date, r.whiteEggs, r.redEggs, r.brokenEggs, r.huyEggs, r.deaths, r.notes])), 'text/csv;charset=utf-8');
+      });
       async function flushFlock() {
         if (!isAdmin() || !sync.flockPending || !syncReady()) return;
         const st = changeStamp;
@@ -7824,9 +8000,9 @@
       // only: chỉ gửi một ngày (khi cả gói bị từ chối thì gửi lại từng ngày để biết đúng ngày nào sai)
       let refused = null;   // đang gửi lại từng ngày: gom các ngày bị từ chối để báo một lần
       async function flushSync(only) {
-        if (syncing || !canWrite() || !syncReady() || !Object.keys(sync.pending).length) return;
+        if (syncing || !canWrite() || !syncReady() || !sendDays().length) return;
         syncing = true; setSyncStatus('Đang gửi…');
-        const snapshot = { ...sync.pending }, rev = { ...pendRev };
+        const snapshot = Object.fromEntries(sendDays().map(d => [d, sync.pending[d]])), rev = { ...pendRev }, sn = sessN;
         try {
           const rows = [], deletes = [], delBase = {};
           Object.entries(snapshot).filter(([date]) => !only || date === only).forEach(([date, action]) => {
@@ -7836,23 +8012,23 @@
             else if (action === 'd') { deletes.push(date); if (base) delBase[date] = base; }   // chỉ xoá khi người dùng bấm Xoá
           });
           saveSync();
-          const result = await callScript({ action: 'sync', rows, deletes, delBase });
-          const lech = Array.isArray(result.conflicts) ? result.conflicts : [], bad = new Set(lech.map(c => c.date));
+          const result = await callScript({ action: 'sync', rows, deletes, delBase }); if (sn !== sessN) return;
+          const lech = Array.isArray(result.conflicts) ? result.conflicts : [], missing = result.missing || [], bad = new Set([...lech.map(c => c.date), ...missing]);
+          missing.forEach(d => { if (rev[d] === pendRev[d]) missDays[d] = { t: Date.now(), tab: result.tab || '' }; });   // CHƯA ghi: giữ nguyên trong hàng chờ trên máy, không coi là đã gửi
           sync.own = sync.own || {}; rows.forEach(({ base, ...r }) => { if (bad.has(r.date)) return; sync.own[r.date] = r; if (rev[r.date] !== pendRev[r.date] && sync.base && sync.base[r.date]) sync.base[r.date] = [r]; });
           deletes.forEach(d => { if (!bad.has(d)) { delete sync.own[d]; if (rev[d] !== pendRev[d] && sync.base && sync.base[d]) sync.base[d] = [null]; } });
           Object.keys(sync.own).sort().slice(0, -10).forEach(d => delete sync.own[d]);
           lech.forEach(confAdd);
-          Object.entries(snapshot).filter(([date]) => !only || date === only).forEach(([date, action]) => { if (sync.pending[date] === action && rev[date] === pendRev[date]) delete sync.pending[date]; });
+          Object.entries(snapshot).filter(([date]) => !only || date === only).forEach(([date, action]) => { if (!missDays[date] && sync.pending[date] === action && rev[date] === pendRev[date]) delete sync.pending[date]; });
           saveSync(); if (isEntry()) render();
-          const missing = result.missing || [];
-          if (missing.length) { setSyncStatus('Có ngày chưa có trong Sheet', 'error'); setSyncMessage(`Sheet chưa có dòng cho ngày: ${missing.map(formatDate).join(', ')}. Hãy thêm các ngày này vào cột A của tab TRANG TRẠI Q.NINH-QB.${result.debug ? ' Chi tiết: ' + JSON.stringify(result.debug) : ''}`, true); }
+          missPaint(); if (missing.length) { setSyncStatus('Có ngày chưa có trong Sheet', 'error'); const t = missText(missing, result.tab); setSyncMessage(t + (result.debug ? ' Chi tiết: ' + JSON.stringify(result.debug) : ''), true); showToast(t, true); }
           else if (lech.length) { setSyncStatus('Cần chọn số', 'error'); setSyncMessage(`Ngày ${lech.map(c => formatDate(c.date)).join(', ')} đã có số khác trong sổ nên chưa ghi.`, true); }
           else { setSyncStatus(`Đã gửi lúc ${nowTime()}`, 'ok'); setSyncMessage('Số liệu đã được cập nhật lên Google Sheet.', false); }
           if (lech.length) { if (popEl) popClose(); saveState(); render(); confShow(); }   // đóng cảnh báo tính theo số chưa được ghi
           syncing = false; if (only) return true;
-          if (Object.keys(sync.pending).length) await flushSync();
+          if (sendDays().length) await flushSync();
         } catch (error) {
-          syncing = false;
+          if (sn !== sessN) return; syncing = false;
           if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return; }
           if (/^Không được lưu/.test(String(error.message))) {
             // Máy chủ từ chối hẳn (không phải lỗi mạng): chỉ bỏ ĐÚNG ngày bị từ chối, các ngày khác vẫn gửi
@@ -7877,18 +8053,21 @@
       // Tải số liệu mới nhất từ Sheet để mọi máy thấy giống nhau
       async function pullSync(manual, fresh, pre) {   // pre: số liệu máy chủ đã gửi kèm lúc đăng nhập
         if (pulling || syncing || deciding.size || !syncReady() || !sync.role || sync.def) return;
-        pulling = true;
+        pulling = true; let s = sessN;
+        if (manual) missDays = {}; else Object.keys(missDays).forEach(d => { if (Date.now() - missDays[d].t > 600000) delete missDays[d]; });   // ngày chờ thêm dòng: thử lại khi bấm làm mới, khi mở lại app, hoặc 10 phút một lần
         try {
-          if (Object.keys(sync.pending).length) await flushSync();
+          if (sendDays().length) await flushSync();
+          if (s !== sessN) return;
           if (sync.flockPending) await flushFlock();
           const stamp = changeStamp; const subsSig = JSON.stringify(subs);
           const data = pre || await callScript(fresh ? { action: 'list', fresh: true } : { action: 'list' });
+          if (s !== sessN) return;
           if (data.gen && !data.stale) listGen = String(data.gen);   // bản gần nhất (máy chủ bận) thì lần sau vẫn tải lại
           if (data.gs) srvFin = String(data.gs); if (data.gb) srvLab = String(data.gb);   // biết ngay Xuất hàng / Thu chi có đổi không, khỏi tải lại khi mở tab
           if (data.gs && !srvGen) srvGen = String(data.gs);
           listFailN = 0;
           if (!Array.isArray(data.records)) throw new Error('Script trên Google chưa phải bản mới nhất. Hãy dán lại Code.gs và triển khai phiên bản mới');
-          if (data.role && data.role !== sync.role) { sync.role = data.role; sync.name = data.name || sync.name; applyRole(); }
+          if (data.role && data.role !== sync.role) { sessNew(); s = sessN; pulling = true; sync.role = data.role; sync.name = data.name || sync.name; if (isEntry()) { clearFin(); clearLab(); } applyRole(); }
           if (data.uid && data.uid !== sync.uid) { sync.uid = String(data.uid); saveSync(); }
           if (data.today) { sync.today = String(data.today); if (isEntry()) els.date.max = sync.today; }
           if (stamp !== changeStamp) return;   // vừa có thay đổi trên máy này trong lúc tải: bỏ lượt này, lượt sau sẽ làm mới
@@ -7920,14 +8099,15 @@
           if (!manual && syncEls.message.classList.contains('error') && /^Không làm mới được/.test(syncEls.message.textContent)) setSyncMessage('', false);   // lỗi lần trước đã hết
           if (manual) { setSyncMessage('Đã làm mới dữ liệu từ Google Sheet.', false); showToast(changed ? 'Đã cập nhật số liệu mới từ Google Sheet.' : 'Số liệu đã là mới nhất.'); }
           pulling = false;
-          if (Object.keys(sync.pending).length) await flushSync();
+          if (sendDays().length) await flushSync();
           if (sync.flockPending) await flushFlock();
         } catch (error) {
+          if (error.old || s !== sessN) return;
           if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực hoặc đã bị thu hồi. Hãy đăng nhập lại.'); return; }
           listFailN++; listFailAt = Date.now();
           setSyncStatus('Chưa làm mới được', 'error');
           setSyncMessage(`Không làm mới được: ${error.message}`, true);
-        } finally { pulling = false; }
+        } finally { if (s === sessN) pulling = false; }
       }
 
       // ----- đổi mật khẩu (mọi người) & quản lý tài khoản (quản trị) -----
@@ -8011,6 +8191,7 @@
           const result = await callScript({ action: 'login', first: 1 });   // first: xin kèm số liệu đang có sẵn trong bộ đệm máy chủ
           if (my !== loginSeq) return;
           syncEls.login.disabled = false; syncEls.login.textContent = lbl;
+          sessNew();
           // Đổi người đăng nhập: bỏ số liệu của người trước (kể cả Xuất hàng / Thu chi / Xét nghiệm lưu trong máy)
           if (String(result.name || '') !== prev.name || prev.token !== sync.token) { clearFin(); clearLab(); listGen = ''; finGen = ''; labGen = ''; }
           state = { version: DATA_VERSION, initialFlock: 0, records: [], alerts: { ...DEFAULT_ALERTS } };
@@ -8057,8 +8238,8 @@
         setSyncStatus('Đang gửi…');
         try {
           const result = await callScript({ action: 'sync', rows: sortedRecords().map(rowPayload), deletes: [] });
-          sync.pending = {}; saveSync(); refreshSyncStatus();
-          const missing = result.missing || [];
+          const missing = result.missing || []; sync.pending = {}; missDays = {};
+          missing.forEach(d => { sync.pending[d] = 'u'; missDays[d] = { t: Date.now(), tab: result.tab || '' }; }); sync.pf = FK; saveSync(); refreshSyncStatus();   // ngày chưa có dòng: vẫn giữ trong hàng chờ
           setSyncMessage(`Đã cập nhật ${result.updated} ngày lên Google Sheet.${missing.length ? ` Có ${missing.length} ngày chưa có dòng trong Sheet (${missing.slice(0, 5).map(formatDate).join(', ')}${missing.length > 5 ? '…' : ''}).` : ''}${result.debug ? ' Chi tiết: ' + JSON.stringify(result.debug) : ''}`, missing.length > 0);
           showToast('Đã gửi toàn bộ dữ liệu.');
         } catch (error) { if (isAuthError(error)) { forceLogout('Mật khẩu không còn hiệu lực. Hãy đăng nhập lại.'); return; } refreshSyncStatus(); setSyncMessage(`Chưa gửi được: ${error.message}`, true); }
@@ -8067,7 +8248,7 @@
 
       loadFinCache(); loadLabCache(); loadState(); resetForm(); render(); loadSync();
       if (sync.def) { clearFin(); clearLab(); state = { version: DATA_VERSION, initialFlock: 0, records: [], alerts: { ...DEFAULT_ALERTS } }; applyRole(); render(); setSyncMessage('Bạn đang dùng mật khẩu tạm. Hãy đổi mật khẩu để bắt đầu dùng app.', true); setTimeout(() => pwOpenModal(true), 400); }
-      restoreNav(); pullSync(); setTimeout(upgradeSession, 1500); pushPaint(); setTimeout(pushAuto, 6000);
+      salesBoot(); restoreNav(); pullSync(); setTimeout(upgradeSession, 1500); pushPaint(); setTimeout(pushAuto, 6000);
       // nút cài app (trình duyệt cho phép cài thì mới hiện)
       let pwaEvt = null;
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pwaEvt = e; if (window.matchMedia('(pointer: coarse)').matches) $('pwaInstall').hidden = false; });   // chỉ gợi ý cài trên điện thoại/máy tính bảng; máy tính vẫn cài được từ biểu tượng trên thanh địa chỉ
