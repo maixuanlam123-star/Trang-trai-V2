@@ -1619,6 +1619,7 @@
         <button type="button" class="mrow admin-only" id="syncAllButton"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><span class="mr-l">Gửi toàn bộ dữ liệu</span><span class="mr-ch" aria-hidden="true">›</span></button>
         <button type="button" class="mrow admin-only" id="accessOpen"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/></svg><span class="mr-l">Nhật ký đăng nhập</span><span class="mr-ch" aria-hidden="true">›</span></button>
         <button type="button" class="mrow admin-only" id="usersOpen"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.5a3 3 0 0 1 0 6M17.5 14.2a5 5 0 0 1 3 4.8"/></svg><span class="mr-l">Quản lý tài khoản</span><span class="mr-ch" aria-hidden="true">›</span></button>
+        <button type="button" class="mrow admin-only" id="pushOpen" aria-pressed="false"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg><span class="mr-l">Báo phiếu mới về máy này</span><span class="mr-ch" id="pushSt">Tắt</span></button>
         <button type="button" class="mrow admin-only" id="diagOpen"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="16" height="6.5" rx="1.8"/><path d="M8 7.25h.01M8 16.75h.01"/></svg><span class="mr-l">Kiểm tra máy chủ</span><span class="mr-ch" aria-hidden="true">›</span></button>
         <button type="button" class="mrow logged-only" id="pwOpen"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/></svg><span class="mr-l">Đổi mật khẩu</span><span class="mr-ch" aria-hidden="true">›</span></button>
         <button type="button" class="mrow logged-only" id="logoutOthers" title="Máy khác đang đăng nhập tài khoản này phải đăng nhập lại"><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="12.5" height="9.5" rx="1.8"/><path d="M6.5 18.5h5.5M9.25 14.5v4"/><rect x="17" y="9" width="4.5" height="10" rx="1.2"/></svg><span class="mr-l">Đăng xuất máy khác</span><span class="mr-ch" aria-hidden="true">›</span></button>
@@ -1631,7 +1632,7 @@
       </div>
     </section>
     <button type="button" class="mrow mrow-solo" id="pwaInstall" hidden><svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span class="mr-l">Cài app vào màn hình chờ</span><span class="mr-ch" aria-hidden="true">›</span></button>
-    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 25/12/2026-a<span id="srvVer"></span></p>
+    <p class="copyright">© Toàn bộ bản quyền thuộc Mai Xuân Lâm · Bản 25/12/2026-b<span id="srvVer"></span></p>
     </nav>
     <div id="menuBackdrop" aria-hidden="true"></div>
     </div>
@@ -2994,6 +2995,7 @@
           finPatches = finPatches.filter(p => !(p.okAt && p.okAt < at0));
           fin = { dupOk: Array.isArray(data.dupOk) ? data.dupOk : (fin.dupOk || []), tcCfg: data.tcCfg || null, sales: data.sales || [], periods: data.periods || [], periodTotal: data.periodTotal || null, chi: data.chi || [], thu: data.thu || [], holders: data.holders || [], sheetTotals: data.sheetTotals || null, loaded: true, error: '' };
           if (data.gen) finGen = String(data.gen);
+          if (!salesPatches.length) Object.keys(seMine).forEach(k => delete seMine[k]);
           applySalesPatches(); applyFinPatches(); finLoadedAt = Date.now(); salesCheck(); setTimeout(outboxReplay, 0);
           try { localStorage.setItem(FIN_KEY, JSON.stringify({ ...fin, gen: salesPatches.length || finPatches.length ? '' : String(data.gen || ''), av: APP_VER })); } catch (_) { /* bỏ qua */ }
         } catch (error) {
@@ -5679,7 +5681,7 @@
         altMsg($('priceMsg'), okText + ' Đang lưu vào Sheet…');
         const drop = () => { salesPatches = salesPatches.filter(p => p !== patch); };
         return callScript(payload).then(res => {
-          drop(); altMsg($('priceMsg'), okText + ' Đã lưu vào Sheet.'); if (expect) salesExpect = expect;
+          drop(); const lech = res && res.conflicts && res.conflicts.length; altMsg($('priceMsg'), lech ? 'Chưa ghi: máy khác vừa sửa ngày này.' : okText + ' Đã lưu vào Sheet.', !!lech); if (expect && !lech) salesExpect = expect;
           if (res && res.missing && res.missing.length) altMsg($('priceMsg'), `${okText} Sheet chưa có dòng cho ${res.missing.length} ngày nên chưa ghi được các ngày đó.`, true);
           loadFin(); return res;
         }).catch(error => {
@@ -5821,7 +5823,7 @@
           fin.periods = (fin.periods || []).filter(x => x.row !== row);
           if (alsoThu) { const ids = new Set(had.map(t => t.row)); fin.thu = (fin.thu || []).filter(t => !ids.has(t.row)); }
           periodEdit = null; renderSales(); renderAlt();
-          const r = await finCall({ action: 'periodClear', row }, $('periodMsg'), 'Đã xóa đợt.');
+          const r = await finCall({ action: 'periodClear', row, old: per ? { label: per.label || '', name: per.name || '' } : undefined }, $('periodMsg'), 'Đã xóa đợt.');
           if (!r) { fin.periods = backup; fin.thu = thuBackup; renderSales(); renderAlt(); return; }
           if (alsoThu) {
             let bad = 0;
@@ -5839,9 +5841,10 @@
         if (row) { const it = (fin.periods || []).find(x => x.row === row); if (it) { it.from = fromV; it.to = toV; it.open = !toV; it.label = label; if (nameV !== undefined) it.name = nameV; } }
         else { const mx = Math.max(0, ...(fin.periods || []).map(x => Number(x.stt) || 0)); fin.periods = (fin.periods || []).concat({ row: -1, stt: String(mx + 1), label, qty: 0, amount: 0, name: nameV || '', from: fromV, to: toV, open: !toV }); }
         periodEdit = null; renderSales();
-        const res = await finCall({ action: 'periodSet', row: row || undefined, from: fromV, to: toV, name: nameV }, $('periodMsg'), btn.dataset.pa === 'add' ? 'Đã thêm đợt mới.' : 'Đã lưu đợt.');
+        const was = row ? backup.find(x => x.row === row) : null;   // đợt như lúc mở sửa: máy khác đã đổi thì máy chủ không ghi
+        const res = await finCall({ action: 'periodSet', row: row || undefined, from: fromV, to: toV, name: nameV, old: was ? { label: was.label || '', name: was.name || '' } : undefined }, $('periodMsg'), btn.dataset.pa === 'add' ? 'Đã thêm đợt mới.' : 'Đã lưu đợt.');
         if (res) { showToast(btn.dataset.pa === 'add' ? 'Đã thêm đợt mới.' : 'Đã lưu đợt.'); }
-        else { fin.periods = backup; periodEdit = row || 0; renderSales(); }
+        else { fin.periods = backup; const lech = /đã thay đổi/.test($('periodMsg').textContent); periodEdit = lech ? null : row || 0; renderSales(); if (lech) showToast('Chưa lưu: đợt này vừa bị sửa hoặc xoá ở máy khác. Hãy xem lại rồi sửa tiếp.', true); }
       });
       // ---------- sửa một ngày xuất hàng trong cửa sổ nổi ----------
       function closeSe() { $('seModal').hidden = true; salesEditDate = ''; }
@@ -5851,9 +5854,26 @@
         const w = v('seQty', r.qty) * v('sePrice', r.price), rd = v('seRed', r.red) * v('seRedPrice', r.redPrice);
         $('seTotal').textContent = `Thành tiền: trắng ${numberFormat.format(Math.round(w))} đ + đỏ ${numberFormat.format(Math.round(rd))} đ = ${numberFormat.format(Math.round(w + rd))} đ`;
       }
+      // hai máy cùng sửa một ngày: seOld = số đang hiện lúc mở ô sửa; seMine = các bản chính máy này vừa ghi mà chưa tải lại sổ
+      let seOld = null; const seMine = {}, seNum = x => ({ price: x.price || 0, redPrice: x.redPrice || 0, broken: x.broken || 0, qty: x.qty || 0, red: x.red || 0 });
+      function seWrite(date, row, apply, okText, expect) {
+        const old = [seOld || seNum((fin.sales || []).find(x => x.date === date) || {}), ...(seMine[date] || [])].slice(-5);
+        const res = salesWrite({ action: 'salesSet', rows: [{ ...row, old }] }, rows => rows.forEach(x => { if (x.date === date) apply(x); }), okText, expect);
+        const now = (fin.sales || []).find(x => x.date === date); if (now) seMine[date] = [...old, seNum(now)].slice(-4);
+        res.then(r => { const c = r && (r.conflicts || []).find(k => k.date === date); if (c) seConflict(c, row); });
+      }
+      function seConflict(c, row) {
+        delete seMine[c.date]; const x = (fin.sales || []).find(k => k.date === c.date), n = v => numberFormat.format(v || 0), k = c.cur;
+        if (x) Object.assign(x, { price: k.price, redPrice: k.redPrice, broken: k.broken }); renderSales();
+        const so = `giá trắng ${n(k.price)} · giá đỏ ${n(k.redPrice)} · vỡ ${n(k.broken)}`;
+        if (!x || !$('seModal').hidden) { showToast(`Ngày ${dmy(c.date)} chưa ghi: máy khác vừa sửa, sổ đang là ${so}.`, true); return; }
+        openSe(c.date); seOld = seNum({ ...x, ...k });
+        if (!row.clear) [['sePrice', 'price'], ['seRedPrice', 'redPrice'], ['seBroken', 'broken'], ['seQty', 'qty'], ['seRed', 'red']].forEach(([id, f]) => { if ($(id) && row[f] !== undefined) $(id).value = row[f] === '' ? '' : numberFormat.format(row[f]); });
+        const e = $('seErr'); e.textContent = `Máy khác vừa sửa ngày này, sổ đang là: ${so}. ${row.clear ? 'Chưa xoá. Bấm Xóa giá lần nữa nếu vẫn muốn xoá.' : 'Số vừa nhập (ở trên) chưa ghi. Bấm Lưu để ghi số này, hoặc Hủy để giữ số trong sổ.'}`; e.hidden = false; seTotalShow();
+      }
       function openSe(date) {
         const r = (fin.sales || []).find(x => x.date === date); if (!r) return;
-        salesEditDate = date;
+        salesEditDate = date; seOld = seNum(r);
         const ro = (label, val) => `<div class="se-ro">${label}<b>${numberFormat.format(val || 0)} <small>· tự lấy từ tab Trang trại</small></b></div>`;
         $('seInfo').textContent = 'Ngày ' + dmy(date);
         $('seFields').innerHTML =
@@ -5872,6 +5892,7 @@
       $('seForm').addEventListener('submit', e => { e.preventDefault(); });
       const onSalesAct = async event => {
         const btn = event.target.closest('button[data-sa]'); if (!btn || !isAdmin()) return;
+        if (!btn.closest('#seModal')) seOld = null;   // bấm thẳng trên bảng: so với số đang hiện
         if (btn.dataset.sa === 'edit') { openSe(btn.dataset.d); return; }
         if (btn.dataset.sa === 'cancel') { closeSe(); return; }
         if (btn.dataset.sa === 'save') {
@@ -5881,15 +5902,15 @@
         if (btn.dataset.sa === 'del') {
           if (!window.confirm(`Xóa đơn giá và số trứng vỡ của ngày ${dmy(btn.dataset.d)}? Số lượng trứng lấy từ tab trứng được giữ nguyên.`)) return;
           const dd = btn.dataset.d;
-          closeSe(); salesWrite({ action: 'salesSet', rows: [{ date: dd, clear: true }] }, rows => rows.forEach(x => { if (x.date === dd) { x.price = 0; x.redPrice = 0; x.broken = 0; } }), 'Đã xóa giá ngày ' + dmy(dd) + '.');
+          closeSe(); seWrite(dd, { date: dd, clear: true }, x => { x.price = 0; x.redPrice = 0; x.broken = 0; }, 'Đã xóa giá ngày ' + dmy(dd) + '.');
           return;
         }
         const val = id => { const el = $(id); if (!el) return undefined; const n = numIn(el.value); return n === '' ? '' : n; }, row = { date: btn.dataset.d, price: val('sePrice'), redPrice: val('seRedPrice'), broken: val('seBroken'), qty: val('seQty'), red: val('seRed') };
         Object.keys(row).forEach(k => { if (row[k] === undefined) delete row[k]; });
         const sd = btn.dataset.d, np = priceNum(row.price), nr = priceNum(row.redPrice), nb = priceNum(row.broken), nq = priceNum(row.qty), nrd = priceNum(row.red);
-        closeSe(); salesWrite({ action: 'salesSet', rows: [row] }, rows => rows.forEach(x => { if (x.date !== sd) return;
+        closeSe(); seWrite(sd, row, x => {
           if (np !== null) x.price = np; if (nr !== null) x.redPrice = nr; if (row.broken !== undefined && nb !== null) x.broken = nb;
-          if (row.qty !== undefined && nq !== null && !x.qtyLinked) x.qty = nq; if (row.red !== undefined && nrd !== null && !x.redLinked) x.red = nrd; }), 'Đã lưu ngày ' + dmy(sd) + '.', [{ date: sd, price: np, redPrice: nr }]);
+          if (row.qty !== undefined && nq !== null && !x.qtyLinked) x.qty = nq; if (row.red !== undefined && nrd !== null && !x.redLinked) x.red = nrd; }, 'Đã lưu ngày ' + dmy(sd) + '.', [{ date: sd, price: np, redPrice: nr }]);
       };
       $('salesList').addEventListener('click', e => { const b = e.target.closest('[data-sd]'); if (!b) return; if (isAdmin()) openSe(b.dataset.sd); else popOpen('day', b.dataset.sd); });
       $('salesMore').addEventListener('click', () => { salesMonths += 3; renderSales(); });
@@ -6618,7 +6639,7 @@
         els.apvError.hidden = true;
         const others = subs.length - 1; els.apvMore.textContent = others > 0 ? `Còn ${others} số liệu khác đang chờ duyệt.` : '';
         els.apvModal.hidden = false; els.apvOk.focus();
-        if (document.hidden && window.Notification && Notification.permission === 'granted') { try { new Notification('Có số liệu chờ duyệt', { body: els.apvMeta.textContent }); } catch (_) { /* bỏ qua */ } }
+        if (document.hidden && !pushOn() && window.Notification && Notification.permission === 'granted') { try { new Notification('Có số liệu chờ duyệt', { body: els.apvMeta.textContent }); } catch (_) { /* bỏ qua */ } }
       }
       function promptSubs() {
         if (!isAdmin() || !els.apvModal.hidden) return;
@@ -6667,6 +6688,40 @@
       document.addEventListener('visibilitychange', () => { if (!document.hidden) { lastTouch = Date.now(); quickPoll(true); } });
       window.addEventListener('focus', () => quickPoll(true));
       window.addEventListener('online', () => quickPoll(true));
+      // ---- Báo phiếu mới khi app đã đóng (máy chủ gửi tin rỗng, sw.js hiện câu báo). Mỗi máy tự bật; gắn với phiên đăng nhập trên máy đó
+      const PUSH_LS = 'trai-v2-push', pushGet = () => { try { return JSON.parse(localStorage.getItem(PUSH_LS)) || {}; } catch (_) { return {}; } }, pushPut = o => { try { localStorage.setItem(PUSH_LS, JSON.stringify(o)); } catch (_) { /* bỏ qua */ } };
+      const pushOn = () => { const o = pushGet(); return !!o.on && o.uid === sync.uid && window.Notification && Notification.permission === 'granted'; };
+      const pushCan = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:';
+      function pushPaint() { const on = pushOn(); $('pushSt').textContent = on ? 'Bật' : 'Tắt'; $('pushOpen').setAttribute('aria-pressed', String(!!on)); }
+      async function pushStart(test) {
+        const reg = await navigator.serviceWorker.ready, key = (await callScript({ action: 'pushSet' })).key; if (!key) throw new Error('Máy chủ chưa nhận bản mới, thử lại sau 5 phút.');
+        const raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), opt = { userVisibleOnly: true, applicationServerKey: raw };
+        let sub; try { sub = await reg.pushManager.subscribe(opt); } catch (e) { const cu = await reg.pushManager.getSubscription(); if (!cu) throw e; await cu.unsubscribe(); sub = await reg.pushManager.subscribe(opt); }
+        if (test && reg.active) reg.active.postMessage('push-thu');
+        const r = await callScript({ action: 'pushSet', endpoint: sub.endpoint, test: test ? 1 : undefined });
+        if (test && !(r.code >= 200 && r.code < 300)) { pushStop(); throw new Error('Dịch vụ báo tin của trình duyệt từ chối (mã ' + r.code + ').'); }
+        pushPut({ on: 1, uid: sync.uid, s: sync.token.slice(-8), t: Date.now() }); pushPaint();
+      }
+      function pushStop() { try { navigator.serviceWorker.getRegistration().then(g => g && g.pushManager && g.pushManager.getSubscription()).then(x => x && x.unsubscribe()).catch(() => { /* bỏ qua */ }); } catch (_) { /* bỏ qua */ } }
+      $('pushOpen').addEventListener('click', async () => {
+        if (!isAdmin()) return; const b = $('pushOpen'); if (b.disabled) return;
+        if (pushOn()) { b.disabled = true; try { await callScript({ action: 'pushSet', off: 1 }); pushStop(); pushPut({ off: 1 }); showToast('Đã tắt báo phiếu mới trên máy này.'); } catch (e) { showToast('Chưa tắt được: ' + e.message, true); } b.disabled = false; pushPaint(); return; }
+        if (!pushCan()) { showToast(/iPhone|iPad/.test(navigator.userAgent) ? 'Trên iPhone/iPad: bấm Chia sẻ, Thêm vào MH chính, mở app từ đó rồi bật.' : 'Trình duyệt này không hỗ trợ báo phiếu.', true); return; }
+        b.disabled = true; $('pushSt').textContent = 'Đang bật…';
+        try {
+          if (await Notification.requestPermission() !== 'granted') throw new Error('Máy đang chặn thông báo của app. Hãy cho phép thông báo trong cài đặt của trình duyệt.');
+          await pushStart(true); showToast('Đã bật. Máy này vừa được gửi một thông báo thử.');
+        } catch (e) { showToast('Chưa bật được: ' + (e && e.message || e), true); }
+        b.disabled = false; pushPaint();
+      });
+      // máy đã từng cho phép thông báo của app: tự bật; đăng nhập phiên mới hoặc đã quá 7 ngày thì đăng ký lại. Người dùng đã tự tắt thì thôi
+      async function pushAuto() {
+        pushPaint(); const o = pushGet(); if (!isAdmin() || sync.def || !isSess(sync.token) || o.off || !pushCan() || Notification.permission !== 'granted') return;
+        if (o.on && o.uid === sync.uid && o.s === sync.token.slice(-8) && Date.now() - o.t < 7 * 864e5) return;
+        try { await pushStart(false); } catch (_) { /* lần mở app sau thử lại */ }
+      }
+      setInterval(() => { if (!document.hidden) pushAuto(); }, 60000);
+      if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data === 'subs') { lastQuick = 0; quickPoll(true); } });
       els.entryBody.addEventListener('click', event => { const edit = event.target.closest('[data-edit]'); if (edit) startEdit(edit.dataset.edit); });
       els.exportCsv.addEventListener('click', exportCsv); els.backup.addEventListener('click', backup); els.importBtn.addEventListener('click', () => els.importFile.click());
       els.importFile.addEventListener('change', async () => {
@@ -7637,6 +7692,7 @@
       }
       function forceLogout(message) {
         if (!message) sync.conf = []; sync.own = {}; $('confModal').hidden = true; try { bk = null; $('bkModal').hidden = true; } catch (_) { /* chưa khởi tạo */ }
+        if (pushGet().on) { pushStop(); pushPut({}); pushPaint(); }   // đã đăng xuất: máy này thôi nhận báo phiếu
         changeStamp++;   // số liệu đang tải dở của tài khoản này về muộn thì bỏ, không lưu lại vào máy sau khi đã đăng xuất
         if (message) stashSave();   // tự bấm Đăng xuất thì không cất (đã hỏi lại ở nút Đăng xuất)
         sync.role = ''; sync.mgr = false; sync.name = ''; sync.uid = ''; sync.token = ''; sync.pending = {}; sync.flockPending = false; subs = []; pendClear();
@@ -7897,6 +7953,7 @@
           else {   // số liệu kèm theo thì hiện ngay; phần thiếu hoặc là bản gần nhất (stale) thì tải Trang trại và Xuất hàng/Thu chi CÙNG LÚC
             stashBack(); const f = result.first && result.farm === FK ? result.first : {};
             if (!isEntry()) { if (f.fin) loadFin(false, f.fin); if (!f.fin || f.fin.stale) loadFin(); }
+            if (f.list && f.list.stale && f.list.at) showToast(`Đang hiện số lúc ${timeVN(f.list.at)} ngày ${formatDate(new Date(f.list.at + 7 * 36e5).toISOString().slice(0, 10))}, đang tải số mới nhất…`);
             if (f.list) await pullSync(!f.list.stale, false, f.list);
             if (!f.list || f.list.stale) await pullSync(true);
           }
@@ -7940,7 +7997,7 @@
 
       loadFinCache(); loadLabCache(); loadState(); resetForm(); render(); loadSync();
       if (sync.def) { clearFin(); clearLab(); state = { version: DATA_VERSION, initialFlock: 0, records: [], alerts: { ...DEFAULT_ALERTS } }; applyRole(); render(); setSyncMessage('Bạn đang dùng mật khẩu tạm. Hãy đổi mật khẩu để bắt đầu dùng app.', true); setTimeout(() => pwOpenModal(true), 400); }
-      restoreNav(); pullSync(); setTimeout(upgradeSession, 1500);
+      restoreNav(); pullSync(); setTimeout(upgradeSession, 1500); pushPaint(); setTimeout(pushAuto, 6000);
       // nút cài app (trình duyệt cho phép cài thì mới hiện)
       let pwaEvt = null;
       window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); pwaEvt = e; if (window.matchMedia('(pointer: coarse)').matches) $('pwaInstall').hidden = false; });   // chỉ gợi ý cài trên điện thoại/máy tính bảng; máy tính vẫn cài được từ biểu tượng trên thanh địa chỉ
