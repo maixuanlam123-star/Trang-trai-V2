@@ -47,7 +47,7 @@ const ENTRIES = {
 };
 const DEFAULT_PASS = 'admin';
 const APP_URL = 'https://maixuanlam123-star.github.io/Trang-trai-V2/';
-const SERVER_VERSION = '25/12/2026-za';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
+const SERVER_VERSION = '25/12/2026-zb';   // tăng mỗi lần sửa Code.gs – app hiện ở cuối menu để biết máy chủ đã nhận bản mới
 const DEFAULT_FLOCK = 38950;   // Số gà đầu kỳ mặc định khi chưa ai lưu
 
 const ROLE_KEYS = ['admin', 'mgr', 'viewer', 'entry'];
@@ -702,7 +702,7 @@ function finListBuild_(ss, who, fresh) {
   const sales = ss.getSheetByName(SHEET_SALES), fin = ss.getSheetByName(SHEET_FIN);
   if (!sales || !fin) return { ok: false, error: 'Không thấy tab "' + SHEET_SALES + '" hoặc "' + SHEET_FIN + '" trong file' };
   const tz = ss.getSpreadsheetTimeZone();
-  const out = { ok: true, role: who.role, sales: [], periods: [], periodTotal: null, chi: [], thu: [], holders: [], today: todayVn_(), tcCfg: tcCfgRead_(), dupOk: dupOkRead_() };
+  const out = { ok: true, role: who.role, sales: [], periods: [], periodTotal: null, chi: [], thu: [], holders: [], today: todayVn_(), tcCfg: tcCfgRead_(), dupOk: dupOkRead_(), passLk: passLkRead_() };
 
   const sn = Math.max(0, sales.getLastRow() - FIRST_ROW + 1);
   if (sn) {
@@ -1079,6 +1079,9 @@ function capQuyenDrive() { labFolder_(); }
 // ===== Cài đặt khấu hao của tab Tài chính (dùng chung mọi máy, lưu trong Script Properties) =====
 // { cats: { "<tên mục chi>": số tháng (0 = chi phí vận hành) }, salv: { "<nhóm>": giá trị thu hồi cuối kỳ (đ) }, texts: [ { key: "<chữ trong nội dung>", months: số tháng } ] }
 function dupOkRead_() { try { const v = JSON.parse(PropertiesService.getScriptProperties().getProperty(fk_('dupOk')) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+// Cặp chuyển nhầm – hoàn lại do người dùng xác nhận: { ok: [[mã chi, mã thu]], no: [[mã chi, mã thu]] }. Mã = ngày|tiền|băm nội dung (app tính),
+// không theo số dòng nên chèn / sắp xếp dòng vẫn đúng; sửa khoản thì cặp tự hết hiệu lực.
+function passLkRead_() { try { const v = JSON.parse(PropertiesService.getScriptProperties().getProperty(fk_('passLk')) || '{}'); return { ok: Array.isArray(v.ok) ? v.ok : [], no: Array.isArray(v.no) ? v.no : [] }; } catch (e) { return { ok: [], no: [] }; } }
 function tcCfgRead_() {
   try { const v = PropertiesService.getScriptProperties().getProperty(fk_('tcCfg')); return v ? JSON.parse(v) : null; } catch (e) { return null; }
 }
@@ -1093,7 +1096,12 @@ function tcCfgClean_(c) {
 
 // Google gom các lệnh ghi lại, tới cuối mới ghi thật. Phải ghi xong hẳn TRƯỚC khi đổi "đời" dữ liệu và nhả khoá: nếu không, máy khác đọc đúng lúc đó
 // sẽ lấy số CŨ rồi nhớ lại tới 6 giờ. Lỗi lúc ghi thật (vd vùng bị khoá) cũng được báo về app thay vì báo "đã ghi".
-function finDone_(res) { SpreadsheetApp.flush(); return res; }
+function finDone_(res) {
+  SpreadsheetApp.flush();
+  // lần trước đã ghi dở mà nay bị từ chối (vd lứa vừa bị xoá khỏi danh mục): không được báo là "chưa ghi gì"
+  if (WAL_ && WAL_.w && lastOut_ && lastOut_.ok === false && !lastOut_.unsure) return unsure_('Lần ghi trước bị ngắt giữa chừng, nay không ghi tiếp được (' + String(lastOut_.error || '').replace(/^Không được lưu: /, '').replace(/\.$/, '') + ').');
+  return res;
+}
 function finWrite_(ss, who, action, body) {
   if (who.role !== 'admin') return out_({ ok: false, error: 'Chỉ quản trị viên mới được sửa hai trang Xuất hàng và Thu chi' });
 
@@ -1105,6 +1113,15 @@ function finWrite_(ss, who, action, body) {
     return out_({ ok: true, dupOk: keep });
   }
 
+  if (action === 'tcCfgSet' && body.passOp) {   // đi chung tên lệnh với cài đặt để máy chủ bản cũ vẫn nhận (app gửi kèm cfg y nguyên)
+    const o = body.passOp, re = /^\d{4}-\d{2}-\d{2}\|\d{1,13}\|[0-9a-z]{1,16}(#\d{1,3})?$/, pr = [String(o.c || ''), String(o.t || '')], l = passLkRead_();
+    if (!pr.every(function (x) { return re.test(x); }) || (o.to !== 'ok' && o.to !== 'no' && o.to !== '')) return reject_('cặp giao dịch không hợp lệ.');
+    ['ok', 'no'].forEach(function (k) { l[k] = l[k].filter(function (x) { return !(x[0] === pr[0] && x[1] === pr[1]) && !(o.to === 'ok' && k === 'ok' && (x[0] === pr[0] || x[1] === pr[1])); }); });
+    if (o.to) l[o.to].push(pr);
+    const t = JSON.stringify(l); if (t.length > 8500) return reject_('đã lưu quá nhiều cặp chuyển nhầm.');
+    PropertiesService.getScriptProperties().setProperty(fk_('passLk'), t);
+    return out_({ ok: true, passLk: l });
+  }
   if (action === 'tcCfgSet') {
     const cfg = tcCfgClean_(body.cfg);
     PropertiesService.getScriptProperties().setProperty(fk_('tcCfg'), JSON.stringify(cfg));
@@ -1123,15 +1140,16 @@ function finWrite_(ss, who, action, body) {
     const vals = rng ? rng.getValues() : [], forms = rng ? rng.getFormulas() : [];
     const rowOf = {}; vals.forEach(function (x, i) { const k = dateKeyAny_(x[0], tz); if (k && rowOf[k] === undefined) rowOf[k] = i; });
     const num = function (x) { const v = Number(x); return isFinite(v) && v >= 0 && v <= 1e9 ? Math.round(v) : null; };
-    let targets = [];
+    let targets = []; const extra = [], done = [];
     if (body.range) {   // đặt cùng một đơn giá cho nhiều ngày
       const a = String(body.range.from || ''), b = String(body.range.to || '');
       if (!isDate_(a) || !isDate_(b) || a > b) return reject_('khoảng ngày không hợp lệ.');
-      Object.keys(rowOf).forEach(function (k) { if (k >= a && k <= b) targets.push({ date: k, price: body.price, redPrice: body.redPrice }); });
-      if (targets.length > 400) return reject_('khoảng ngày quá dài.');
-    } else {
-      targets = (body.rows || []).slice(0, 60);
-    }
+      if (body.base && typeof body.base === 'object') {   // base: { ngày: [[giá trắng, giá đỏ], …] } = các ngày + giá app đang hiện lúc bấm
+        Object.keys(body.base).sort().forEach(function (k) { if (isDate_(k) && k >= a && k <= b) targets.push({ date: k, price: body.price, redPrice: body.redPrice, seen: Array.isArray(body.base[k]) ? body.base[k] : [] }); });
+        Object.keys(rowOf).forEach(function (k) { if (k >= a && k <= b && !body.base[k]) extra.push(k); });
+      } else Object.keys(rowOf).forEach(function (k) { if (k >= a && k <= b) targets.push({ date: k, price: body.price, redPrice: body.redPrice }); });
+    } else targets = body.rows || [];
+    if (targets.length > 400) return reject_('quá nhiều ngày một lần (tối đa 400).');
     // Gom mọi thay đổi rồi ghi theo từng dải ô liền nhau (1 lần ghi cho cả dải) -> nhanh hơn nhiều so với ghi từng ô
     let updated = 0; const missing = [], conflicts = [], dirty = {};   // dirty[cột] = { chỉ số dòng: giá trị }
     const put = function (i, col, val) { (dirty[col] = dirty[col] || {})[i] = val; };
@@ -1140,6 +1158,11 @@ function finWrite_(ss, who, action, body) {
       if (i === undefined) { missing.push(t.date); return; }
       const row = FIRST_ROW + i, has = { price: money_(vals[i][2]), redPrice: money_(vals[i][6]), broken: money_(vals[i][4]), qty: money_(vals[i][1]), red: money_(vals[i][5]) };
       if (salesLech_(t, has)) { conflicts.push({ date: String(t.date), cur: has }); return; }
+      if (t.seen) {   // đặt giá cả khoảng: so TỪNG CỘT với giá người dùng đã thấy; cột bị máy khác sửa thì để nguyên, cột kia vẫn ghi
+        const cols = ['price', 'redPrice'].filter(function (k, j) { const v = t[k] === undefined || t[k] === '' || t[k] === null ? null : num(t[k]); return v !== null && v !== has[k] && !t.seen.some(function (o) { return Array.isArray(o) && money_(o[j]) === has[k]; }); });
+        if (cols.length) { conflicts.push({ date: String(t.date), cur: has, cols: cols }); cols.forEach(function (k) { t[k] = undefined; }); if (t.price === undefined && t.redPrice === undefined) return; }
+      }
+      done.push(String(t.date));
       if (t.clear === true) {   // nút Xóa ở sổ xuất hàng: xóa đơn giá (trắng, đỏ) và trứng vỡ của ngày; số lượng lấy từ tab trứng giữ nguyên
         put(i, 3, ''); put(i, 5, ''); put(i, 7, '');
         updated++; return;
@@ -1166,7 +1189,7 @@ function finWrite_(ss, who, action, body) {
         s0 = k;
       }
     });
-    return out_({ ok: true, updated: updated, missing: missing, conflicts: conflicts });
+    return out_({ ok: true, updated: updated, done: done, missing: missing, conflicts: conflicts, extra: extra });
   }
 
   if (action === 'periodSet' || action === 'periodClear') {
@@ -1247,6 +1270,7 @@ function finWrite_(ss, who, action, body) {
     for (let i = 0; i < vals.length; i++) {
       const t = String(vals[i][1]), m = TG_TAG_RE_.exec(t); if (!m) continue;
       if (tgId) return reject_('mỗi lần chỉ ghi một sổ tiền gửi.');
+      if (WAL_ && WAL_.w) { tgId = WAL_.w.g || m[1]; vals[i][1] = t.replace('[' + m[1] + ']', '[' + tgId + ']'); continue; }   // ghi tiếp lần dở: dùng đúng mã sổ đã cấp
       const used = tgUsedIds_(sheet);
       if (m[1] === 'TG-NEW') {
         const d = String(list[i].date).replace(/-/g, '').slice(2), pre = 'TG-' + d + '-';
@@ -1254,22 +1278,9 @@ function finWrite_(ss, who, action, body) {
         tgId = pre + (mx + 1); vals[i][1] = t.replace('[TG-NEW]', '[' + tgId + ']');
       } else { if (used[m[1]]) return reject_('mã sổ ' + m[1] + ' đã có trong sổ thu chi – hãy tải lại app rồi ghi lại.'); tgId = m[1]; }
     }
-    let trows = [];
-    if (tvals.length) {
-      let tr = cullFreeRow_(sheet, lastRowOf_(sheet, [6, 7, 8]) + 1);
-      for (let i = 0; i < tvals.length; i++) {   // từng dòng: bỏ qua dòng còn sót ghi chú mã bán gà loại
-        if (i) tr = cullFreeRow_(sheet, tr + 1);
-        const g = sheet.getRange(tr, 6, 1, 3); g.setValues([tvals[i]]); fmtSafe_(g, [['dd/MM/yyyy', 'General', '#,##0']]); trows.push(tr);
-      }
-    }
-    if (!vals.length) return out_({ ok: true, row: 0, rows: [], thuRows: trows });
-    const row = lastRowOf_(sheet, [1, 2, 3]) + 1, n = vals.length;
-    if (row > FIRST_ROW) { try { sheet.getRange(row - 1, 1, 1, 4).copyTo(sheet.getRange(row, 1, n, 4), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false); } catch (e) { /* định dạng mặc định */ } }
-    if (!String(sheet.getRange(2, 5).getValue() || '').trim()) sheet.getRange(2, 5).setValue('Lứa');
-    const rng = sheet.getRange(row, 1, n, 5);
-    rng.setValues(vals);
-    fmtSafe_(rng, vals.map(function () { return ['dd/MM/yyyy', 'General', '#,##0', 'General', '@']; }));
-    return out_({ ok: true, row: row, rows: vals.map(function (_, i) { return row + i; }), thuRows: trows, tgId: tgId });
+    const put = finPut_(sheet, ss, vals, tvals, tgId);
+    if (put.amb) return unsure_('Lần ghi trước bị ngắt giữa chừng và các dòng trong sổ đã thay đổi từ lúc đó.');
+    return out_({ ok: true, row: put.c[0] || 0, rows: put.c, thuRows: put.d, tgId: tgId });
   }
 
   // z27 (tái kiểm toán z26 P0-01, P0-02): TẤT TOÁN SỔ TIỀN GỬI – thao tác riêng, đọc lại sổ DƯỚI KHOÁ:
@@ -1336,25 +1347,20 @@ function finWrite_(ss, who, action, body) {
     const setLua = kind === 'chi' && (body.lua !== undefined || action === 'finAdd');
     const lua = setLua ? cleanText_(body.lua, 20).toUpperCase() : '';
     if (setLua && lua && lua !== 'CHUNG' && !catRead_().luas.some(function (x) { return x.code === lua && x.farm === FARM_; })) return reject_('lứa "' + lua + '" không có trong danh mục của trại ' + FARM_ + '.');
-    let row;
     if (action === 'finAdd') {
-      row = lastRowOf_(sheet, kind === 'chi' ? [1, 2, 3] : [6, 7, 8]) + 1;
-    } else {
+      const one = [dateCell_(date, ss), lit_(text), Math.round(amount)], put = kind === 'chi' ? finPut_(sheet, ss, [one.concat([lit_(cat), lua])], []) : finPut_(sheet, ss, [], [one]);
+      if (put.amb) return unsure_('Lần ghi trước bị ngắt giữa chừng và các dòng trong sổ đã thay đổi từ lúc đó.');
+      return out_({ ok: true, row: put.c[0] || put.d[0] });
+    }
+    let row;
+    {
       row = Math.floor(Number(body.row));
       if (!(row >= FIRST_ROW) || row > sheet.getLastRow()) return reject_('dòng không hợp lệ.');
       if (sheet.getRange(row, cols.amount).getFormula()) return reject_('ô tiền của dòng này là công thức, hãy sửa trực tiếp trong Sheet.');
       const moved = finRowMoved_(sheet, row, cols, body.old, ss); if (moved) return reject_(moved);
       const lk = cullLocked_(sheet, row, kind); if (lk) return reject_(lk);
     }
-    // z21 (tái kiểm toán P0-01): KHÔNG dùng lại dòng còn sót ghi chú mã bán gà loại (dòng trống nhưng ô G còn "TT2-GD:…") – bỏ qua sang dòng kế
-    if (action === 'finAdd' && kind === 'thu') row = cullFreeRow_(sheet, row);
     if (setLua && !String(sheet.getRange(2, 5).getValue() || '').trim()) sheet.getRange(2, 5).setValue('Lứa');
-    if (action === 'finAdd' && row > FIRST_ROW) {   // dòng mới giống dòng ngay trên: phông, căn lề, định dạng số/ngày
-      try {
-        const w = kind === 'chi' ? 4 : 3;
-        sheet.getRange(row - 1, cols.date, 1, w).copyTo(sheet.getRange(row, cols.date, 1, w), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
-      } catch (e) { /* không chép được định dạng thì dùng định dạng mặc định bên dưới */ }
-    }
     // ghi cả dòng bằng 2 lệnh (giá trị + định dạng) thay vì 5–6 lệnh riêng lẻ: nhanh hơn rõ rệt
     // ghi cả dòng (A–E với khoản chi có lứa) bằng MỘT lệnh setValues + định dạng
     const w = kind === 'chi' ? (setLua ? 5 : 4) : 3, rng = sheet.getRange(row, cols.date, 1, w);
@@ -1549,7 +1555,7 @@ function failAdd_(body) {
 let lastOut_ = null;
 const OPLOG_SHEET = 'NHẬT KÝ GHI', OPLOG_KEEP = 6000;
 function opHash_(action, body) {
-  const skip = { token: 1, opId: 1, dev: 1, did: 1, fresh: 1, v1bg: 1 };
+  const skip = { token: 1, opId: 1, dev: 1, did: 1, fresh: 1, v1bg: 1, wv: 1 };
   const norm = function (v) {
     if (Array.isArray(v)) return v.map(norm);
     if (v && typeof v === 'object') { const o = {}; Object.keys(v).sort().forEach(function (k) { o[k] = k === 'b64' ? String(v[k]).length : norm(v[k]); }); return o; }   // tệp phiếu gốc: so theo mã SHA-256 + độ dài, không băm cả tệp
@@ -1568,6 +1574,7 @@ function opSheet_(ss, make) {
   }
   return sh;
 }
+// null = chắc chắn không có trong nhật ký; { err: 1 } = không đọc được nhật ký (khác hẳn 'không có': lúc đó không được ghi)
 function opGet_(id) {
   if (!id) return null;
   try { const v = CacheService.getScriptCache().get('op2:' + id); if (v) return JSON.parse(v); } catch (e) { /* đọc tiếp trong tab */ }
@@ -1582,18 +1589,92 @@ function opGet_(id) {
     }
     const v = sh.getRange(2, 1, last - 1, 6).getValues();
     for (let i = v.length - 1; i >= 0; i--) if (String(v[i][1]) === id) return pick(v[i]);
-  } catch (e) { /* bỏ qua */ }
+  } catch (e) { return { err: 1 }; }
   return null;
 }
-function opPut_(id, rec) {
-  if (!id || !rec || !rec.out || !rec.out.ok) return;   // chỉ lưu thao tác ĐÃ GHI thành công (bị từ chối thì gửi lại được kiểm tra lại từ đầu)
+// Nhật ký chỉ giữ OPLOG_KEEP dòng gần nhất. 'opCut' = giờ của dòng mới nhất đã bị dọn: thao tác TẠO trước giờ đó mà không thấy trong nhật ký
+// thì không biết đã ghi hay chưa. App đặt giờ tạo vào mã thao tác ('op' + 8 ký tự giờ hệ 36 + phần ngẫu nhiên). Chừa 1 ngày vì đồng hồ máy có thể lệch.
+function opTooOld_(id) {
+  const cut = Number(PropertiesService.getScriptProperties().getProperty('opCut')) || 0; if (!cut) return false;
+  const m = /^op([0-9a-z]{8})/.exec(id), t = m ? parseInt(m[1], 36) : 0;
+  return !(t > 1.5e12 && t < Date.now() + 864e5) || t < cut + 864e5;
+}
+function unsure_(why) { return out_({ ok: false, unsure: 1, error: why + ' CHƯA ghi thêm gì. Hãy mở sổ xem khoản này đã có chưa.' }); }
+// ----- Ghi thu / chi: ghi "ý định" trước, ghi sổ sau -----
+// Thu nằm ở cột F:H, chi ở A:E, hai chỗ trống khác nhau nên không ghi được bằng một lệnh. Trước khi ghi, máy chủ cất vào Script Properties
+// mã thao tác + các dòng SẼ ghi; ghi xong và lưu nhật ký xong mới xoá. Lần gửi lại thấy ý định còn đó thì đọc lại đúng các dòng ấy, chỉ ghi phần thiếu.
+let WAL_ = null;   // { id, u, h, w: ý định của lần trước còn dở } của yêu cầu đang xử lý
+function walRead_() { const v = PropertiesService.getScriptProperties().getProperty(fk_('finWal')); const l = v ? JSON.parse(v) : []; return Array.isArray(l) ? l : []; }
+function walSave_(l) { const p = PropertiesService.getScriptProperties(); if (l.length) p.setProperty(fk_('finWal'), JSON.stringify(l)); else p.deleteProperty(fk_('finWal')); }
+function walPut_(e) {
+  const l = walRead_().filter(function (x) { return x.id !== e.id; }).concat(e);
+  while (JSON.stringify(l).length > 8500 && l.length > 1) {   // mỗi khoá tối đa 9 KB: ý định cũ nhất chuyển sang nhật ký, gửi lại thì phải đối soát
+    const o = l.shift(); if (!opPut_(o.id, { u: o.u, a: o.a, h: o.h, out: { ok: false, unsure: 1 } }, true)) throw new Error('Không lưu được nhật ký ghi.');
+  }
+  walSave_(l);
+}
+function walDel_(ids) { try { const l = walRead_(), k = l.filter(function (x) { return ids.indexOf(x.id) < 0; }); if (k.length !== l.length) walSave_(k); } catch (e) { /* còn sót thì lần gửi lại tự nhận ra */ } }
+// Tìm ý định còn dở: đúng mã; hoặc app bản cũ (không gửi wv) đã bỏ mã cũ, nay gửi lại đúng nội dung đó bằng mã mới trong vòng 24 giờ
+function walFind_(id, u, a, h, exact) {
+  const l = walRead_();
+  return l.filter(function (x) { return x.id === id && x.u === u && x.a === a && x.h === h; })[0] || (exact ? null : l.filter(function (x) { return x.u === u && x.a === a && x.h === h && Date.now() - x.t < 864e5; })[0]) || null;
+}
+// chi: [[ngày, nội dung, tiền, mục, lứa]], thu: [[ngày, nội dung, tiền]] (đã kiểm tra). Trả { c: dòng chi, d: dòng thu } hoặc { amb: 1 } khi không rõ khoản nào đã ghi
+function finPut_(sheet, ss, chi, thu, tgId) {
+  const tz = ss.getSpreadsheetTimeZone(), old = WAL_ && WAL_.w, end = sheet.getLastRow(), v = end >= FIRST_ROW ? sheet.getRange(FIRST_ROW, 1, end - FIRST_ROW + 1, 8).getValues() : [];
+  const none = function (x) { return x === '' || x === null || x === undefined; };
+  const tx = function (x) { return String(x == null ? '' : x).replace(/^'/, '').replace(/\s+/g, ' ').trim(); };
+  const head = function (day, amt) { return (dateKeyAny_(day, tz) || '') + '|' + money_(amt); };
+  // o: cột đầu của bảng (0 = chi, 5 = thu); was: ý định lần trước { rows, n }. n[i] = số dòng giống hệt khoản i đã có sẵn trong sổ trước lần ghi đầu
+  const plan = function (items, o, was) {
+    const rows = items.map(function () { return 0; }), mine = {}; let amb = false, last = FIRST_ROW - 1;
+    v.forEach(function (x, k) { if (!none(x[o]) || !none(x[o + 1]) || !none(x[o + 2])) last = FIRST_ROW + k; });
+    if (was) items.forEach(function (it, i) {
+      const r = was.rows[i], x = v[r - FIRST_ROW]; if (!x || (none(x[o]) && none(x[o + 1]) && none(x[o + 2])) || head(x[o], x[o + 2]) !== head(it[0], it[2])) return;   // còn trống, hoặc khoản khác đã dùng dòng này
+      if (tx(x[o + 1]) === tx(it[1]) || typeof x[o + 1] !== 'string') { rows[i] = r; mine[r] = 1; } else amb = true;
+    });
+    const n = items.map(function (it) { const h = head(it[0], it[2]), t = tx(it[1]); return v.filter(function (x, k) { return !mine[FIRST_ROW + k] && tx(x[o + 1]) === t && head(x[o], x[o + 2]) === h; }).length; });
+    if (was) items.forEach(function (it, i) { if (!rows[i] && n[i] > (was.n[i] || 0)) amb = true; });   // có thêm dòng giống hệt ở chỗ khác: có thể ai đó đã chèn / sắp xếp lại dòng
+    return { rows: rows, n: was ? was.n : n, last: last, amb: amb, need: items.map(function (_, i) { return i; }).filter(function (i) { return !rows[i]; }) };
+  };
+  const C = plan(chi, 0, old ? { rows: old.c, n: old.nc || [] } : null), D = plan(thu, 5, old ? { rows: old.d, n: old.nd || [] } : null);
+  if (C.amb || D.amb) return { amb: 1 };
+  const c = C.rows, d = D.rows, needC = C.need, needD = D.need;
+  needD.forEach(function (i) { D.last = d[i] = cullFreeRow_(sheet, D.last + 1); });   // bỏ qua dòng còn sót ghi chú mã bán gà loại
+  needC.forEach(function (i, k) { c[i] = C.last + 1 + k; });
+  if (WAL_ && WAL_.id) {
+    const e = { id: old ? old.id : WAL_.id, u: WAL_.u, a: WAL_.a, h: WAL_.h, t: old ? old.t : Date.now(), c: c, d: d, g: tgId || '' };
+    if (C.n.some(Boolean)) e.nc = C.n; if (D.n.some(Boolean)) e.nd = D.n; walPut_(e);
+  }
+  for (let s = 0; s < needD.length;) {   // các dòng liền nhau: một lệnh ghi
+    let e = s + 1; while (e < needD.length && d[needD[e]] === d[needD[e - 1]] + 1) e++;
+    const g = sheet.getRange(d[needD[s]], 6, e - s, 3), run = needD.slice(s, e);
+    if (d[run[0]] > FIRST_ROW) { try { sheet.getRange(d[run[0]] - 1, 6, 1, 3).copyTo(g, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false); } catch (x) { /* định dạng mặc định */ } }
+    g.setValues(run.map(function (i) { return thu[i]; })); fmtSafe_(g, run.map(function () { return ['dd/MM/yyyy', 'General', '#,##0']; }));
+    s = e;
+  }
+  if (needC.length) {
+    const r = c[needC[0]], n = needC.length;
+    if (r > FIRST_ROW) { try { sheet.getRange(r - 1, 1, 1, 4).copyTo(sheet.getRange(r, 1, n, 4), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false); } catch (x) { /* định dạng mặc định */ } }
+    if (!String(sheet.getRange(2, 5).getValue() || '').trim()) sheet.getRange(2, 5).setValue('Lứa');
+    const g = sheet.getRange(r, 1, n, 5);
+    g.setValues(needC.map(function (i) { return chi[i]; })); fmtSafe_(g, needC.map(function () { return ['dd/MM/yyyy', 'General', '#,##0', 'General', '@']; }));
+  }
+  return { c: c, d: d };
+}
+function opPut_(id, rec, any) {   // trả true khi đã lưu bền vững vào tab
+  if (!id || !rec || !rec.out || (!rec.out.ok && !any)) return false;   // chỉ lưu thao tác ĐÃ GHI thành công (bị từ chối thì gửi lại được kiểm tra lại từ đầu)
   const t = JSON.stringify(rec);
   try { if (t.length < 90000) CacheService.getScriptCache().put('op2:' + id, t, 21600); } catch (e) { /* bỏ qua */ }
   try {
     const sh = opSheet_(SpreadsheetApp.getActiveSpreadsheet(), true), outT = JSON.stringify(rec.out), at = sh.getLastRow() + 1;
     sh.getRange(at, 1, 1, 6).setValues([[Utilities.formatDate(new Date(), TZ_VN, 'dd/MM/yyyy HH:mm:ss'), id, rec.u, rec.a, rec.h, outT.length < 45000 ? outT : JSON.stringify({ ok: true, big: 1 })]]);
-    if (at > OPLOG_KEEP + 1000) sh.deleteRows(2, 1000);
-  } catch (e) { /* ghi nhật ký lỗi: vẫn còn bộ đệm 6 giờ */ }
+    if (at > OPLOG_KEEP + 1000) {   // ghi mốc TRƯỚC khi dọn: thao tác cũ hơn mốc mà gửi lại thì phải đối soát
+      const x = sh.getRange(1001, 1).getValue(), m = /^(\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}):(\d{2}):(\d{2}))?/.exec(String(x)), t = x instanceof Date ? x.getTime() : m ? Date.parse(m[3] + '-' + m[2] + '-' + m[1] + 'T' + (m[4] || '23') + ':' + (m[5] || '59') + ':' + (m[6] || '59') + '+07:00') : Date.now();
+      PropertiesService.getScriptProperties().setProperty('opCut', String(t)); sh.deleteRows(2, 1000);
+    }
+    return true;
+  } catch (e) { return false; /* ghi nhật ký lỗi: vẫn còn bộ đệm 6 giờ, và ý định ghi (finWal) chưa bị xoá */ }
 }
 // Tài khoản còn mật khẩu tạm ("admin" lần đầu, hoặc mật khẩu tạm của datLaiMatKhau): chỉ được đăng nhập và đổi mật khẩu
 // ===== BÁO PHIẾU MỚI VỀ MÁY QUẢN TRỊ KHI APP ĐÃ ĐÓNG (Web Push, miễn phí) =====
@@ -1758,11 +1839,23 @@ function handle_(token, body) {
   const opH = opId ? opHash_(action, body) : '', opU = String(who.id || who.name || '');
   if (opId) {
     const done = opGet_(opId);
+    if (done && done.err) { lock.releaseLock(); return out_({ ok: false, busy: 1, error: 'Chưa đọc được nhật ký chống ghi trùng nên chưa ghi. App sẽ tự gửi lại.' }); }
     if (done) {
       lock.releaseLock();
       if (done.u !== opU || done.a !== action || done.h !== opH) return out_({ ok: false, conflict: 1, error: 'Mã thao tác này đã dùng cho một thao tác khác nên KHÔNG ghi. Hãy tải lại app rồi làm lại.' });
+      if (done.out && done.out.unsure) return unsure_('Lần ghi trước bị ngắt giữa chừng đã lâu, không còn đủ dấu vết để tự ghi tiếp.');
       const o = done.out || { ok: true }; o.dup = 1; return out_(o);
     }
+  }
+  WAL_ = null;
+  if (opId && (action === 'finAdd' || action === 'finAddMany' || (action === 'periodSet' && !body.row))) {
+    let bad = null;
+    try {
+      const w = action === 'periodSet' ? null : walFind_(opId, opU, action, opH, body.wv === 1);
+      if (!w && opTooOld_(opId)) bad = unsure_('Lần bấm lưu này đã quá cũ, nhật ký chống trùng của thời gian đó đã được dọn nên không biết đã ghi hay chưa.');
+      else if (action !== 'periodSet') WAL_ = { id: opId, u: opU, a: action, h: opH, w: w };
+    } catch (e) { bad = out_({ ok: false, busy: 1, error: 'Chưa đọc được nhật ký chống ghi trùng nên chưa ghi. App sẽ tự gửi lại.' }); }
+    if (bad) { lock.releaseLock(); return bad; }
   }
   lastOut_ = null; RAW_NEW_ = null; PUSH_DUE_ = false;
   V1BG_ = (writes && body.v1bg === 1 && v1sHas_(who, action)) || (action === 'list' && v1sDaily_(who));   // máy chủ p: mở app lần đầu mỗi ngày → app gọi v1Push ở nền để đối chiếu, chép bù sang V1
@@ -1882,7 +1975,7 @@ function handle_(token, body) {
     // Ghi số liệu: chỉ ghi những dòng thật sự thay đổi. MỘT lần đọc cả khối A..N (kèm dòng tiêu đề)
     const nRows = Math.max(0, sheet.getLastRow() - FIRST_ROW + 1);
     const grid = sheet.getRange(FIRST_ROW - 1, 1, nRows + 1, COL.by).getValues(), head = grid[0], body0 = grid.slice(1), dates = datesOf_(ss, sheet, body0);
-    const missing = [], conflicts = [];
+    const missing = [], conflicts = [], saved = [];
     let updated = 0;
     const rows = body.rows || [];
     if (rows.length && !String(head[COL.notes - 1] || '').trim()) {
@@ -1898,6 +1991,7 @@ function handle_(token, body) {
       if (!row) { missing.push(r.date); return; }
       const cur = current[row - FIRST_ROW], has = dayCur_(cur);
       if (dayLech_(r.base, has, r)) { conflicts.push({ date: r.date, cur: has }); return; }
+      saved.push(r.date);
       const red = num_(r.redEggs), broken = num_(r.brokenEggs), huy = num_(r.huyEggs);
       const next = [num_(r.deaths), num_(r.whiteEggs), red || '', broken || '', huy || ''];
       const note = String(r.notes || '');
@@ -1922,7 +2016,7 @@ function handle_(token, body) {
 
     SpreadsheetApp.flush();
     if (rows.length || (body.deletes || []).length) props.deleteProperty(fk_('lockedDates'));   // quản trị viên vừa ghi/xóa: tính lại danh sách ngày đã khóa ở lần sau
-    const result = { ok: true, updated: updated, missing: missing, conflicts: conflicts };
+    const result = { ok: true, updated: updated, missing: missing, conflicts: conflicts, saved: saved, tab: missing.length ? SHEET_NAME : undefined };
     if (missing.length && !updated) {
       result.debug = {
         dongDauTien: FIRST_ROW,
@@ -1936,7 +2030,11 @@ function handle_(token, body) {
     return out_({ ok: false, exc: 1, error: String(err && err.message || err) });
   } finally {
     if (writes) {
-      if (opId) opPut_(opId, { u: opU, a: action, h: opH, out: lastOut_ });
+      if (opId) {
+        const rec = { u: opU, a: action, h: opH, out: lastOut_ }, kept = opPut_(opId, rec), o0 = WAL_ && WAL_.w ? WAL_.w.id : '';
+        if (WAL_ && kept && (!o0 || o0 === opId || opPut_(o0, rec))) walDel_([opId, o0]);   // nhật ký đã lưu chắc mới bỏ ý định ghi
+      }
+      WAL_ = null;
       if (!(lastOut_ && lastOut_.ok === false && !lastOut_.exc)) {   // bị từ chối rõ ràng = chưa ghi gì → không bắt mọi máy tải lại, không chép sang V1
         // chỉ đổi đời nhóm dữ liệu vừa ghi (ghi sổ Trang trại cũng làm đổi Xuất hàng vì số trứng lấy từ đó – đã ghép trong cacheGen_('S'))
         // phiếu chờ duyệt (gửi / từ chối) không đổi sổ: chỉ số phiên bản hàng chờ (subsVer) đổi, bộ đệm của sổ giữ nguyên cho mọi máy
