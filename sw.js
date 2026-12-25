@@ -53,3 +53,24 @@ self.addEventListener('fetch', function (e) {
     });
   }));
 });
+// Báo phiếu chờ duyệt khi app đã đóng: máy chủ gửi tin RỖNG (không có số liệu), ở đây hiện câu báo cố định.
+var thu = 0;   // vừa bấm bật: tin tới trong 60 giây là tin thử
+self.addEventListener('message', function (e) { if (e.data === 'push-thu') thu = Date.now(); });
+self.addEventListener('push', function (e) {
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cl) {
+    var test = Date.now() - thu < 60000; thu = 0;
+    cl = cl.filter(function (c) { return c.url.indexOf(self.registration.scope) === 0; });   // app V1 cùng tên miền: không đụng tới
+    if (!test) cl.forEach(function (c) { c.postMessage('subs'); });
+    // app đang mở trước mặt: cửa sổ duyệt tự hiện, khỏi báo thêm (Safari bắt buộc luôn phải hiện)
+    if (!test && /Chrome\//.test(self.navigator.userAgent) && cl.some(function (c) { return c.visibilityState === 'visible'; })) return;
+    return self.registration.showNotification(test ? 'Đã bật báo phiếu mới' : 'Có phiếu chờ duyệt', { body: test ? 'Máy này sẽ được báo khi người nhập gửi số liệu.' : 'Người nhập vừa gửi số liệu. Bấm để mở app và duyệt.', icon: './icon-192.png', badge: './icon-192.png', tag: 'phieu', renotify: true });
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cl) {
+    var c = cl.filter(function (x) { return x.url.indexOf(self.registration.scope) === 0; })[0];
+    if (c) { c.postMessage('subs'); return c.focus(); }
+    return self.clients.openWindow(self.registration.scope);
+  }));
+});
