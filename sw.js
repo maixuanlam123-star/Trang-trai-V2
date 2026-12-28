@@ -25,7 +25,7 @@ self.addEventListener('fetch', function (e) {
   if (url.origin === self.location.origin && /\.gs$/.test(url.pathname)) return;
   if (!keep(url)) return;
   var page = req.mode === 'navigate';
-  // App tự hỏi "có bản mới chưa" (checkAppUpdate): luôn lấy từ mạng, cất xong mới trả lời để lần tải lại ngay sau đó mở đúng bản mới
+
   if (!page && url.origin + url.pathname === self.registration.scope) {
     e.respondWith(fetch(req).then(function (res) {
       if (!res.ok) return res;
@@ -41,7 +41,7 @@ self.addEventListener('fetch', function (e) {
           var changed = old && page && sig(old) !== sig(res);
           var put = c.put(key, res.clone()).then(function () { return trim(c); }).catch(function () {});
           try { e.waitUntil(put); } catch (_) { /* bỏ qua */ }
-          // đợi trang mới chạy xong rồi mới báo (báo ngay thì trang cũ đang đóng nhận mất)
+
           if (changed) return new Promise(function (ok) { setTimeout(ok, 2000); }).then(function () {
             return self.clients.matchAll({ type: 'window' }).then(function (cl) { cl.forEach(function (x) { x.postMessage('new-version'); }); return res; });
           });
@@ -61,9 +61,10 @@ self.addEventListener('push', function (e) {
     var test = Date.now() - thu < 60000; thu = 0;
     cl = cl.filter(function (c) { return c.url.indexOf(self.registration.scope) === 0; });
     if (!test) cl.forEach(function (c) { c.postMessage('subs'); });
-    // app đang mở trước mặt: cửa sổ duyệt tự hiện, khỏi báo thêm (Safari bắt buộc luôn phải hiện)
+
     if (!test && /Chrome\//.test(self.navigator.userAgent) && cl.some(function (c) { return c.visibilityState === 'visible'; })) return;
-    return self.registration.showNotification(test ? 'Đã bật báo phiếu mới' : 'Có phiếu chờ duyệt', { body: test ? 'Máy này sẽ được báo khi người nhập gửi số liệu.' : 'Người nhập vừa gửi số liệu. Bấm để mở app và duyệt.', icon: './icon-192.png', badge: './icon-192.png', tag: 'phieu', renotify: true });
+
+    return self.registration.showNotification(test ? 'Đã bật báo phiếu mới' : 'Có phiếu chờ duyệt', { body: test ? 'Máy này sẽ được báo khi người nhập gửi số liệu.' : 'Người nhập vừa gửi số liệu. Bấm để mở app và duyệt.', icon: './icon-192.png', badge: './badge-96.png', tag: 'phieu', renotify: true });
   }));
 });
 self.addEventListener('notificationclick', function (e) {
